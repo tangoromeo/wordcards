@@ -11,7 +11,8 @@ struct HebrewCardsApp: App {
             return
         }
         let dictionary = Bundle.main.url(forResource: "dictionary", withExtension: "sqlite").flatMap(WordDictionary.init)
-        let store = Store(container: container, dictionary: dictionary, textbook: Self.textbook())
+        let store = Store(container: container, dictionary: dictionary, textbook: Self.textbook(),
+                          lessonsFolder: Store.appFolder?.appending(path: "Lessons"))
         try? store.linkWords()
         session = Session(store: store)
     }
@@ -33,5 +34,6 @@ struct HebrewCardsApp: App {
                     description: Text("Перезапустите приложение. Удалять его не нужно: вместе с ним пропадут слова."))
             }
         }
+        .backgroundTask(.urlSession(Uploader.identifier)) { await session?.importer.drain() }
     }
 }

@@ -30,6 +30,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
+        NSCameraUsageDescription: Чтобы снять страницу тетради или учебника и добавить слова в карточки
     entitlements:
       path: HebrewCards/Resources/HebrewCards.entitlements
       properties:

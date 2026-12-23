@@ -4,12 +4,18 @@ import SwiftUI
 struct StudyView: View {
     @Bindable var session: Session
     @State private var showsDictionary = false
+    @State private var showsSettings = false
+    @State private var lesson: Lesson?
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         VStack(spacing: 0) {
             if let card = session.card, let word = card.word {
-                if session.isRevealed {
+                if let check = word.needsCheck {
+                    toolbar
+                    CheckView(store: session.store, word: word, check: check, choose: session.resolve) { session.resolve(nil) }
+                        .id(card.id)
+                } else if session.isRevealed {
                     BackView(word: word, dictionary: session.store.dictionary, answer: session.answer).id(card.id)
                 } else {
                     toolbar
@@ -27,7 +33,14 @@ struct StudyView: View {
         .foregroundStyle(Color.ink)
         .overlay(alignment: .top) { undoBanner }
         .animation(.default, value: session.undoable == nil)
-        .sheet(isPresented: $showsDictionary, onDismiss: session.dictionaryClosed) { DictionaryView(store: session.store) }
+        .sheet(isPresented: $showsDictionary, onDismiss: session.dictionaryClosed) { DictionaryView(importer: session.importer) }
+        .sheet(isPresented: $showsSettings) { SettingsView(importer: session.importer) }
+        .sheet(item: $lesson, onDismiss: session.dictionaryClosed) { lesson in
+            NavigationStack {
+                LessonView(importer: session.importer, lesson: lesson)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { self.lesson = nil } } }
+            }
+        }
         .onChange(of: scenePhase) { if scenePhase == .active { session.refresh() } }
         .alert(session.error ?? "", isPresented: Binding(
             get: { session.error != nil }, set: { if !$0 { session.error = nil } })) {}
@@ -43,6 +56,43 @@ struct StudyView: View {
             }
             .accessibilityLabel("Словарь")
             Spacer()
+            status
+            Spacer()
+            CaptureButton(importer: session.importer)
+        }
+    }
+
+    /// Плашка урока. Тап по ней не обязателен.
+    @ViewBuilder private var status: some View {
+        let importer = session.importer
+        if let notice = importer.notice {
+            Button {
+                importer.notice = nil
+                if notice.failure?.needsSettings == true { showsSettings = true } else {
+                    lesson = notice.lesson.flatMap { try? session.store.lesson($0) }
+                }
+            } label: {
+                Text(notice.text)
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(notice.failure == nil ? Color.link : Color.exception)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .frame(minHeight: 48)
+                    .background(Color.panel, in: .capsule)
+            }
+            .task(id: notice.id) {
+                AccessibilityNotification.Announcement(notice.text).post()
+                // Ошибка ждёт ответа, остальное уходит само.
+                guard notice.failure == nil else { return }
+                try? await Task.sleep(for: .seconds(8))
+                if !Task.isCancelled, importer.notice?.id == notice.id { importer.notice = nil }
+            }
+        } else if importer.active > 0 {
+            HStack(spacing: 8) {
+                ProgressView()
+                Text("Разбираю урок").font(.callout).foregroundStyle(Color.muted)
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -145,7 +195,21 @@ struct BackView: View {
                             .foregroundStyle(Color.link)
                             .frame(minHeight: 44)
                     }
-                    ForEach(word.examples, id: \.self) { HebrewText($0, size: 28, weight: .regular, relativeTo: .title) }
+                    if let antonym = word.antonym {
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text("Противоположное").foregroundStyle(Color.muted)
+                            HebrewText(antonym, size: 28, relativeTo: .title)
+                        }
+                        .font(.callout)
+                        .accessibilityElement(children: .combine)
+                    }
+                    ForEach(word.examples, id: \.self) { example in
+                        let lines = example.split(separator: "\n", maxSplits: 1).map(String.init)
+                        VStack(spacing: 4) {
+                            HebrewText(lines[0], size: 28, weight: .regular, relativeTo: .title).multilineTextAlignment(.center)
+                            if lines.count > 1 { Text(lines[1]).font(.callout).foregroundStyle(Color.muted).multilineTextAlignment(.center) }
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }

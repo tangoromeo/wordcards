@@ -51,6 +51,11 @@ public final class WordDictionary {
             """, [plain])
     }
 
+    /// Статьи, у которых есть такая форма: נשים → אישה.
+    public func lemmas(form plain: String) -> [Lemma] {
+        lemmas("where l.id in (select lemma_id from form where plain = ? and role = 'shown') order by l.rank is null, l.rank", [plain])
+    }
+
     /// Поиск по ивриту (и по любой форме), по-русски и по чтению.
     public func search(_ text: String, limit: Int = 30) -> [Lemma] {
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

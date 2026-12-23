@@ -1,0 +1,249 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import SwiftData
+import Testing
+import UniformTypeIdentifiers
+@testable import HebrewCardsKit
+
+private let calendar: Calendar = {
+    var c = Calendar(identifier: .gregorian)
+    c.timeZone = TimeZone(identifier: "Asia/Jerusalem")!
+    return c
+}()
+
+private func at(_ day: Int, _ hour: Int = 12) -> Date {
+    calendar.date(from: DateComponents(year: 2026, month: 5, day: day, hour: hour))!
+}
+
+private func item(
+    _ hebrew: String, _ user: [String] = [], ru: [String], written: String? = nil, vocalized: String = "", kind: WordKind = .noun,
+    correct: Bool = true, doubt: Bool = false, uncertain: Bool = false, opposite: String = "",
+    alternatives: [LessonReply.Reading] = [], date: String = "", box: [Double] = []
+) -> LessonReply.Item {
+    LessonReply.Item(
+        hebrew: hebrew, hebrewAsWritten: written ?? hebrew, vocalized: vocalized, translit: "", kind: kind, gender: "none",
+        plural: "", userTranslation: user.joined(), userRu: user, userCorrect: correct, ru: ru, en: [], ruPlural: "", opposite: opposite,
+        uncertain: uncertain, userDoubt: doubt, alternatives: alternatives, date: date, page: 1, box: box)
+}
+
+private func reply(_ items: [LessonReply.Item], sentences: [LessonReply.Sentence] = []) -> LessonReply {
+    LessonReply(title: "Дом", items: items, sentences: sentences, phrases: [], notes: [])
+}
+
+private func photo(_ width: Int, _ height: Int) -> Data {
+    let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    let data = NSMutableData()
+    let target = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(target, context.makeImage()!, nil)
+    CGImageDestinationFinalize(target)
+    return data as Data
+}
+
+@MainActor
+struct LessonTests {
+    let store: Store
+    let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+
+    init() throws {
+        let file = try #require(Bundle(for: LessonBundle.self).url(forResource: "dictionary", withExtension: "sqlite"))
+        store = Store(container: try Store.container(inMemory: true), dictionary: try #require(WordDictionary(url: file)),
+                      lessonsFolder: folder, day: StudyDay(calendar: calendar))
+    }
+
+    @discardableResult
+    func learn(_ items: [LessonReply.Item], sentences: [LessonReply.Sentence] = [], day: Int = 1) throws -> Lesson {
+        let page = try #require(LessonPage(photo: photo(600, 800)))
+        let lesson = try store.createLesson(pages: [page], now: at(day))
+        try store.apply(reply(items, sentences: sentences), to: lesson, now: at(day))
+        return lesson
+    }
+
+    func only(_ item: LessonReply.Item) throws -> Word { try #require(learn([item]).words.first) }
+
+    // MARK: Решение по каждой строке
+
+    @Test func agreedWordIsFilledFromDictionary() throws {
+        let word = try only(item("קיר", ["стена"], ru: ["стена"]))
+        #expect(word.needsCheck == nil)
+        #expect(word.lemmaRef != nil)
+        #expect(word.isException == true)
+        #expect(word.source == .course)
+        #expect(word.verified == .dictionary)
+    }
+
+    @Test func missingTranslationComesFromDictionary() throws {
+        let word = try only(item("קשה", ru: ["трудный"], kind: .adjective))
+        #expect(word.needsCheck == nil)
+        #expect(word.ru.first == "трудный")
+    }
+
+    @Test(arguments: [("книга", "סֵפֶר"), ("парикмахер", "סַפָּר")])
+    func translationChoosesHomonym(ru: String, vocalized: String) throws {
+        let word = try only(item("ספר", [ru], ru: [ru]))
+        #expect(word.needsCheck == nil)
+        #expect(word.vocalized == vocalized)
+    }
+
+    @Test func homonymsWithoutTranslationAreAsked() throws {
+        let word = try only(item("ספר", ru: ["нечто"]))
+        #expect(word.needsCheck?.reason == "Так пишутся разные слова")
+        #expect((word.needsCheck?.options.count ?? 0) > 1)
+    }
+
+    @Test func disputes() throws {
+        #expect(try only(item("קיר", ["окно"], ru: ["окно"])).needsCheck?.reason == "Перевод расходится со словарём")
+        #expect(try only(item("אולי", ["возможный"], ru: ["может быть"], kind: .other, correct: false)).needsCheck?.reason
+            == "Перевод в тетради неточный")
+        #expect(try only(item("שולחן", ["стол"], ru: ["стол"], doubt: true)).needsCheck?.reason == "Ты сомневался")
+        #expect(try only(item("קקקקק", ["нечто"], ru: ["нечто"])).needsCheck?.reason == "Нет в словаре")
+        #expect(try only(item("בין... ל...", ["между"], ru: ["между"], kind: .pattern)).needsCheck?.reason == "Конструкция из урока")
+        let unclear = try only(item("עץ", ["дерево"], ru: ["дерево"], uncertain: true,
+                                    alternatives: [.init(hebrew: "עט", ru: "ручка")]))
+        #expect(unclear.needsCheck?.options.map(\.ru) == ["дерево", "ручка"])
+    }
+
+    @Test func differentNikudIsAsked() throws {
+        let word = try only(item("על יד", ["рядом"], ru: ["рядом с"], written: "עַל יָד", kind: .other))
+        #expect(word.needsCheck?.reason == "В словаре другая огласовка" || word.needsCheck?.reason == "Перевод расходится со словарём")
+        #expect(Hebrew.conflicts("עַל יָד", "עַל יַד"))
+        #expect(!Hebrew.conflicts("על יַד", "עַל יַד"))
+        #expect(!Hebrew.conflicts("שֻׁלְחָן", "שׁוּלְחָן"))
+    }
+
+    @Test func pluralFindsBaseForm() throws {
+        #expect(try only(item("ארוכות", ["длинные"], ru: ["длинный"], kind: .adjective)).plain == "ארוך")
+    }
+
+    @Test func meaningsIgnoreEndings() {
+        #expect(Meaning.overlap(["длинная"], ["длинный"]))
+        #expect(Meaning.overlap(["фото, картина"], ["картина; изображение"]))
+        #expect(!Meaning.overlap(["стол"], ["столица"]))
+        #expect(!Meaning.overlap(["банк"], ["банка"]))
+    }
+
+    // MARK: Повторы, примеры, пары
+
+    @Test func knownWordGetsExampleAndIsNotRepeated() throws {
+        var draft = WordDraft()
+        draft.hebrew = "קיר"
+        draft.ru = "стена"
+        let old = try store.add(draft, now: at(1))
+        let sentence = LessonReply.Sentence(hebrew: "הקיר לבן", corrected: "", ru: "Стена белая", words: ["קיר"])
+        let lesson = try learn([item("קיר", ["стена"], ru: ["стена"], box: [50, 100, 400, 160])], sentences: [sentence], day: 2)
+        #expect(try store.words().count == 1)
+        #expect(old.examples == ["הקיר לבן\nСтена белая"])
+        #expect(old.crop != nil)
+        // Неудачный урок не оставляет следов, а старое слово остаётся.
+        try store.remove(lesson)
+        #expect(try store.words().count == 1)
+        #expect(old.examples.isEmpty)
+        #expect(old.crop == nil)
+    }
+
+    @Test func oppositesPointToEachOther() throws {
+        let lesson = try learn([
+            item("חדש", ru: ["новый"], kind: .adjective, opposite: "ישן"), item("ישן", ru: ["старый"], kind: .adjective, opposite: "חדש"),
+        ])
+        #expect(lesson.words.count == 2)
+        #expect(lesson.words.allSatisfy { $0.antonym != nil })
+    }
+
+    @Test func removeDeletesAddedWords() throws {
+        let lesson = try learn([item("קיר", ["стена"], ru: ["стена"]), item("קקקקק", ["нечто"], ru: ["нечто"])])
+        try store.remove(lesson)
+        #expect(try store.words().isEmpty)
+        #expect(try store.lessons().isEmpty)
+    }
+
+    // MARK: Проверка при первом показе
+
+    @Test func chosenWordStartsLearning() throws {
+        let lesson = try learn([item("קיר", ["окно"], ru: ["окно"])])
+        let card = try #require(try store.next(now: at(1)))
+        let word = try #require(card.word), check = try #require(word.needsCheck)
+        #expect(word.lemmaRef == nil)
+        #expect(store.photo(lesson, page: 1) != nil)
+        let option = try #require(check.options.last)
+        try store.resolve(word, with: option)
+        #expect(word.needsCheck == nil)
+        #expect(word.lemmaRef != nil)
+        #expect(word.ru.first == "стена")
+        // Проверять больше нечего, снимок не нужен.
+        #expect(store.photo(lesson, page: 1) == nil)
+        #expect(try store.next(now: at(1))?.id == card.id)
+    }
+
+    @Test func choosingKnownWordMergesIt() throws {
+        let first = try only(item("קיר", ["стена"], ru: ["стена"]))
+        let word = try only(item("קקקקק", ["нечто"], ru: ["нечто"]))
+        var option = WordDraft(word: first)
+        option.lemmaRef = first.lemmaRef
+        try store.resolve(word, with: option)
+        #expect(try store.words().map(\.id) == [first.id])
+    }
+
+    @Test func notMoreThanTwoChecksInRow() throws {
+        try learn([
+            item("קקקק", ["а"], ru: ["первое"]), item("גגגג", ["б"], ru: ["второе"]), item("דדדד", ["в"], ru: ["третье"]),
+            item("קיר", ["стена"], ru: ["стена"]),
+        ])
+        for word in try store.words() where word.needsCheck == nil { word.rank = nil }
+        #expect(try store.next(now: at(1), checksInRow: 0)?.word?.needsCheck != nil)
+        #expect(try store.next(now: at(1), checksInRow: 1)?.word?.needsCheck != nil)
+        #expect(try store.next(now: at(1), checksInRow: 2)?.word?.needsCheck == nil)
+    }
+
+    @Test func lastLessonFirstAndDatesFromPage() throws {
+        try learn([item("קיר", ["стена"], ru: ["стена"])], day: 3)
+        try learn([item("עץ", ["дерево"], ru: ["дерево"], date: "2026-05-01")], day: 4)
+        #expect(try store.next(now: at(4))?.word?.plain == "קיר")
+    }
+
+    // MARK: Запрос, ответ, снимок
+
+    @Test func requestAndReply() throws {
+        let page = try #require(LessonPage(photo: photo(3000, 4000)))
+        #expect(max(page.width, page.height) <= 2000)
+        #expect(LessonPage.longSide(4000, 4000) < 2000)
+        let body = try LessonRequest.body(model: .opus, pages: [page], text: nil)
+        let json = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        #expect(json["model"] as? String == "claude-opus-5-6")
+
+        func message(_ text: String, stop: String = "end_turn") throws -> Data {
+            try JSONSerialization.data(withJSONObject: ["stop_reason": stop, "content": [["type": "thinking", "thinking": ""], ["type": "text", "text": text]]])
+        }
+        let good = String(decoding: try JSONEncoder().encode(reply([item("קיר", ru: ["стена"])])), as: UTF8.self)
+        #expect(try LessonRequest.parse(message(good), status: 200).items.count == 1)
+        #expect(throws: LessonFailure.unreadable) { try LessonRequest.parse(message(good, stop: "max_tokens"), status: 200) }
+        #expect(throws: LessonFailure.unreadable) { try LessonRequest.parse(message("{}"), status: 200) }
+        let empty = String(decoding: try JSONEncoder().encode(reply([])), as: UTF8.self)
+        #expect(throws: LessonFailure.empty) { try LessonRequest.parse(message(empty), status: 200) }
+        #expect(throws: LessonFailure.badKey) { try LessonRequest.parse(Data(), status: 401) }
+        #expect(throws: LessonFailure.busy) { try LessonRequest.parse(Data(), status: 529) }
+        let poor = Data(#"{"error":{"message":"Your credit balance is too low"}}"#.utf8)
+        #expect(throws: LessonFailure.noMoney) { try LessonRequest.parse(poor, status: 400) }
+    }
+
+    /// Ключи схемы и структуры совпадают, иначе ни один ответ не разберётся.
+    @Test func schemaMatchesReply() throws {
+        let data = try JSONEncoder().encode(reply([item("קיר", ru: ["стена"])]))
+        let json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let properties = try #require(LessonReply.schema["properties"] as? [String: Any])
+        #expect(Set(json.keys) == Set(properties.keys))
+        let items = try #require(((properties["items"] as? [String: Any])?["items"] as? [String: Any])?["properties"] as? [String: Any])
+        #expect(Set(try #require((json["items"] as? [[String: Any]])?.first).keys) == Set(items.keys))
+    }
+
+    @Test func cropRejectsBadBoxes() {
+        let jpeg = photo(600, 800)
+        #expect(LessonPage.crop(jpeg, box: [50, 100, 400, 160]) != nil)
+        #expect(LessonPage.crop(jpeg, box: []) == nil)
+        #expect(LessonPage.crop(jpeg, box: [0.1, 0.2, 0.8, 0.3]) == nil)
+        #expect(LessonPage.crop(jpeg, box: [400, 160, 50, 100]) == nil)
+        #expect(LessonPage.crop(jpeg, box: [50, 100, 900, 160]) == nil)
+    }
+}
+
+private final class LessonBundle {}

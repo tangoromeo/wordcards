@@ -6,27 +6,43 @@ import Observation
 @MainActor @Observable
 final class Session {
     let store: Store
+    let importer: Importer
     private(set) var card: Card?
     private(set) var undoable: ReviewLog?
     var isRevealed = false
     var error: String?
     private var undoReveals = false
+    private var checksInRow = 0
     private var undoTimer: Task<Void, Never>?
 
     init(store: Store) {
         self.store = store
+        importer = Importer(store: store)
         load()
+        importer.onApplied = { [weak self] in self?.refresh() }
     }
 
     func load() {
         attempt {
-            card = try store.next()
+            card = try store.next(checksInRow: checksInRow)
             isRevealed = false
         }
     }
 
     /// Пока приложение было в фоне, мог подойти срок. Открытую карточку не меняем.
     func refresh() { if card == nil { load() } }
+
+    /// Спорное слово проверено (или убрано, если `option` нет).
+    func resolve(_ option: WordDraft?) {
+        guard let word = card?.word, word.needsCheck != nil else { return }
+        undoTimer?.cancel()
+        undoable = nil
+        attempt {
+            if let option { try store.resolve(word, with: option) } else { try store.discard(word) }
+            checksInRow += 1
+            load()
+        }
+    }
 
     func answer(_ rating: Rating) {
         guard let card, isRevealed else { return }
@@ -50,6 +66,7 @@ final class Session {
             let wasRevealed = isRevealed
             undoable = try action()
             undoReveals = wasRevealed
+            checksInRow = 0
             undoTimer?.cancel()
             undoTimer = Task {
                 try? await Task.sleep(for: .seconds(Config.undoSeconds))

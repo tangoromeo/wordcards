@@ -1,0 +1,300 @@
+import Foundation
+import SwiftData
+
+/// Сверка прочитанного с карточками и справочником (ТЗ, раздел 7, «Решение по каждой строке»).
+extension Store {
+    enum Decision {
+        case exists(Word)
+        case add(WordDraft)
+        case check(NeedsCheck)
+    }
+
+    // MARK: Урок
+
+    public func createLesson(pages: [LessonPage], text: String? = nil, now: Date = .now) throws -> Lesson {
+        let lesson = Lesson(date: pages.first?.date ?? now, pages: pages.count, text: text, now: now)
+        if let folder = folder(lesson) {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            for (i, page) in pages.enumerated() { try page.jpeg.write(to: folder.appending(path: "\(i + 1).jpg"), options: .atomic) }
+        }
+        context.insert(lesson)
+        try save()
+        return lesson
+    }
+
+    public func lessons() throws -> [Lesson] {
+        try context.fetch(FetchDescriptor<Lesson>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))
+    }
+
+    public func lesson(_ id: UUID) throws -> Lesson? {
+        try context.fetch(FetchDescriptor<Lesson>(predicate: #Predicate { $0.id == id })).first
+    }
+
+    public func folder(_ lesson: Lesson) -> URL? { lessonsFolder?.appending(path: lesson.id.uuidString) }
+
+    /// Снимок страницы, пока он хранится.
+    public func photo(_ lesson: Lesson, page: Int) -> Data? {
+        folder(lesson).flatMap { try? Data(contentsOf: $0.appending(path: "\(page).jpg")) }
+    }
+
+    public func setStatus(_ lesson: Lesson, _ status: LessonStatus, failure: LessonFailure? = nil) throws {
+        lesson.status = status
+        lesson.failure = failure
+        try save()
+    }
+
+    /// Всё прочитанное сразу в очередь. Возвращает, сколько слов добавлено.
+    @discardableResult
+    public func apply(_ reply: LessonReply, to lesson: Lesson, now: Date = .now) throws -> Int {
+        var words = try context.fetch(FetchDescriptor<Word>())
+        var found: [String: Word] = [:]
+        var added = 0
+        for (index, item) in reply.items.enumerated() {
+            let key = Hebrew.plain(item.hebrew)
+            let date = lessonDate(item.date) ?? lesson.date
+            let word: Word
+            switch decide(item, words: words) {
+            case .exists(let old):
+                word = old
+                // Слово само пришло из учебника, но ещё не начато: раз оно на уроке, оно идёт первым.
+                if old.source == .textbook || old.source == .frequency, old.card(.recognize)?.state.status == .new {
+                    old.sourceRaw = WordSource.course.rawValue
+                    old.lessonDate = date
+                }
+            case .add(let draft):
+                word = insert(draft, source: .course, now: now)
+                word.verifiedRaw = Verification.dictionary.rawValue
+            case .check(let check):
+                guard var first = check.options.first else { continue }
+                first.lemmaRef = nil  // Пока не выбрано, слово ни с чем не связано.
+                word = insert(first, source: .course, now: now)
+                word.verifiedRaw = Verification.llm.rawValue
+                word.needsCheck = check
+            }
+            if !words.contains(where: { $0 === word }) {
+                words.append(word)
+                added += 1
+                word.lesson = lesson
+                word.page = item.page
+                word.lessonDate = date
+                // Порядок строк на странице: у слов одного урока время создания иначе совпадёт.
+                word.createdAt = now + Double(index) / 1000
+                if !item.ruPlural.isEmpty { word.ruPlural = item.ruPlural }
+            }
+            if word.crop == nil, let page = photo(lesson, page: item.page), let crop = LessonPage.crop(page, box: item.box) {
+                word.crop = crop
+                if word.lesson !== lesson { lesson.cropped.append(word.id) }
+            }
+            found[key] = word
+        }
+        for item in reply.items where !item.opposite.isEmpty {
+            let other = Hebrew.plain(item.opposite)
+            guard let word = found[Hebrew.plain(item.hebrew)], word.antonym == nil else { continue }
+            word.antonym = found[other].map { $0.vocalized ?? $0.plain } ?? item.opposite
+        }
+        for sentence in reply.sentences {
+            for key in Set(sentence.words.map(Hebrew.plain)) {
+                if let word = found[key], !word.examples.contains(sentence.example) { word.examples.append(sentence.example) }
+            }
+        }
+        lesson.title = reply.title
+        lesson.reply = reply
+        lesson.status = .done
+        lesson.failure = nil
+        dropPhotosIfDone(lesson)
+        try save()
+        return added
+    }
+
+    /// Снимок неудачный: убрать всё, что он принёс.
+    public func remove(_ lesson: Lesson) throws {
+        let examples = Set(lesson.reply?.sentences.map(\.example) ?? [])
+        for word in lesson.words { context.delete(word) }
+        for word in try context.fetch(FetchDescriptor<Word>()) {
+            if word.examples.contains(where: examples.contains) { word.examples.removeAll(where: examples.contains) }
+            if lesson.cropped.contains(word.id) { word.crop = nil }
+        }
+        if let folder = folder(lesson) { try? FileManager.default.removeItem(at: folder) }
+        context.delete(lesson)
+        try save()
+    }
+
+    // MARK: Спорное слово
+
+    /// Один тап, и слово начинает учиться.
+    public func resolve(_ word: Word, with option: WordDraft) throws {
+        let lesson = word.lesson
+        word.needsCheck = nil
+        fill(word, from: option)
+        word.lemmaRef = option.lemmaRef
+        word.rank = option.lemmaRef.flatMap { dictionary?.lemma($0)?.rank }
+        word.verifiedRaw = (option.lemmaRef == nil ? Verification.llm : .dictionary).rawValue
+        updateException(word)
+        let words = try context.fetch(FetchDescriptor<Word>())
+        if let old = words.first(where: { $0.id != word.id && $0.needsCheck == nil && $0.uniqueKey == word.uniqueKey }) {
+            for example in word.examples where !old.examples.contains(example) { old.examples.append(example) }
+            if old.crop == nil, let crop = word.crop {
+                old.crop = crop
+                lesson?.cropped.append(old.id)
+            }
+            word.lesson = nil
+            context.delete(word)
+        }
+        if let lesson { dropPhotosIfDone(lesson) }
+        try save()
+    }
+
+    /// «Убрать» спорную или лишнюю строку. Слово не запрещается: плохо прочитано ещё не значит не нужно.
+    public func discard(_ word: Word) throws {
+        let lesson = word.lesson
+        word.lesson = nil
+        context.delete(word)
+        if let lesson { dropPhotosIfDone(lesson) }
+        try save()
+    }
+
+    /// Фото хранится, пока в уроке есть непроверенные строки.
+    func dropPhotosIfDone(_ lesson: Lesson) {
+        guard lesson.status == .done, !lesson.words.contains(where: { $0.needsCheck != nil }), let folder = folder(lesson) else { return }
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    // MARK: Решение
+
+    func decide(_ item: LessonReply.Item, words: [Word]) -> Decision {
+        let own = WordDraft(item: item), plain = Hebrew.plain(item.hebrew)
+        if item.kind == .pattern {
+            if let old = words.first(where: { $0.kind == .pattern && $0.plain == own.plainHebrew }) { return .exists(old) }
+            return check("Конструкция из урока", [own])
+        }
+        let candidates = candidates(item, plain: plain)
+        let agreed = candidates.filter { agrees($0, item) }
+        let lemmas = agreed.isEmpty ? candidates : agreed
+
+        if let old = existing(item, plain: plain, lemmas: agreed.isEmpty && lemmas.count > 1 ? [] : lemmas, words: words) {
+            return .exists(old)
+        }
+        let others = item.alternatives.map { option($0) }
+        guard let lemma = lemmas.first else {
+            return check(item.uncertain ? "Неразборчиво, и в словаре нет" : "Нет в словаре", [own] + others)
+        }
+        if lemmas.count > 1 {
+            return check("Так пишутся разные слова", lemmas.map { draft($0, ru: agreed.isEmpty ? [] : item.userRu, item) })
+        }
+        let full = draft(lemma, ru: [], item), mine = draft(lemma, ru: item.userRu, item)
+        if item.uncertain { return check("Неразборчиво", [mine] + others) }
+        if agreed.isEmpty { return check("Перевод расходится со словарём", [draft(lemma, ru: own.translations, item), full]) }
+        if Hebrew.hasNikud(item.hebrewAsWritten), let vocalized = lemma.vocalized,
+           Hebrew.conflicts(item.hebrewAsWritten, vocalized) {
+            var written = mine
+            written.hebrew = item.hebrewAsWritten
+            written.lemmaRef = nil
+            return check("В словаре другая огласовка", [mine, written])
+        }
+        if !item.userCorrect, !item.userRu.isEmpty { return check("Перевод в тетради неточный", [draft(lemma, ru: item.ru, item), mine]) }
+        if item.userDoubt { return check("Ты сомневался", [full, mine]) }
+        return .add(mine)
+    }
+
+    private func check(_ reason: String, _ options: [WordDraft]) -> Decision {
+        var seen: Set<String> = []
+        let good = options.filter { $0.isValid && seen.insert($0.hebrew + "|" + $0.ru).inserted }
+        return .check(NeedsCheck(reason: reason, options: Array(good.prefix(3))))
+    }
+
+    /// Статьи с этим написанием; лишние омонимы отсеиваются по части речи и огласовке.
+    private func candidates(_ item: LessonReply.Item, plain: String) -> [Lemma] {
+        guard let dictionary else { return [] }
+        var list = dictionary.lemmas(plain: plain)
+        if list.isEmpty { list = dictionary.lemmas(form: plain) }
+        func narrow(_ keep: (Lemma) -> Bool) {
+            let kept = list.filter(keep)
+            if !kept.isEmpty { list = kept }
+        }
+        narrow { agrees($0, item) }
+        narrow { $0.kind == item.kind }
+        if Hebrew.hasNikud(item.hebrewAsWritten) { narrow { $0.vocalized.map { !Hebrew.conflicts(item.hebrewAsWritten, $0) } ?? false } }
+        narrow { $0.vocalized.map { !Hebrew.conflicts(item.vocalized, $0) } ?? false }
+        narrow { $0.ru != nil }
+        return list
+    }
+
+    private func agrees(_ lemma: Lemma, _ item: LessonReply.Item) -> Bool {
+        // Своему переводу верим больше: если он есть и верен, сверяем и его, и перевод модели.
+        let ru = lemma.ru.map { [$0] } ?? []
+        return Meaning.overlap(item.userRu + item.ru, ru) || Meaning.overlap(item.en, lemma.en)
+    }
+
+    private func existing(_ item: LessonReply.Item, plain: String, lemmas: [Lemma], words: [Word]) -> Word? {
+        let refs = Set(lemmas.map(\.ref))
+        if let old = words.first(where: { $0.lemmaRef.map(refs.contains) ?? false }) { return old }
+        return words.first { $0.lemmaRef == nil && $0.plain == plain && Meaning.overlap(item.userRu + item.ru, $0.ru) }
+    }
+
+    private func draft(_ lemma: Lemma, ru: [String], _ item: LessonReply.Item) -> WordDraft {
+        guard let dictionary else { return WordDraft(item: item) }
+        var draft = WordDraft(lemma: lemma, dictionary: dictionary)
+        if !ru.isEmpty { draft.ru = ru.joined(separator: ", ") }
+        if draft.ru.isEmpty { draft.ru = item.ru.joined(separator: ", ") }
+        return draft
+    }
+
+    private func option(_ reading: LessonReply.Reading) -> WordDraft {
+        let lemma = dictionary?.lemmas(plain: Hebrew.plain(reading.hebrew)).first {
+            Meaning.overlap([reading.ru], $0.ru.map { [$0] } ?? [])
+        }
+        var draft = WordDraft()
+        if let lemma, let dictionary { draft = WordDraft(lemma: lemma, dictionary: dictionary) } else {
+            draft.hebrew = reading.hebrew
+            draft.kind = .other
+        }
+        draft.ru = reading.ru
+        return draft
+    }
+
+    private func lessonDate(_ text: String) -> Date? {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.calendar = day.calendar
+        format.timeZone = day.calendar.timeZone
+        format.dateFormat = "yyyy-MM-dd HH"
+        return format.date(from: text + " 12")
+    }
+}
+
+extension WordDraft {
+    init(item: LessonReply.Item) {
+        self.init()
+        hebrew = item.vocalized.isEmpty ? item.hebrew : item.vocalized
+        ru = (item.userRu.isEmpty || !item.userCorrect ? item.ru : item.userRu).joined(separator: ", ")
+        translit = item.translit
+        kind = item.kind
+        gender = Gender(rawValue: item.gender)
+        plural = item.kind == .noun ? item.plural : ""
+    }
+
+    var plainHebrew: String { Hebrew.plain(hebrew) }
+}
+
+/// Совпадают ли переводы по смыслу. Грубо: общее слово с точностью до окончания.
+enum Meaning {
+    static func overlap(_ a: [String], _ b: [String]) -> Bool {
+        let (x, y) = (a.flatMap(parts), b.flatMap(parts))
+        return x.contains { p in y.contains { q in p == q || p.contains { s in q.contains { same(s, $0) } } } }
+    }
+
+    private static let skipped: Set<String> = ["the", "and", "for", "что", "кто", "для", "как", "или", "это", "быть", "ся", "someone", "something"]
+
+    private static func parts(_ text: String) -> [[String]] {
+        text.lowercased().replacing("ё", with: "е").replacing(/\([^)]*\)/, with: "")
+            .split(whereSeparator: { ",;/".contains($0) })
+            .map { $0.split(whereSeparator: { !$0.isLetter }).map(String.init) }
+            .filter { !$0.isEmpty }
+    }
+
+    private static func same(_ a: String, _ b: String) -> Bool {
+        let short = min(a.count, b.count)
+        guard short > 2, !skipped.contains(a) else { return false }
+        return a == b || short >= 5 && a.commonPrefix(with: b).count >= max(4, short - 2)
+    }
+}

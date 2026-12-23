@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-public struct WordDraft: Sendable {
+public struct WordDraft: Codable, Hashable, Sendable {
     public var hebrew = ""
     public var ru = ""
     public var translit = ""
@@ -59,29 +59,37 @@ public final class Store {
     public var day: StudyDay
     /// Слова курса, ссылки на справочник.
     private let textbook: [String]
+    /// Папка со снимками уроков.
+    let lessonsFolder: URL?
     private lazy var textbookLemmas = textbook.compactMap { dictionary?.lemma($0) }
         .sorted { ($0.rank ?? .max, $0.ref) < ($1.rank ?? .max, $1.ref) }
 
     public init(
-        container: ModelContainer, dictionary: WordDictionary? = nil, textbook: [String] = [], day: StudyDay = StudyDay()
+        container: ModelContainer, dictionary: WordDictionary? = nil, textbook: [String] = [],
+        lessonsFolder: URL? = nil, day: StudyDay = StudyDay()
     ) {
         context = ModelContext(container)
         context.autosaveEnabled = false
         self.dictionary = dictionary
         self.textbook = textbook
+        self.lessonsFolder = lessonsFolder
         self.day = day
     }
 
     public static func container(inMemory: Bool = false, folder: URL? = nil) throws -> ModelContainer {
-        let schema = Schema([Word.self, Card.self, ReviewLog.self, RemovedLemma.self])
+        let schema = Schema([Word.self, Card.self, ReviewLog.self, RemovedLemma.self, Lesson.self])
         if inMemory {
             let config = ModelConfiguration(UUID().uuidString, schema: schema, isStoredInMemoryOnly: true, groupContainer: .none)
             return try ModelContainer(for: schema, configurations: config)
         }
-        guard let folder = folder ?? FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Config.appGroup)
+        guard let folder = folder ?? appFolder
         else { throw CocoaError(.fileNoSuchFile) }
         let config = ModelConfiguration(schema: schema, url: folder.appending(path: "HebrewCards.store"))
         return try ModelContainer(for: schema, configurations: config)
+    }
+
+    public static var appFolder: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Config.appGroup)
     }
 
     // MARK: Слова
@@ -112,11 +120,13 @@ public final class Store {
             word.rank = nil
         }
         word.verifiedRaw = Verification.user.rawValue
+        word.needsCheck = nil
         updateException(word)
         if try isDuplicate(word) {
             context.rollback()
             throw StoreError.duplicate
         }
+        if let lesson = word.lesson { dropPhotosIfDone(lesson) }
         try save()
     }
 
@@ -134,14 +144,15 @@ public final class Store {
     /// Дополнить введённые раньше слова из справочника: только пустые поля и только при уверенном совпадении.
     public func linkWords() throws {
         var taken = try refs()
-        for word in try context.fetch(FetchDescriptor<Word>(predicate: #Predicate { $0.lemmaRef == nil })) {
+        for word in try context.fetch(FetchDescriptor<Word>(predicate: #Predicate { $0.lemmaRef == nil }))
+        where word.needsCheck == nil && word.kind != .pattern {
             link(word, taken: taken)
             if let ref = word.lemmaRef { taken.insert(ref) }
         }
         try save()
     }
 
-    private func insert(_ draft: WordDraft, source: WordSource, now: Date) -> Word {
+    func insert(_ draft: WordDraft, source: WordSource, now: Date) -> Word {
         let word = Word(kind: draft.kind, plain: "", vocalized: nil, ru: [], source: source, date: now)
         fill(word, from: draft)
         word.lemmaRef = draft.lemmaRef
@@ -152,7 +163,7 @@ public final class Store {
         return word
     }
 
-    private func fill(_ word: Word, from draft: WordDraft) {
+    func fill(_ word: Word, from draft: WordDraft) {
         func clean(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines) }
         let hebrew = clean(draft.hebrew), plural = clean(draft.plural), translit = clean(draft.translit)
         let lemma = draft.lemmaRef.flatMap { dictionary?.lemma($0) }
@@ -209,7 +220,7 @@ public final class Store {
         return Set(draft.translations)
     }
 
-    private func updateException(_ word: Word) {
+    func updateException(_ word: Word) {
         guard word.kind == .noun, let plural = word.plural else {
             word.isException = nil
             return
@@ -257,7 +268,8 @@ public final class Store {
 
     // MARK: Повторение
 
-    public func next(now: Date = .now) throws -> Card? {
+    /// `checksInRow`: сколько проверок спорных слов показано подряд.
+    public func next(now: Date = .now, checksInRow: Int = 0) throws -> Card? {
         let progress = try progress(now: now)
         var items = try queue()
         let waiting = items.count { $0.state.status == .new && $0.type == .recognize }
@@ -266,7 +278,7 @@ public final class Store {
             try refill(missing, now: now)
             items = try queue()
         }
-        guard let id = Queue.next(items, progress: progress, now: now, day: day) else { return nil }
+        guard let id = Queue.next(items, progress: progress, now: now, day: day, checksInRow: checksInRow) else { return nil }
         return try context.fetch(FetchDescriptor<Card>(predicate: #Predicate { $0.id == id })).first
     }
 
@@ -276,7 +288,8 @@ public final class Store {
             var item = QueueItem(id: card.id, type: card.type, state: card.state, source: .manual,
                                  lessonDate: .distantPast, rank: nil, createdAt: .distantPast)
             guard item.state.status == .new else { return item }
-            guard let word = card.word, word.needsCheck == nil else { return nil }
+            guard let word = card.word else { return nil }
+            item.needsCheck = word.needsCheck != nil
             item.source = word.source
             item.lessonDate = word.lessonDate
             item.rank = word.rank
@@ -363,7 +376,7 @@ public final class Store {
         return card
     }
 
-    private func save() throws {
+    func save() throws {
         do { try context.save() } catch {
             context.rollback()
             throw error

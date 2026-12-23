@@ -21,5 +21,8 @@ public enum Config {
     /// Когда больше показывать нечего, карточку с коротким шагом можно показать раньше срока.
     public static let learnAhead: TimeInterval = 20 * 60
 
+    /// Сколько спорных слов можно спросить подряд.
+    public static let checksInRow = 2
+
     public static let undoSeconds = 5.0
 }

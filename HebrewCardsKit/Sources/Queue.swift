@@ -9,6 +9,8 @@ public struct QueueItem: Sendable {
     public var lessonDate: Date
     public var rank: Int?
     public var createdAt: Date
+    /// Спорное слово: сначала проверка, потом учёба.
+    public var needsCheck = false
 
     public init(id: UUID, type: CardType, state: CardState, source: WordSource, lessonDate: Date, rank: Int?, createdAt: Date) {
         self.id = id
@@ -36,7 +38,7 @@ public struct DayProgress: Sendable {
 
 public enum Queue {
     /// Следующая карточка (ТЗ, раздел 4) или nil: на сегодня всё.
-    public static func next(_ items: [QueueItem], progress: DayProgress, now: Date, day: StudyDay) -> UUID? {
+    public static func next(_ items: [QueueItem], progress: DayProgress, now: Date, day: StudyDay, checksInRow: Int = 0) -> UUID? {
         let steps = items
             .filter { $0.state.status == .active && $0.state.memory?.phase != .review }
             .sorted { due($0) < due($1) }
@@ -63,7 +65,9 @@ public enum Queue {
             // Среди своих последний урок первым, внутри урока частые раньше.
             if progress.newWords < Config.newWordsPerDay {
                 let new = items.filter { $0.state.status == .new && $0.type == .recognize }
-                if let card = new.min(by: { newer($0, $1, day) }) { return card.id }
+                // Больше двух проверок подряд не показывать, если есть что учить.
+                let calm = checksInRow < Config.checksInRow ? [] : new.filter { !$0.needsCheck }
+                if let card = (calm.isEmpty ? new : calm).min(by: { newer($0, $1, day) }) { return card.id }
             }
         }
         // 6. Больше нечего: короткий шаг можно показать чуть раньше срока.

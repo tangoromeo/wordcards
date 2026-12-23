@@ -161,9 +161,12 @@ struct StoreTests {
         #expect(day.days(from: at(1, 22), to: at(2, 2)) == 0)
     }
 
-    @Test func wordsToCheckAreNotShown() throws {
-        try add("ספק").needsCheck = NeedsCheck(reason: "два чтения", options: [])
-        #expect(try store.next(now: at(1, 12)) == nil)
+    /// Спорное слово приходит на проверку, но в лимит карточек и новых слов не идёт.
+    @Test func wordToCheckIsAskedFirst() throws {
+        let word = try add("ספק")
+        word.needsCheck = NeedsCheck(reason: "два чтения", options: [])
+        #expect(try store.next(now: at(1, 12))?.word?.needsCheck != nil)
+        #expect(try store.progress(now: at(1, 12)).newWords == 0)
     }
 
     // MARK: Пороги и отмена

@@ -25,9 +25,10 @@ public struct WordForm: Codable, Hashable, Sendable {
     }
 }
 
+/// Спорная строка урока: причина и готовые варианты слова.
 public struct NeedsCheck: Codable, Hashable, Sendable {
     public var reason: String
-    public var options: [String]
+    public var options: [WordDraft]
 }
 
 @Model
@@ -51,6 +52,11 @@ public final class Word {
     @Attribute(.externalStorage) public var crop: Data?
     public var lemmaRef: String?
     public var rank: Int?
+    /// Противоположность, записанная парой на уроке.
+    public var antonym: String?
+    public var lesson: Lesson?
+    /// Номер снимка в уроке.
+    public var page: Int?
     public var createdAt: Date
     @Relationship(deleteRule: .cascade, inverse: \Card.word) public var cards: [Card] = []
 

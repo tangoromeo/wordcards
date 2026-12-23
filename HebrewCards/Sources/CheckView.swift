@@ -1,0 +1,118 @@
+import HebrewCardsKit
+import SwiftUI
+
+/// Спорное слово на месте карточки: один тап, и оно начинает учиться.
+struct CheckView: View {
+    let store: Store
+    let word: Word
+    let check: NeedsCheck
+    let choose: (WordDraft) -> Void
+    let discard: () -> Void
+
+    var body: some View {
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 24) {
+                    CropView(store: store, word: word)
+                    Text(check.reason)
+                        .font(.title3.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                        .accessibilityAddTraits(.isHeader)
+                    CheckOptions(options: check.options, choose: choose)
+                    Button("Убрать", action: discard)
+                        .foregroundStyle(Color.muted)
+                        .frame(minWidth: 88, minHeight: 48)
+                        .accessibilityHint("Не учить это слово")
+                }
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+}
+
+struct CheckOptions: View {
+    let options: [WordDraft]
+    let choose: (WordDraft) -> Void
+
+    var body: some View {
+        VStack(spacing: 12) {
+            ForEach(options, id: \.self) { option in
+                Button { choose(option) } label: {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(option.ru).multilineTextAlignment(.leading)
+                            if !option.translit.isEmpty {
+                                Text(option.translit).font(.subheadline).foregroundStyle(Color.muted)
+                            }
+                        }
+                        Spacer()
+                        HebrewText(option.hebrew, size: 30, relativeTo: .title).lineLimit(1)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, minHeight: 68)
+                    .background(Color.panel, in: .rect(cornerRadius: 20))
+                    .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(Color.muted.opacity(0.25)) }
+                    .foregroundStyle(Color.ink)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+            }
+        }
+    }
+}
+
+/// Вырезка строки, а если её нет, вся страница. По тапу страница открывается крупно.
+struct CropView: View {
+    let store: Store
+    let word: Word
+    @State private var showsPage = false
+
+    var body: some View {
+        let page = word.lesson.flatMap { lesson in word.page.flatMap { store.photo(lesson, page: $0) } }.flatMap(UIImage.init)
+        if let image = word.crop.flatMap(UIImage.init) ?? page {
+            Button { showsPage = true } label: {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxHeight: word.crop == nil ? 320 : 160)
+                    .clipShape(.rect(cornerRadius: 14))
+            }
+            .buttonStyle(.plain)
+            .disabled(page == nil)
+            .accessibilityLabel("Строка из урока")
+            .accessibilityHint("Показать всю страницу")
+            .fullScreenCover(isPresented: $showsPage) { if let page { PageView(image: page) } }
+        }
+    }
+}
+
+private struct PageView: View {
+    let image: UIImage
+    @State private var zoom = 1.0
+    @GestureState private var pinch = 1.0
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            GeometryReader { proxy in
+                ScrollView([.horizontal, .vertical]) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: proxy.size.width * min(5, max(1, zoom * pinch)))
+                        .frame(minHeight: proxy.size.height)
+                        .onTapGesture(count: 2) { withAnimation { zoom = zoom > 1 ? 1 : 2.5 } }
+                }
+                .gesture(MagnifyGesture()
+                    .updating($pinch) { value, state, _ in state = value.magnification }
+                    .onEnded { zoom = min(5, max(1, zoom * $0.magnification)) })
+            }
+            .background(Color.page)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() } } }
+        }
+    }
+}

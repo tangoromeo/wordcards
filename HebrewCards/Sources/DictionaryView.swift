@@ -3,7 +3,9 @@ import SwiftUI
 
 /// Свои слова, поиск по справочнику, правка и удаление.
 struct DictionaryView: View {
-    let store: Store
+    let importer: Importer
+    private var store: Store { importer.store }
+    @State private var showsSettings = false
     @State private var words: [Word] = []
     @State private var query = ""
     @State private var found: [Lemma] = []
@@ -14,6 +16,7 @@ struct DictionaryView: View {
     var body: some View {
         NavigationStack {
             List {
+                if query.isEmpty { NavigationLink("Уроки") { LessonsView(importer: importer) } }
                 if !mine.isEmpty {
                     Section("Мои слова") {
                         ForEach(mine) { word in
@@ -52,7 +55,13 @@ struct DictionaryView: View {
             .textInputAutocapitalization(.never)
             .navigationTitle("Словарь")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Настройки", systemImage: "gearshape") { showsSettings = true }
+                }
+                ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() } }
+            }
+            .sheet(isPresented: $showsSettings) { SettingsView(importer: importer) }
             .onChange(of: query) { found = store.dictionary?.search(query) ?? [] }
             .onAppear(perform: load)
             .sheet(item: $form, onDismiss: load) { WordFormView(store: store, mode: $0) }
@@ -118,7 +127,7 @@ struct DictionaryView: View {
     }
 }
 
-private struct WordRow: View {
+struct WordRow: View {
     let hebrew: String
     let reading: String?
     let ru: String
