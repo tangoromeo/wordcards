@@ -181,7 +181,9 @@ extension Store {
             return check(item.uncertain ? "Неразборчиво, и в словаре нет" : "Нет в словаре", [own.from("Прочитано моделью")] + others)
         }
         if lemmas.count > 1 {
-            return check("Так пишутся разные слова", lemmas.map { draft($0, ru: agreed.isEmpty ? [] : item.userRu, item) })
+            // Одно слово бывает разбито на статьи (ישראל: страна, имя). Если на карточке они одинаковы, выбирать не из чего.
+            let options = distinct(lemmas.map { draft($0, ru: agreed.isEmpty ? [] : item.userRu, item) })
+            if agreed.isEmpty || options.count > 1 { return check("Так пишутся разные слова", options) }
         }
         let full = draft(lemma, ru: [], item), mine = draft(lemma, ru: isBase(lemma, of: plain) ? [] : item.userRu, item)
         // Не у всех статей есть русский перевод, тогда он от модели.
@@ -205,9 +207,12 @@ extension Store {
     }
 
     private func check(_ reason: String, _ options: [WordDraft]) -> Decision {
+        .check(NeedsCheck(reason: reason, options: Array(distinct(options).prefix(3))))
+    }
+
+    private func distinct(_ options: [WordDraft]) -> [WordDraft] {
         var seen: Set<String> = []
-        let good = options.filter { $0.isValid && seen.insert($0.hebrew + "|" + $0.ru.replacing("ё", with: "е")).inserted }
-        return .check(NeedsCheck(reason: reason, options: Array(good.prefix(3))))
+        return options.filter { $0.isValid && seen.insert($0.hebrew + "|" + $0.ru.replacing("ё", with: "е")).inserted }
     }
 
     /// Статьи с этим написанием; лишние омонимы отсеиваются по части речи и огласовке.

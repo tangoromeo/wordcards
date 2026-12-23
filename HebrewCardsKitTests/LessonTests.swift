@@ -19,11 +19,11 @@ private func at(_ day: Int, _ hour: Int = 12) -> Date {
 private func item(
     _ hebrew: String, _ user: [String] = [], ru: [String], written: String? = nil, vocalized: String = "", kind: WordKind = .noun,
     correct: Bool = true, doubt: Bool = false, uncertain: Bool = false, opposite: String = "",
-    alternatives: [LessonReply.Reading] = [], date: String = "", box: [Double] = []
+    alternatives: [LessonReply.Reading] = [], date: String = "", box: [Double] = [], en: [String] = []
 ) -> LessonReply.Item {
     LessonReply.Item(
         hebrew: hebrew, hebrewAsWritten: written ?? hebrew, vocalized: vocalized, translit: "", kind: kind, gender: "none",
-        plural: "", userTranslation: user.joined(), userRu: user, userCorrect: correct, ru: ru, en: [], ruPlural: "", opposite: opposite,
+        plural: "", userTranslation: user.joined(), userRu: user, userCorrect: correct, ru: ru, en: en, ruPlural: "", opposite: opposite,
         uncertain: uncertain, userDoubt: doubt, alternatives: alternatives, date: date, page: 1, box: box)
 }
 
@@ -90,6 +90,14 @@ struct LessonTests {
         let word = try only(item("ספר", ru: ["нечто"]))
         #expect(word.needsCheck?.reason == "Так пишутся разные слова")
         #expect((word.needsCheck?.options.count ?? 0) > 1)
+    }
+
+    @Test func sameWordInSeveralEntriesIsNotAsked() throws {
+        for item in [item("ישראל", ru: ["Израиль"], written: "יִשְׂרָאֵל", en: ["Israel"]),
+                     item("הרבה", ["много"], ru: ["много"], written: "הרבא", kind: .other, en: ["many", "much"]),
+                     item("קצת", ["немного"], ru: ["немного"], kind: .other, en: ["a little", "some"])] {
+            #expect(try only(item).needsCheck == nil, "\(item.hebrew)")
+        }
     }
 
     @Test func disputes() throws {
