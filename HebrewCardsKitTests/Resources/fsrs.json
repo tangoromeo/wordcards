@@ -1,0 +1,5628 @@
+[
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.7750839828558984,
+   "difficulty": 7.394502741279718,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.8281648000472626,
+   "difficulty": 7.382336607835277,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 10.250985795976712,
+   "difficulty": 7.37018264052428,
+   "intervalSeconds": 864000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 10,
+   "phase": "review",
+   "step": null,
+   "stability": 23.615069307397974,
+   "difficulty": 7.358040827180594,
+   "intervalSeconds": 2073600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 12,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.9158266947908134,
+   "difficulty": 9.116834354513474,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.9286984649902026,
+   "difficulty": 9.102945889455798,
+   "intervalSeconds": 172800
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.7750839828558984,
+   "difficulty": 7.392238132342694,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.8281648000472626,
+   "difficulty": 7.38007426350719,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 2.729633329301031,
+   "difficulty": 7.3679225585405215,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 3,
+   "phase": "review",
+   "step": null,
+   "stability": 7.560182766479106,
+   "difficulty": 7.35578300527882,
+   "intervalSeconds": 691200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 13,
+   "phase": "review",
+   "step": null,
+   "stability": 22.786224665747106,
+   "difficulty": 7.343655591570379,
+   "intervalSeconds": 1987200
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 6.585900630969988,
+   "difficulty": 9.112106025387998,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 22.40397821121165,
+   "difficulty": 9.098222288659448,
+   "intervalSeconds": 1900800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 37,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 2.09908539350941,
+   "difficulty": 9.688820167667636,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.709770862143089,
+   "difficulty": 9.88294567443205,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.7627842988342872,
+   "difficulty": 9.868291098054454,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.815881083386603,
+   "difficulty": 9.853651176253237,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 1.4166701505489125,
+   "difficulty": 9.83902589437382,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 5.639291315744952,
+   "difficulty": 9.824415237776284,
+   "intervalSeconds": 518400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 6,
+   "phase": "review",
+   "step": null,
+   "stability": 8.437175137039537,
+   "difficulty": 9.809819191835345,
+   "intervalSeconds": 691200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 8,
+   "phase": "review",
+   "step": null,
+   "stability": 12.087133978987861,
+   "difficulty": 9.795237741940348,
+   "intervalSeconds": 1036800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 25.17319531218527,
+   "difficulty": 9.780670873495245,
+   "intervalSeconds": 2160000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 25.17319531218527,
+   "difficulty": 9.766118571918588,
+   "intervalSeconds": 2160000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 25,
+   "phase": "review",
+   "step": null,
+   "stability": 34.902225070415895,
+   "difficulty": 9.751580822643506,
+   "intervalSeconds": 3024000
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.7750839828558984,
+   "difficulty": 7.392238132342694,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.8281648000472626,
+   "difficulty": 7.38007426350719,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.8810323149596583,
+   "difficulty": 7.3679225585405215,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 2.8060943104274707,
+   "difficulty": 7.35578300527882,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 5,
+   "phase": "review",
+   "step": null,
+   "stability": 9.620538213390349,
+   "difficulty": 7.343655591570379,
+   "intervalSeconds": 864000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 10,
+   "phase": "review",
+   "step": null,
+   "stability": 22.980280300229715,
+   "difficulty": 7.331540305275648,
+   "intervalSeconds": 1987200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 39,
+   "phase": "review",
+   "step": null,
+   "stability": 61.37744005776182,
+   "difficulty": 7.31943713426721,
+   "intervalSeconds": 5270400
+  }
+ ],
+ [
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.212,
+   "difficulty": 6.4133,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.24668918777567272,
+   "difficulty": 6.402115069296838,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 5.597413505994737,
+   "difficulty": 6.3909413235243795,
+   "intervalSeconds": 518400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 10,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.07870698662896,
+   "difficulty": 8.798955323938301,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.3810799352715329,
+   "difficulty": 9.590453151379155,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 2.587347309578705,
+   "difficulty": 9.576091067524613,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 3.389392725458731,
+   "difficulty": 9.561743345753927,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 3,
+   "phase": "review",
+   "step": null,
+   "stability": 5.351071294331082,
+   "difficulty": 9.54740997170501,
+   "intervalSeconds": 432000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 8,
+   "phase": "review",
+   "step": null,
+   "stability": 9.515110201806126,
+   "difficulty": 9.533090931030141,
+   "intervalSeconds": 864000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 2.9128078339011867,
+   "difficulty": 9.831758533308115,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.9128078339011867,
+   "difficulty": 9.817155144071645,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.0330218918128449,
+   "difficulty": 9.925128508498208,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.0830992926869272,
+   "difficulty": 9.910431749286547,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.3825293309068448,
+   "difficulty": 9.95578789435143,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.4281663716757638,
+   "difficulty": 9.941060475753915,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 2.220395901136284,
+   "difficulty": 9.926347784574999,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 2,
+   "phase": "review",
+   "step": null,
+   "stability": 3.26304773857149,
+   "difficulty": 9.911649806087262,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 9.657917086174223,
+   "difficulty": 9.896966525578012,
+   "intervalSeconds": 864000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 5,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.2302648135046415,
+   "difficulty": 9.951361966881956,
+   "intervalSeconds": 600
+  }
+ ],
+ [
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.212,
+   "difficulty": 6.4133,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.24668918777567272,
+   "difficulty": 6.402115069296838,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.2842063592758949,
+   "difficulty": 6.3909413235243795,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.10961306678623373,
+   "difficulty": 8.798955323938301,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.1332068447303585,
+   "difficulty": 8.785384737911201,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.7750839828558984,
+   "difficulty": 7.394502741279718,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.8281648000472626,
+   "difficulty": 7.382336607835277,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.29770239265582193,
+   "difficulty": 9.12482021240336,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.3387619326832011,
+   "difficulty": 9.110923761487795,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.38222112892916876,
+   "difficulty": 9.097041207023144,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 1.2272366714185245,
+   "difficulty": 9.08317253511296,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 2,
+   "phase": "review",
+   "step": null,
+   "stability": 10.971048263078135,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 950400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.9643297242797084,
+   "difficulty": 7.389975788014609,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.8541255354238327,
+   "difficulty": 9.12733115898188,
+   "intervalSeconds": 600
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 3,
+   "phase": "review",
+   "step": null,
+   "stability": 13.835840133660218,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 1209600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 14,
+   "phase": "review",
+   "step": null,
+   "stability": 57.00240869259245,
+   "difficulty": 2.0974554287524403,
+   "intervalSeconds": 4924800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 28,
+   "phase": "review",
+   "step": null,
+   "stability": 137.6445713411844,
+   "difficulty": 2.0905863426205262,
+   "intervalSeconds": 11923200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 69,
+   "phase": "review",
+   "step": null,
+   "stability": 308.7292517623487,
+   "difficulty": 2.083724125574744,
+   "intervalSeconds": 26697600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 309,
+   "phase": "review",
+   "step": null,
+   "stability": 879.7717789369358,
+   "difficulty": 2.0768687707460076,
+   "intervalSeconds": 76032000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 440,
+   "phase": "review",
+   "step": null,
+   "stability": 1682.2826896636022,
+   "difficulty": 2.0700202712721,
+   "intervalSeconds": 145324800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 2859,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 10.81585983115245,
+   "difficulty": 7.378697956326134,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 3.2832010211686513,
+   "difficulty": 9.123624212395136,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.0779602372037826,
+   "difficulty": 9.697169607266474,
+   "intervalSeconds": 600
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 7.319186097840142,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 604800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 7,
+   "phase": "review",
+   "step": null,
+   "stability": 31.703419262039436,
+   "difficulty": 2.0974554287524403,
+   "intervalSeconds": 2764800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 161.98784478221225,
+   "difficulty": 2.0905863426205262,
+   "intervalSeconds": 13996800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 162,
+   "phase": "review",
+   "step": null,
+   "stability": 495.14859896043987,
+   "difficulty": 2.083724125574744,
+   "intervalSeconds": 42768000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 116.86907211727747,
+   "difficulty": 7.383202320049203,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 30.333505563088373,
+   "difficulty": 9.125104766121234,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 57.4918492901264,
+   "difficulty": 9.11120803065195,
+   "intervalSeconds": 4924800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 57,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 2.92143365829492,
+   "difficulty": 9.693088492757525,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.92143365829492,
+   "difficulty": 9.678623773561604,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 3,
+   "phase": "review",
+   "step": null,
+   "stability": 4.694254924746344,
+   "difficulty": 9.66417351908488,
+   "intervalSeconds": 432000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 5,
+   "phase": "review",
+   "step": null,
+   "stability": 7.424958769840191,
+   "difficulty": 9.649737714862633,
+   "intervalSeconds": 604800
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 7.319186097840142,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 604800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 7,
+   "phase": "review",
+   "step": null,
+   "stability": 31.703419262039436,
+   "difficulty": 2.0974554287524403,
+   "intervalSeconds": 2764800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 32,
+   "phase": "review",
+   "step": null,
+   "stability": 117.76748748065391,
+   "difficulty": 2.0905863426205262,
+   "intervalSeconds": 10195200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 59,
+   "phase": "review",
+   "step": null,
+   "stability": 267.9247419388152,
+   "difficulty": 2.083724125574744,
+   "intervalSeconds": 23155200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 267.9247419388152,
+   "difficulty": 2.0768687707460076,
+   "intervalSeconds": 23155200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 134,
+   "phase": "review",
+   "step": null,
+   "stability": 565.8631453957291,
+   "difficulty": 2.0700202712721,
+   "intervalSeconds": 48902400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 566,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 7.185805427428233,
+   "difficulty": 7.378697956326134,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 7.185805427428233,
+   "difficulty": 7.366547627666646,
+   "intervalSeconds": 604800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 7,
+   "phase": "review",
+   "step": null,
+   "stability": 17.124941118106452,
+   "difficulty": 7.354409449335818,
+   "intervalSeconds": 1468800
+  }
+ ],
+ [
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.212,
+   "difficulty": 6.4133,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "learning",
+   "step": 1,
+   "stability": 5.018259930563347,
+   "difficulty": 6.402115069296838,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 5.018259930563347,
+   "difficulty": 6.3909413235243795,
+   "intervalSeconds": 432000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 8,
+   "phase": "review",
+   "step": null,
+   "stability": 18.068176100313014,
+   "difficulty": 6.379778751497693,
+   "intervalSeconds": 1555200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 18.068176100313014,
+   "difficulty": 6.368627342043034,
+   "intervalSeconds": 1555200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 18,
+   "phase": "review",
+   "step": null,
+   "stability": 45.82993247324952,
+   "difficulty": 6.357487083997829,
+   "intervalSeconds": 3974400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 45.82993247324952,
+   "difficulty": 6.34635796621067,
+   "intervalSeconds": 3974400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 46,
+   "phase": "review",
+   "step": null,
+   "stability": 106.74752253470491,
+   "difficulty": 6.335239977541297,
+   "intervalSeconds": 9244800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 181,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 4.042134730450798,
+   "difficulty": 8.780646670282815,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 4.042134730450798,
+   "difficulty": 8.76709439290937,
+   "intervalSeconds": 345600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.309101849318895,
+   "difficulty": 9.579980680004276,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.4566192592529282,
+   "difficulty": 9.84717087494562,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.17069987303295456,
+   "difficulty": 9.934994475129512,
+   "intervalSeconds": 600
+  }
+ ],
+ [
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.212,
+   "difficulty": 6.4133,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.24668918777567272,
+   "difficulty": 6.402115069296838,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.09603383636195935,
+   "difficulty": 8.802628058192235,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.11772478736294154,
+   "difficulty": 8.789053799430881,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.142394088425543,
+   "difficulty": 8.775493114928288,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 0.833303772877708,
+   "difficulty": 8.761945991110197,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.8861385732430938,
+   "difficulty": 8.748412414415924,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 2.080479447095572,
+   "difficulty": 8.734892371298345,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.083125474327273,
+   "difficulty": 8.721385848223884,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 3.367720975616567,
+   "difficulty": 8.707892831672497,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 3,
+   "phase": "review",
+   "step": null,
+   "stability": 6.49199999846717,
+   "difficulty": 8.694413308137662,
+   "intervalSeconds": 518400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 6,
+   "phase": "review",
+   "step": null,
+   "stability": 12.070683559806932,
+   "difficulty": 8.680947264126361,
+   "intervalSeconds": 1036800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 12,
+   "phase": "review",
+   "step": null,
+   "stability": 21.98814484043008,
+   "difficulty": 8.667494686159072,
+   "intervalSeconds": 1900800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 22,
+   "phase": "review",
+   "step": null,
+   "stability": 38.506571488722635,
+   "difficulty": 8.65405556076975,
+   "intervalSeconds": 3369600
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.7750839828558984,
+   "difficulty": 7.394502741279718,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.8281648000472626,
+   "difficulty": 7.382336607835277,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.49991062019415095,
+   "difficulty": 9.12482021240336,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.549784383160872,
+   "difficulty": 9.110923761487795,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.6008622134281142,
+   "difficulty": 9.097041207023144,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.22060184799470778,
+   "difficulty": 9.688431954165138,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.2560276194736759,
+   "difficulty": 9.67397189150781,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 0.7746169327212558,
+   "difficulty": 9.65952628891314,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 4.120107637546209,
+   "difficulty": 9.645095131921064,
+   "intervalSeconds": 345600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 6,
+   "phase": "review",
+   "step": null,
+   "stability": 7.191009145182385,
+   "difficulty": 9.63067840608598,
+   "intervalSeconds": 604800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 7,
+   "phase": "review",
+   "step": null,
+   "stability": 10.937033005382572,
+   "difficulty": 9.616276096976732,
+   "intervalSeconds": 950400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 3.317550748968757,
+   "difficulty": 9.859100931695629,
+   "intervalSeconds": 600
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.7750839828558984,
+   "difficulty": 7.394502741279718,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.8281648000472626,
+   "difficulty": 7.382336607835277,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.8810323149596583,
+   "difficulty": 7.37018264052428,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.28376478152944584,
+   "difficulty": 9.120825285995213,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.2216408715395594,
+   "difficulty": 9.69624961919152,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.08689278761254017,
+   "difficulty": 9.885387684627679,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.10722245689378403,
+   "difficulty": 9.870730666239888,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.1304908636688987,
+   "difficulty": 9.856088304870486,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 0.9830150618201329,
+   "difficulty": 9.841460585862453,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.0340388753178043,
+   "difficulty": 9.826847494573428,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.31083590000426564,
+   "difficulty": 9.92831431820016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.3527035042357614,
+   "difficulty": 9.913614373178797,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 0.8239783820324791,
+   "difficulty": 9.898929128102456,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.0066568939396958,
+   "difficulty": 7.392238132342694,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.0572532406593618,
+   "difficulty": 7.38007426350719,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 3.019967654821712,
+   "difficulty": 7.3679225585405215,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.6215096397324474,
+   "difficulty": 9.120082412415709,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.22767567884703457,
+   "difficulty": 9.696005441697476,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.2636892099572345,
+   "difficulty": 9.681537805552617,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 0.7846214241336428,
+   "difficulty": 9.667084637043901,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.83768102403466,
+   "difficulty": 9.652645921703694,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 4.3727274483934835,
+   "difficulty": 9.638221645078827,
+   "intervalSeconds": 345600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 4,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.8377541116035037,
+   "difficulty": 9.866314284127062,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.8905589069147547,
+   "difficulty": 9.851676339139773,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 4.022826985979265,
+   "difficulty": 9.83705303209747,
+   "intervalSeconds": 345600
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 2,
+   "phase": "review",
+   "step": null,
+   "stability": 10.971048263078135,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 950400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 5,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.4294146465512396,
+   "difficulty": 7.389975788014609,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.4670197822758384,
+   "difficulty": 7.377814181523433,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.5030438022782637,
+   "difficulty": 7.365664736638748,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.5374962217437693,
+   "difficulty": 7.353527441198947,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 3,
+   "phase": "review",
+   "step": null,
+   "stability": 5.901757750365909,
+   "difficulty": 7.341402283054586,
+   "intervalSeconds": 518400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 10,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.0941943633229085,
+   "difficulty": 9.111365378201354,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.142902573572202,
+   "difficulty": 9.09748238211999,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.212,
+   "difficulty": 6.4133,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.24668918777567272,
+   "difficulty": 6.402115069296838,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.2842063592758949,
+   "difficulty": 6.3909413235243795,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 2.1520782454047453,
+   "difficulty": 6.379778751497693,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.1520782454047453,
+   "difficulty": 6.368627342043034,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.1520782454047453,
+   "difficulty": 6.357487083997829,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.9063859451146582,
+   "difficulty": 8.787959142894753,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.9585375047433822,
+   "difficulty": 8.774399553048696,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.3412690249911401,
+   "difficulty": 9.582381836466984,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.38486308015990334,
+   "difficulty": 9.568027823927356,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.212,
+   "difficulty": 6.4133,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "learning",
+   "step": 1,
+   "stability": 5.018259930563347,
+   "difficulty": 6.402115069296838,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 5.018259930563347,
+   "difficulty": 6.3909413235243795,
+   "intervalSeconds": 432000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 5,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.9408504441946236,
+   "difficulty": 8.798955323938301,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.33538264085176134,
+   "difficulty": 9.590453151379155,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.3786580235544595,
+   "difficulty": 9.576091067524613,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.7750839828558984,
+   "difficulty": 7.394502741279718,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.8281648000472626,
+   "difficulty": 7.382336607835277,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.8810323149596583,
+   "difficulty": 7.37018264052428,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 10.714795433555945,
+   "difficulty": 7.358040827180594,
+   "intervalSeconds": 950400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 5,
+   "phase": "review",
+   "step": null,
+   "stability": 18.567985949232305,
+   "difficulty": 7.345911155650252,
+   "intervalSeconds": 1641600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 19,
+   "phase": "review",
+   "step": null,
+   "stability": 41.40748724370719,
+   "difficulty": 7.33379361379144,
+   "intervalSeconds": 3542400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 45.34237117720274,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 3888000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 22,
+   "phase": "review",
+   "step": null,
+   "stability": 111.20910748515894,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 9590400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 111.20910748515894,
+   "difficulty": 2.0974554287524403,
+   "intervalSeconds": 9590400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 111,
+   "phase": "review",
+   "step": null,
+   "stability": 354.1955118129762,
+   "difficulty": 2.0905863426205262,
+   "intervalSeconds": 30585600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 354,
+   "phase": "review",
+   "step": null,
+   "stability": 993.364444129151,
+   "difficulty": 2.083724125574744,
+   "intervalSeconds": 85795200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 993,
+   "phase": "review",
+   "step": null,
+   "stability": 2504.34430944725,
+   "difficulty": 2.0768687707460076,
+   "intervalSeconds": 216345600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 2616.726874264326,
+   "difficulty": 2.0700202712721,
+   "intervalSeconds": 226108800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2616.726874264326,
+   "difficulty": 2.0631786202976663,
+   "intervalSeconds": 226108800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 2617,
+   "phase": "review",
+   "step": null,
+   "stability": 6012.776970266793,
+   "difficulty": 2.056343810974207,
+   "intervalSeconds": 519523200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 6013,
+   "phase": "review",
+   "step": null,
+   "stability": 12811.174577922267,
+   "difficulty": 2.049515836460071,
+   "intervalSeconds": 1106870400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 12897.892769228896,
+   "difficulty": 2.0426946899204492,
+   "intervalSeconds": 1114387200
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 6449,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 17.29641031559235,
+   "difficulty": 7.369716223549799,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 17.29641031559235,
+   "difficulty": 7.3575748766230875,
+   "intervalSeconds": 1468800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 62.28298096043152,
+   "difficulty": 7.3454456710433025,
+   "intervalSeconds": 5356800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 31,
+   "phase": "review",
+   "step": null,
+   "stability": 98.31144016738335,
+   "difficulty": 7.333328594669098,
+   "intervalSeconds": 8467200
+  }
+ ],
+ [
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.212,
+   "difficulty": 6.4133,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.08335671711031604,
+   "difficulty": 8.806304468856837,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.10314065007785231,
+   "difficulty": 8.792726533684817,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.12584423732556518,
+   "difficulty": 8.77916217644797,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 1.7389096768381267,
+   "difficulty": 8.76561138356836,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 10.926444648736178,
+   "difficulty": 8.752074141481629,
+   "intervalSeconds": 950400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 5,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.3073549949421681,
+   "difficulty": 9.575043625497687,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.6620234803962763,
+   "difficulty": 9.845548098701274,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.7147383374820984,
+   "difficulty": 9.83093091989941,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.7677703806205427,
+   "difficulty": 9.816328358276348,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 1.3821861049836046,
+   "difficulty": 9.801740399214909,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.4216883326509546,
+   "difficulty": 9.787167028112531,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.4596106503626256,
+   "difficulty": 9.772608230381255,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 7.319186097840142,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 604800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 7.319186097840142,
+   "difficulty": 2.0974554287524403,
+   "intervalSeconds": 604800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 2.279600686258619,
+   "difficulty": 7.387715706030851,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.9263288714340598,
+   "difficulty": 9.126588285402377,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.9782260048552779,
+   "difficulty": 9.112690066413812,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.30079303313748196,
+   "difficulty": 9.693575627834607,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.3420463082419935,
+   "difficulty": 9.67911042150361,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 2.264023605297287,
+   "difficulty": 9.664659680378945,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 3,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.5742211008664979,
+   "difficulty": 9.875004286551569,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.37912021674589597,
+   "difficulty": 9.94414312825719,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.2771608933354171,
+   "difficulty": 9.966868595381703,
+   "intervalSeconds": 600
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 2,
+   "phase": "review",
+   "step": null,
+   "stability": 10.971048263078135,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 950400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 18,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.6364657539562535,
+   "difficulty": 7.389975788014609,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.6646349156227156,
+   "difficulty": 7.377814181523433,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 3.6955439662633807,
+   "difficulty": 7.365664736638748,
+   "intervalSeconds": 345600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 26.519858353150646,
+   "difficulty": 7.353527441198947,
+   "intervalSeconds": 2332800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 13,
+   "phase": "review",
+   "step": null,
+   "stability": 43.94718675250726,
+   "difficulty": 7.341402283054586,
+   "intervalSeconds": 3801600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 74,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 2.840863471022293,
+   "difficulty": 9.111365378201354,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.840863471022293,
+   "difficulty": 9.09748238211999,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 3,
+   "phase": "review",
+   "step": null,
+   "stability": 5.384435059900182,
+   "difficulty": 9.083613269034707,
+   "intervalSeconds": 432000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 19.966115820243328,
+   "difficulty": 9.06975802506251,
+   "intervalSeconds": 1728000
+  }
+ ],
+ [
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.212,
+   "difficulty": 6.4133,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "learning",
+   "step": 1,
+   "stability": 5.018259930563347,
+   "difficulty": 6.402115069296838,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 5.018259930563347,
+   "difficulty": 6.3909413235243795,
+   "intervalSeconds": 432000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 2,
+   "phase": "review",
+   "step": null,
+   "stability": 9.64644130364969,
+   "difficulty": 6.379778751497693,
+   "intervalSeconds": 864000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 55.48303016832887,
+   "difficulty": 6.368627342043034,
+   "intervalSeconds": 4752000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 55,
+   "phase": "review",
+   "step": null,
+   "stability": 125.94823256858881,
+   "difficulty": 6.357487083997829,
+   "intervalSeconds": 10886400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 214,
+   "phase": "review",
+   "step": null,
+   "stability": 326.6886312456798,
+   "difficulty": 6.34635796621067,
+   "intervalSeconds": 28252800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 327,
+   "phase": "review",
+   "step": null,
+   "stability": 639.1286850038205,
+   "difficulty": 6.335239977541297,
+   "intervalSeconds": 55209600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 319,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 6.52742801217493,
+   "difficulty": 8.780646670282815,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 6.52742801217493,
+   "difficulty": 8.76709439290937,
+   "intervalSeconds": 604800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 7,
+   "phase": "review",
+   "step": null,
+   "stability": 12.564063107834404,
+   "difficulty": 8.753555667813297,
+   "intervalSeconds": 1123200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 22,
+   "phase": "review",
+   "step": null,
+   "stability": 27.058899339691816,
+   "difficulty": 8.740030481442322,
+   "intervalSeconds": 2332800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 27,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 2.1474252113700265,
+   "difficulty": 9.571084956339654,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.1474252113700265,
+   "difficulty": 9.556742240680151,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 8.859913541191082,
+   "difficulty": 9.54241386773631,
+   "intervalSeconds": 777600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 9,
+   "phase": "review",
+   "step": null,
+   "stability": 13.751855337481713,
+   "difficulty": 9.52809982316541,
+   "intervalSeconds": 1209600
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 45.375754334680934,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 3888000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 3.010380568180117,
+   "difficulty": 7.389975788014609,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.9940443350302918,
+   "difficulty": 9.12733115898188,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.0448732473899047,
+   "difficulty": 9.113432197119735,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 2.0664351128682017,
+   "difficulty": 9.099547134219453,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 3.137751861483995,
+   "difficulty": 9.08567595638207,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 3.137751861483995,
+   "difficulty": 9.071818649722527,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 3,
+   "phase": "review",
+   "step": null,
+   "stability": 5.74643476025932,
+   "difficulty": 9.057975200369642,
+   "intervalSeconds": 518400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 3,
+   "phase": "review",
+   "step": null,
+   "stability": 8.478175913151906,
+   "difficulty": 9.04414559446611,
+   "intervalSeconds": 691200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 4,
+   "phase": "review",
+   "step": null,
+   "stability": 11.97965593218359,
+   "difficulty": 9.030329818168482,
+   "intervalSeconds": 1036800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 20,
+   "phase": "review",
+   "step": null,
+   "stability": 23.83664900309293,
+   "difficulty": 9.016527857647151,
+   "intervalSeconds": 2073600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 50.8439535292433,
+   "difficulty": 9.002739699086343,
+   "intervalSeconds": 4406400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 25,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 2.6045961608226156,
+   "difficulty": 9.657435689756564,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.6045961608226156,
+   "difficulty": 9.643006623363645,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 3.3688617444656312,
+   "difficulty": 9.628591986037119,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 11.566752234873064,
+   "difficulty": 9.61419176334792,
+   "intervalSeconds": 1036800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 11.566752234873064,
+   "difficulty": 9.59980594088141,
+   "intervalSeconds": 1036800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 6,
+   "phase": "review",
+   "step": null,
+   "stability": 15.07675264414193,
+   "difficulty": 9.585434504237366,
+   "intervalSeconds": 1296000
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 45.34237117720274,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 3888000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 22,
+   "phase": "review",
+   "step": null,
+   "stability": 111.20910748515894,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 9590400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 111,
+   "phase": "review",
+   "step": null,
+   "stability": 354.00783903109385,
+   "difficulty": 2.0974554287524403,
+   "intervalSeconds": 30585600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 177,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 5.759122128641838,
+   "difficulty": 7.387715706030851,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 5.759122128641838,
+   "difficulty": 7.375556359621658,
+   "intervalSeconds": 518400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.4302382817674832,
+   "difficulty": 9.122591590921232,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.4678094498070706,
+   "difficulty": 9.108697368627148,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.5081365743155126,
+   "difficulty": 9.692263255222475,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.18862731477899572,
+   "difficulty": 9.88407739389833,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.22118565359932574,
+   "difficulty": 9.869421685801269,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.08672605426117148,
+   "difficulty": 9.942308165352252,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.08100440307548863,
+   "difficulty": 9.966265455552598,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.07627823676915027,
+   "difficulty": 9.974140053931878,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.09493488677210878,
+   "difficulty": 9.959394283174783,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.1164657882789027,
+   "difficulty": 9.944663258188445,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 0.8418942467698414,
+   "difficulty": 9.929946964227094,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 45.34237117720274,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 3888000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 45,
+   "phase": "review",
+   "step": null,
+   "stability": 159.7400246260096,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 13824000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 272,
+   "phase": "review",
+   "step": null,
+   "stability": 629.2744459192206,
+   "difficulty": 2.0974554287524403,
+   "intervalSeconds": 54345600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 6.44468547106078,
+   "difficulty": 7.387715706030851,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 6.44468547106078,
+   "difficulty": 7.375556359621658,
+   "intervalSeconds": 518400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 36.50631156166906,
+   "difficulty": 7.363409172558875,
+   "intervalSeconds": 3196800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 37,
+   "phase": "review",
+   "step": null,
+   "stability": 76.16457400022325,
+   "difficulty": 7.351274132683154,
+   "intervalSeconds": 6566400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 76,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 3.3030661102100964,
+   "difficulty": 9.114610188045688,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 3.3030661102100964,
+   "difficulty": 9.10072394715448,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 14.536435952919112,
+   "difficulty": 9.086851592504162,
+   "intervalSeconds": 1296000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 15,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.6203185575812784,
+   "difficulty": 9.685082697162127,
+   "intervalSeconds": 600
+  }
+ ],
+ [
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.212,
+   "difficulty": 6.4133,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.08335671711031604,
+   "difficulty": 8.806304468856837,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "learning",
+   "step": 1,
+   "stability": 1.2697583299258752,
+   "difficulty": 8.792726533684817,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.3133587684316053,
+   "difficulty": 8.77916217644797,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 2.541789861343787,
+   "difficulty": 8.76561138356836,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.5552208695123919,
+   "difficulty": 9.579493224918348,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.6064110232684922,
+   "difficulty": 9.565142100990267,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.2225044257720545,
+   "difficulty": 9.842293534926052,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.2580898493959464,
+   "difficulty": 9.827679610687962,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 0.717850476947938,
+   "difficulty": 9.813080300374112,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.24193576831317234,
+   "difficulty": 9.923789135083766,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.09430403075447441,
+   "difficulty": 9.960178376232752,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.11574262259592207,
+   "difficulty": 9.945446567153358,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 0.41428522354787645,
+   "difficulty": 9.930729489883042,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.46128389679243,
+   "difficulty": 9.916027129689997,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.17232838621419969,
+   "difficulty": 9.957627057841458,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.20327861637223618,
+   "difficulty": 9.942897800080454,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.23719548400955492,
+   "difficulty": 9.928183271577211,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 0.6451448216883733,
+   "difficulty": 9.91348345760247,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 45.34237117720274,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 3888000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 45,
+   "phase": "review",
+   "step": null,
+   "stability": 159.7400246260096,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 13824000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 160,
+   "phase": "review",
+   "step": null,
+   "stability": 488.9000184931286,
+   "difficulty": 2.0974554287524403,
+   "intervalSeconds": 42249600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 831,
+   "phase": "review",
+   "step": null,
+   "stability": 1681.2152842757303,
+   "difficulty": 2.0905863426205262,
+   "intervalSeconds": 145238400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1681.2152842757303,
+   "difficulty": 2.083724125574744,
+   "intervalSeconds": 145238400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1681,
+   "phase": "review",
+   "step": null,
+   "stability": 4024.2406881904894,
+   "difficulty": 2.0768687707460076,
+   "intervalSeconds": 347673600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 4024,
+   "phase": "review",
+   "step": null,
+   "stability": 8877.584795591376,
+   "difficulty": 2.0700202712721,
+   "intervalSeconds": 767059200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 8878,
+   "phase": "review",
+   "step": null,
+   "stability": 18269.900202304838,
+   "difficulty": 2.0631786202976663,
+   "intervalSeconds": 1578528000
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 2,
+   "phase": "review",
+   "step": null,
+   "stability": 10.971048263078135,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 950400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 11,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.53901253028147,
+   "difficulty": 7.389975788014609,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.5718415897918614,
+   "difficulty": 7.377814181523433,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.5417048440763548,
+   "difficulty": 9.123333721627157,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.20024365935242414,
+   "difficulty": 9.697074124926377,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.23388553319491487,
+   "difficulty": 9.68260542009829,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.27040212011719605,
+   "difficulty": 9.668151183975029,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.5714134771596958,
+   "difficulty": 7.392238132342694,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.6229171551771583,
+   "difficulty": 7.38007426350719,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.22277599208895008,
+   "difficulty": 9.124076595206658,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.1820420904025286,
+   "difficulty": 9.697318302420419,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 1.4095494621845448,
+   "difficulty": 9.682849353414836,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.4479647487377059,
+   "difficulty": 9.66839487335826,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.7041342412107005,
+   "difficulty": 9.876232019084558,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.43881594598777013,
+   "difficulty": 9.944546675592202,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.4867515830981304,
+   "difficulty": 9.929830498213446,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 2.4594171523179287,
+   "difficulty": 9.91512903701207,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 2,
+   "phase": "review",
+   "step": null,
+   "stability": 3.5230712908543746,
+   "difficulty": 9.900442277271896,
+   "intervalSeconds": 345600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 10.255384480029496,
+   "difficulty": 9.885770204291461,
+   "intervalSeconds": 864000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 5,
+   "phase": "review",
+   "step": null,
+   "stability": 12.657100357517098,
+   "difficulty": 9.871112803384007,
+   "intervalSeconds": 1123200
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 13,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.506735023785961,
+   "difficulty": 9.942864024202098,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.5207145313078285,
+   "difficulty": 9.966448162576704,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.5711294976713152,
+   "difficulty": 9.951710083710966,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 2,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.6077016626638644,
+   "difficulty": 7.392238132342694,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.6597976257475758,
+   "difficulty": 7.38007426350719,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.24075269763655233,
+   "difficulty": 9.124076595206658,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.09387315633150159,
+   "difficulty": 9.697318302420419,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.11524851785028557,
+   "difficulty": 9.682849353414836,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 0.4873981608524392,
+   "difficulty": 9.66839487335826,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.212,
+   "difficulty": 6.4133,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.24668918777567272,
+   "difficulty": 6.402115069296838,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.20224804485765566,
+   "difficulty": 8.802628058192235,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.23607190069778733,
+   "difficulty": 8.789053799430881,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.2727627973580461,
+   "difficulty": 8.775493114928288,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.3121746457915077,
+   "difficulty": 8.761945991110197,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.13295739049672095,
+   "difficulty": 9.57828843534202,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.11761145076988566,
+   "difficulty": 9.8466146456324,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 0.9159860655645405,
+   "difficulty": 9.831996400283606,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 1.53834622044886,
+   "difficulty": 9.81739277318016,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 2,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.43533175905693916,
+   "difficulty": 9.925206615570298,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.16325391822075783,
+   "difficulty": 9.960644292429809,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 1.0706102744797872,
+   "difficulty": 9.945912017434216,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 4.29841246895128,
+   "difficulty": 9.93119447471362,
+   "intervalSeconds": 345600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.3864814267075405,
+   "difficulty": 9.962612461012776,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.48178552996165935,
+   "difficulty": 9.972939339467002,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.1794732040784025,
+   "difficulty": 9.976333714192133,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.07134508872425827,
+   "difficulty": 9.977449422082534,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.06790111855387007,
+   "difficulty": 9.977816147679297,
+   "intervalSeconds": 600
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 45.34237117720274,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 3888000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 45,
+   "phase": "review",
+   "step": null,
+   "stability": 159.7400246260096,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 13824000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 272,
+   "phase": "review",
+   "step": null,
+   "stability": 629.2744459192206,
+   "difficulty": 2.0974554287524403,
+   "intervalSeconds": 54345600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 146.202250750019,
+   "difficulty": 7.387715706030851,
+   "intervalSeconds": 600
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 7.319186097840142,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 604800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 7,
+   "phase": "review",
+   "step": null,
+   "stability": 31.703419262039436,
+   "difficulty": 2.0974554287524403,
+   "intervalSeconds": 2764800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 31.703419262039436,
+   "difficulty": 2.0905863426205262,
+   "intervalSeconds": 2764800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 32,
+   "phase": "review",
+   "step": null,
+   "stability": 117.83389338210436,
+   "difficulty": 2.083724125574744,
+   "intervalSeconds": 10195200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 118,
+   "phase": "review",
+   "step": null,
+   "stability": 373.819797947414,
+   "difficulty": 2.0768687707460076,
+   "intervalSeconds": 32313600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 518.4904507473186,
+   "difficulty": 2.0700202712721,
+   "intervalSeconds": 44755200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 658.415654862146,
+   "difficulty": 2.0631786202976663,
+   "intervalSeconds": 56851200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 658.415654862146,
+   "difficulty": 2.056343810974207,
+   "intervalSeconds": 56851200
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 329,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 7.062027661125064,
+   "difficulty": 7.374202596826146,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 38.43803405377375,
+   "difficulty": 7.362056763526159,
+   "intervalSeconds": 3283200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 64,
+   "phase": "review",
+   "step": null,
+   "stability": 96.20366733102264,
+   "difficulty": 7.349923076059471,
+   "intervalSeconds": 8294400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 2,
+   "phase": "review",
+   "step": null,
+   "stability": 10.971048263078135,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 950400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 3.3271887571254206,
+   "difficulty": 7.389975788014609,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.0914463308404891,
+   "difficulty": 9.12733115898188,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.140220860077535,
+   "difficulty": 9.113432197119735,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.1877533413197388,
+   "difficulty": 9.099547134219453,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.6254951733778178,
+   "difficulty": 9.68925563539426,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.6778281169970851,
+   "difficulty": 9.674794749055703,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 1.350948819480308,
+   "difficulty": 9.660348323603484,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 2.0934865155431197,
+   "difficulty": 9.645916344576719,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 2,
+   "phase": "review",
+   "step": null,
+   "stability": 3.400266834949755,
+   "difficulty": 9.63149879752898,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 3,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.7150711301373794,
+   "difficulty": 9.86410452985279,
+   "intervalSeconds": 600
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.5714134771596958,
+   "difficulty": 7.392238132342694,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.6229171551771583,
+   "difficulty": 7.38007426350719,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.6752178770512912,
+   "difficulty": 7.3679225585405215,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 2.5187661802774124,
+   "difficulty": 7.35578300527882,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 21.07956082116188,
+   "difficulty": 7.343655591570379,
+   "intervalSeconds": 1814400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 21.07956082116188,
+   "difficulty": 7.331540305275648,
+   "intervalSeconds": 1814400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 6.123914361467498,
+   "difficulty": 9.108123813166866,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.92983524759672,
+   "difficulty": 9.692074731442858,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.9418700194143907,
+   "difficulty": 9.677611026008252,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 3,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.5266549860304627,
+   "difficulty": 9.879261305790774,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.5772140981665593,
+   "difficulty": 9.86461041378182,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 2.9189795204368467,
+   "difficulty": 9.849974172664876,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 3,
+   "phase": "review",
+   "step": null,
+   "stability": 4.461749253454271,
+   "difficulty": 9.835352567789048,
+   "intervalSeconds": 345600
+  }
+ ],
+ [
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.212,
+   "difficulty": 6.4133,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "learning",
+   "step": 1,
+   "stability": 5.018259930563347,
+   "difficulty": 6.402115069296838,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 5.018259930563347,
+   "difficulty": 6.3909413235243795,
+   "intervalSeconds": 432000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 5.018259930563347,
+   "difficulty": 6.379778751497693,
+   "intervalSeconds": 432000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 5,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.9409514371935117,
+   "difficulty": 8.79528626241862,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.33541627261085094,
+   "difficulty": 9.589247155807254,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.3786934962831479,
+   "difficulty": 9.574886277948284,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.1527602713323431,
+   "difficulty": 9.845496379631749,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.18163088086670262,
+   "difficulty": 9.830879252548955,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 0.5835806734602607,
+   "difficulty": 9.816276742593244,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.635299648965568,
+   "difficulty": 9.801688835147488,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 3.266540502001428,
+   "difficulty": 9.787115515609178,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.6393013326168535,
+   "difficulty": 9.91525468689207,
+   "intervalSeconds": 600
+  }
+ ],
+ [
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.212,
+   "difficulty": 6.4133,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.24668918777567272,
+   "difficulty": 6.402115069296838,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.2842063592758949,
+   "difficulty": 6.3909413235243795,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 6.195809187803169,
+   "difficulty": 6.379778751497693,
+   "intervalSeconds": 518400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 10,
+   "phase": "review",
+   "step": null,
+   "stability": 21.912207301368248,
+   "difficulty": 6.368627342043034,
+   "intervalSeconds": 1900800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 22,
+   "phase": "review",
+   "step": null,
+   "stability": 54.697335620297196,
+   "difficulty": 6.357487083997829,
+   "intervalSeconds": 4752000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 93,
+   "phase": "review",
+   "step": null,
+   "stability": 154.9139679462755,
+   "difficulty": 6.34635796621067,
+   "intervalSeconds": 13392000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 263,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 4.625049945991889,
+   "difficulty": 8.784301077556114,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 4.625049945991889,
+   "difficulty": 8.770745145775395,
+   "intervalSeconds": 432000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 8,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.9426702868727255,
+   "difficulty": 9.581180657646218,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 4.954338069122304,
+   "difficulty": 9.56682784628541,
+   "intervalSeconds": 432000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 2,
+   "phase": "review",
+   "step": null,
+   "stability": 6.393690418916804,
+   "difficulty": 9.552489387735962,
+   "intervalSeconds": 518400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 6,
+   "phase": "review",
+   "step": null,
+   "stability": 9.890427508796224,
+   "difficulty": 9.538165267645063,
+   "intervalSeconds": 864000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 24.544536367743788,
+   "difficulty": 9.523855471674255,
+   "intervalSeconds": 2160000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 42,
+   "phase": "review",
+   "step": null,
+   "stability": 40.950967309759136,
+   "difficulty": 9.509559985499418,
+   "intervalSeconds": 3542400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.7750839828558984,
+   "difficulty": 7.394502741279718,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.8281648000472626,
+   "difficulty": 7.382336607835277,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.8810323149596583,
+   "difficulty": 7.37018264052428,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.9334660531660973,
+   "difficulty": 7.358040827180594,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.9852653266606115,
+   "difficulty": 7.345911155650252,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.3501507329910736,
+   "difficulty": 9.112847413963216,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 3.139959830021647,
+   "difficulty": 9.09896293584609,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 3,
+   "phase": "review",
+   "step": null,
+   "stability": 5.7121198199262375,
+   "difficulty": 9.085092342207082,
+   "intervalSeconds": 518400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 5.7121198199262375,
+   "difficulty": 9.071235619161712,
+   "intervalSeconds": 518400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 10,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.0650342371472714,
+   "difficulty": 9.679949832913081,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.37656563753326733,
+   "difficulty": 9.880030055716503,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 2.1155650720299684,
+   "difficulty": 9.865378394957624,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.874087360432279,
+   "difficulty": 9.940979163146324,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.9265901635930719,
+   "difficulty": 9.926266553280016,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 1.4995915391248285,
+   "difficulty": 9.911568656023572,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 5.596656287629293,
+   "difficulty": 9.896885456664386,
+   "intervalSeconds": 518400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 45.34237117720274,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 3888000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 45.34237117720274,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 3888000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 3.009763202103153,
+   "difficulty": 7.389975788014609,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 23.308741904134767,
+   "difficulty": 7.377814181523433,
+   "intervalSeconds": 1987200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 11,
+   "phase": "review",
+   "step": null,
+   "stability": 38.3756757261186,
+   "difficulty": 7.365664736638748,
+   "intervalSeconds": 3283200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 93.75616638453405,
+   "difficulty": 7.353527441198947,
+   "intervalSeconds": 8121600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 94,
+   "phase": "review",
+   "step": null,
+   "stability": 180.36104454510487,
+   "difficulty": 7.341402283054586,
+   "intervalSeconds": 15552000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 306,
+   "phase": "review",
+   "step": null,
+   "stability": 393.54981656319177,
+   "difficulty": 7.329289250068371,
+   "intervalSeconds": 34041600
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 2,
+   "phase": "review",
+   "step": null,
+   "stability": 10.971048263078135,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 950400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 11,
+   "phase": "review",
+   "step": null,
+   "stability": 46.316858440073425,
+   "difficulty": 2.0974554287524403,
+   "intervalSeconds": 3974400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 46,
+   "phase": "review",
+   "step": null,
+   "stability": 162.99981577472244,
+   "difficulty": 2.0905863426205262,
+   "intervalSeconds": 14083200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 315.0748715774375,
+   "difficulty": 2.083724125574744,
+   "intervalSeconds": 27216000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 315,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 5.92195718669384,
+   "difficulty": 7.383202320049203,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 5.92195718669384,
+   "difficulty": 7.371047487025992,
+   "intervalSeconds": 518400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 6,
+   "phase": "review",
+   "step": null,
+   "stability": 14.611768114426463,
+   "difficulty": 7.3589048088358044,
+   "intervalSeconds": 1296000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 15,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.6445289012227806,
+   "difficulty": 9.117118339408467,
+   "intervalSeconds": 600
+  }
+ ],
+ [
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.212,
+   "difficulty": 6.4133,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.08335671711031604,
+   "difficulty": 8.806304468856837,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "learning",
+   "step": 1,
+   "stability": 1.2697583299258752,
+   "difficulty": 8.792726533684817,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.3133587684316053,
+   "difficulty": 8.77916217644797,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.3554418963816215,
+   "difficulty": 8.76561138356836,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 2.594201023677985,
+   "difficulty": 8.752074141481629,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.865047247685573,
+   "difficulty": 9.575043625497687,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.31007035670451266,
+   "difficulty": 9.845548098701274,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.351891938982312,
+   "difficulty": 9.83093091989941,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 0.8586874312045892,
+   "difficulty": 9.816328358276348,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.9113305096507919,
+   "difficulty": 9.801740399214909,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 4.227838909866609,
+   "difficulty": 9.787167028112531,
+   "intervalSeconds": 345600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 12.399304537429003,
+   "difficulty": 9.772608230381255,
+   "intervalSeconds": 1036800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 12,
+   "phase": "review",
+   "step": null,
+   "stability": 17.664571562610167,
+   "difficulty": 9.758063991447711,
+   "intervalSeconds": 1555200
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 45.34237117720274,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 3888000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 12.525177539193644,
+   "difficulty": 7.392238132342694,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 3.7655407468169364,
+   "difficulty": 9.128074776178583,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 3.7655407468169364,
+   "difficulty": 9.114175070699241,
+   "intervalSeconds": 345600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 4,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.7806298212607926,
+   "difficulty": 9.694063738645198,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.8336992324997553,
+   "difficulty": 9.67959804420339,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 1.527970195736968,
+   "difficulty": 9.665146815456024,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 2,
+   "phase": "review",
+   "step": null,
+   "stability": 2.761618686225335,
+   "difficulty": 9.650710037937406,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 3,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.6402463454196876,
+   "difficulty": 9.870419133938604,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.4101695311713995,
+   "difficulty": 9.942636019772346,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.4570014295847103,
+   "difficulty": 9.92792175304941,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.17502613130878159,
+   "difficulty": 9.961536739656259,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 1.1270036758823394,
+   "difficulty": 9.94680357221344,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.174886191281985,
+   "difficulty": 9.932085137938063,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 1.7601077552618043,
+   "difficulty": 9.917381422096962,
+   "intervalSeconds": 172800
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.7750839828558984,
+   "difficulty": 7.394502741279718,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "learning",
+   "step": 1,
+   "stability": 9.776989212402498,
+   "difficulty": 7.382336607835277,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 9.776989212402498,
+   "difficulty": 7.37018264052428,
+   "intervalSeconds": 864000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.7476051798634293,
+   "difficulty": 9.120825285995213,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.7700180957780591,
+   "difficulty": 9.106932830006055,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.6052550395902336,
+   "difficulty": 9.691683263376584,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.6573157224411178,
+   "difficulty": 9.677219949410045,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 1.3253431743703916,
+   "difficulty": 9.662771098757473,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 2.065515520265995,
+   "difficulty": 9.648336696955553,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 3,
+   "phase": "review",
+   "step": null,
+   "stability": 3.7856284634925172,
+   "difficulty": 9.633916729555436,
+   "intervalSeconds": 345600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 4,
+   "phase": "review",
+   "step": null,
+   "stability": 6.106677439400963,
+   "difficulty": 9.619511182122718,
+   "intervalSeconds": 518400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 3,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.9595211559745578,
+   "difficulty": 9.860164282184536,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.0109333382092252,
+   "difficulty": 9.84553248719919,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 45.34237117720274,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 3888000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 45.34237117720274,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 3888000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 76,
+   "phase": "review",
+   "step": null,
+   "stability": 208.1200746242053,
+   "difficulty": 2.0974554287524403,
+   "intervalSeconds": 17971200
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 4.636703081126406,
+   "difficulty": 7.387715706030851,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.488162497655628,
+   "difficulty": 9.126588285402377,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.5232707973422481,
+   "difficulty": 9.112690066413812,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.7284572036735201,
+   "difficulty": 9.693575627834607,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.44991515780002905,
+   "difficulty": 9.884508761851803,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.4982436628331885,
+   "difficulty": 9.869852622386789,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.212,
+   "difficulty": 6.4133,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.24668918777567272,
+   "difficulty": 6.402115069296838,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.09603383636195935,
+   "difficulty": 8.802628058192235,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.0397794158940133,
+   "difficulty": 9.591660354153829,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.4836944636200092,
+   "difficulty": 9.577297063096513,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.5331059022211114,
+   "difficulty": 9.562948135330254,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.19615949925662107,
+   "difficulty": 9.841572393332573,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.2294260896993518,
+   "difficulty": 9.826959190236078,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 2.3065,
+   "difficulty": 2.111214235785395,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 2,
+   "phase": "review",
+   "step": null,
+   "stability": 10.971048263078135,
+   "difficulty": 2.1043313908464483,
+   "intervalSeconds": 950400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 18,
+   "phase": "review",
+   "step": null,
+   "stability": 60.194787230347764,
+   "difficulty": 2.0974554287524403,
+   "intervalSeconds": 5184000
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 60.194787230347764,
+   "difficulty": 2.0905863426205262,
+   "intervalSeconds": 5184000
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.7750839828558984,
+   "difficulty": 7.394502741279718,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.8281648000472626,
+   "difficulty": 7.382336607835277,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 0,
+   "stability": 0.29770239265582193,
+   "difficulty": 9.12482021240336,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 0.3387619326832011,
+   "difficulty": 9.110923761487795,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.38222112892916876,
+   "difficulty": 9.097041207023144,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.4278440907421206,
+   "difficulty": 9.08317253511296,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.4753725535763272,
+   "difficulty": 9.069317731874683,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.1811292945811764,
+   "difficulty": 9.67931943640347,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.212961056829908,
+   "difficulty": 9.664868486263904,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.24773376009458173,
+   "difficulty": 9.650431987074478,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 1.822856383984537,
+   "difficulty": 9.636009924384242,
+   "intervalSeconds": 172800
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 2,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.48259646263958705,
+   "difficulty": 9.865587306574453,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.5319752802389407,
+   "difficulty": 9.850950088564716,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.1955032681001948,
+   "difficulty": 9.936236676947457,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 60,
+   "phase": "review",
+   "step": null,
+   "stability": 1.2490844073864038,
+   "difficulty": 9.921528809567347,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.293371244909618,
+   "difficulty": 9.906835650054617,
+   "intervalSeconds": 86400
+  }
+ ],
+ [
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 2.3065,
+   "difficulty": 2.118103970459016,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 60,
+   "phase": "learning",
+   "step": 0,
+   "stability": 1.0064555359254093,
+   "difficulty": 7.394502741279718,
+   "intervalSeconds": 60
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "learning",
+   "step": 1,
+   "stability": 1.0570556760301058,
+   "difficulty": 7.382336607835277,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.1066221965216385,
+   "difficulty": 7.37018264052428,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 3.084226401849278,
+   "difficulty": 7.358040827180594,
+   "intervalSeconds": 259200
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 5,
+   "phase": "review",
+   "step": null,
+   "stability": 10.03064302335848,
+   "difficulty": 7.345911155650252,
+   "intervalSeconds": 864000
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 5,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 1.2737111093044988,
+   "difficulty": 9.112847413963216,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 1.3171778621219186,
+   "difficulty": 9.09896293584609,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 1,
+   "elapsedDays": 1,
+   "phase": "relearning",
+   "step": 0,
+   "stability": 0.36674445363354685,
+   "difficulty": 9.689063613361483,
+   "intervalSeconds": 600
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 0,
+   "phase": "review",
+   "step": null,
+   "stability": 0.4116381204325361,
+   "difficulty": 9.67460291904496,
+   "intervalSeconds": 86400
+  },
+  {
+   "rating": 3,
+   "elapsedDays": 1,
+   "phase": "review",
+   "step": null,
+   "stability": 1.0124250117441183,
+   "difficulty": 9.660156685422752,
+   "intervalSeconds": 86400
+  }
+ ]
+]

@@ -1,0 +1,145 @@
+import Foundation
+import SwiftData
+
+public enum WordKind: String, Codable, CaseIterable, Sendable {
+    case noun, adjective, verb, other, pattern
+}
+
+public enum Gender: String, Codable, Sendable { case masculine, feminine }
+
+public enum WordSource: String, Codable, Sendable { case course, textbook, frequency, manual }
+
+public enum Verification: String, Codable, Sendable { case dictionary, user, llm }
+
+public struct WordForm: Codable, Hashable, Sendable {
+    public var tag: String
+    public var plain: String
+    public var vocalized: String?
+    public var translit: String?
+
+    public init(tag: String, plain: String, vocalized: String? = nil, translit: String? = nil) {
+        self.tag = tag
+        self.plain = plain
+        self.vocalized = vocalized
+        self.translit = translit
+    }
+}
+
+public struct NeedsCheck: Codable, Hashable, Sendable {
+    public var reason: String
+    public var options: [String]
+}
+
+@Model
+public final class Word {
+    @Attribute(.unique) public var id: UUID
+    public var kindRaw: String
+    public var plain: String
+    public var vocalized: String?
+    public var translit: String?
+    public var ru: [String]
+    public var ruPlural: String?
+    public var genderRaw: String?
+    public var forms: [WordForm]
+    /// nil: данных мало. Вычисляется кодом на этапе 2.
+    public var isException: Bool?
+    public var sourceRaw: String
+    public var lessonDate: Date
+    private var needsCheckData: Data?
+    public var verifiedRaw: String
+    public var examples: [String]
+    @Attribute(.externalStorage) public var crop: Data?
+    public var lemmaRef: String?
+    public var rank: Int?
+    public var createdAt: Date
+    @Relationship(deleteRule: .cascade, inverse: \Card.word) public var cards: [Card] = []
+
+    public init(kind: WordKind, plain: String, vocalized: String?, ru: [String], source: WordSource, date: Date) {
+        id = UUID()
+        kindRaw = kind.rawValue
+        self.plain = plain
+        self.vocalized = vocalized
+        self.ru = ru
+        forms = []
+        sourceRaw = source.rawValue
+        lessonDate = date
+        verifiedRaw = Verification.user.rawValue
+        examples = []
+        createdAt = date
+    }
+
+    public var kind: WordKind { WordKind(rawValue: kindRaw) ?? .other }
+    public var gender: Gender? { genderRaw.flatMap(Gender.init) }
+    public var needsCheck: NeedsCheck? {
+        get { needsCheckData.flatMap { try? JSONDecoder().decode(NeedsCheck.self, from: $0) } }
+        set { needsCheckData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
+    public var plural: WordForm? { forms.first { $0.tag == "plural" } }
+
+    /// ספר это три разных слова, поэтому ключ не `plain` (ТЗ, раздел 3).
+    public var uniqueKey: String { lemmaRef ?? "\(vocalized ?? plain)|\(kindRaw)" }
+
+    public func card(_ type: CardType) -> Card? { cards.first { $0.type == type } }
+}
+
+public enum CardType: String, Codable, Sendable { case recognize, recall, phrase }
+
+public enum CardStatus: String, Codable, Sendable { case new, active, known }
+
+/// Всё, что меняет оценка. Хранится в журнале, чтобы её отменить.
+public struct CardState: Codable, Equatable, Sendable {
+    public var status: CardStatus = .new
+    public var memory: Memory?
+    public var due: Date?
+    public var lastReview: Date?
+
+    public init() {}
+
+    // SwiftData падает при чтении вложенных структур, поэтому в базе лежит JSON.
+    init(data: Data) { self = (try? JSONDecoder().decode(CardState.self, from: data)) ?? CardState() }
+    var data: Data { (try? JSONEncoder().encode(self)) ?? Data() }
+}
+
+@Model
+public final class Card {
+    @Attribute(.unique) public var id: UUID
+    public var word: Word?
+    public var typeRaw: String
+    private var stateData: Data
+    @Relationship(deleteRule: .cascade, inverse: \ReviewLog.card) public var logs: [ReviewLog] = []
+
+    public init(word: Word, type: CardType) {
+        id = UUID()
+        typeRaw = type.rawValue
+        stateData = CardState().data
+        self.word = word
+    }
+
+    public var state: CardState {
+        get { CardState(data: stateData) }
+        set { stateData = newValue.data }
+    }
+
+    public var type: CardType { CardType(rawValue: typeRaw) ?? .recognize }
+}
+
+@Model
+public final class ReviewLog {
+    @Attribute(.unique) public var id: UUID
+    public var card: Card?
+    public var date: Date
+    public var typeRaw: String
+    public var ratingRaw: Int
+    private var previousData: Data
+
+    init(card: Card, date: Date, rating: Rating) {
+        id = UUID()
+        self.date = date
+        typeRaw = card.typeRaw
+        ratingRaw = rating.rawValue
+        previousData = card.state.data
+        self.card = card
+    }
+
+    public var previous: CardState { CardState(data: previousData) }
+}

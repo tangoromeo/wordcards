@@ -1,0 +1,69 @@
+name: HebrewCards
+options:
+  bundleIdPrefix: com.tyrex.hebrewcards
+  deploymentTarget:
+    iOS: "18.4"
+  developmentLanguage: ru
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: 6X8WWWZ5AU
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  HebrewCards:
+    type: application
+    platform: iOS
+    sources: [HebrewCards/Sources]
+    info:
+      path: HebrewCards/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Карточки
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
+    entitlements:
+      path: HebrewCards/Resources/HebrewCards.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.tyrex.hebrewcards
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tyrex.hebrewcards
+    dependencies:
+      - target: HebrewCardsKit
+  HebrewCardsKit:
+    type: framework
+    platform: iOS
+    sources: [HebrewCardsKit/Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tyrex.hebrewcards.kit
+        GENERATE_INFOPLIST_FILE: true
+        APPLICATION_EXTENSION_API_ONLY: true
+  HebrewCardsKitTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: HebrewCardsKitTests
+        excludes: [Resources]
+      - path: HebrewCardsKitTests/Resources
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tyrex.hebrewcards.kit.tests
+        GENERATE_INFOPLIST_FILE: true
+    dependencies:
+      - target: HebrewCardsKit
+schemes:
+  HebrewCards:
+    build:
+      targets:
+        HebrewCards: all
+        HebrewCardsKitTests: [test]
+    test:
+      targets: [HebrewCardsKitTests]

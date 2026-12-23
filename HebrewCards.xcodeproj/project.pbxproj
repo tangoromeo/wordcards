@@ -1,0 +1,618 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		078E91A8C891FB2510DFB153 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 860EE3A0904CE493A151A0C4 /* Models.swift */; };
+		263963D0B0C08E61AA752138 /* HebrewCardsKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */; };
+		388A85ACE4614A029F3413A5 /* Hebrew.swift in Sources */ = {isa = PBXBuildFile; fileRef = F58AB0ADE226C347FE04FF25 /* Hebrew.swift */; };
+		580CB76FDF53C9DF079B52E5 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = 779FB4186CF6D37DBA5189D2 /* Config.swift */; };
+		5D39E4C58AB8D396F730A71B /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C7DDFD5E45F316313C55C84 /* Store.swift */; };
+		6A6FB262CAF02B89CA416048 /* FSRSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07B53CC42C9F54971C46F714 /* FSRSTests.swift */; };
+		936F1C8B0C22DEC4B50C40CA /* HebrewCardsKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */; };
+		B1633D0F9C68134C0A4181A8 /* HebrewCardsKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		BAFBAA646DD15849442AAD11 /* HebrewCardsKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		BBAC1CB80FCC5252C2E69B48 /* Queue.swift in Sources */ = {isa = PBXBuildFile; fileRef = E52DFA59D88785443465CA7D /* Queue.swift */; };
+		C8B6FB9890E11DA7123552D3 /* HebrewCardsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 645793695F93FA9918D373DD /* HebrewCardsApp.swift */; };
+		CF9B03AA092D9BB9307C32FB /* FSRS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89473F020A44A3061870D440 /* FSRS.swift */; };
+		EBA59DA009B8F48388BB696F /* fsrs.json in Resources */ = {isa = PBXBuildFile; fileRef = 3E677ECF326D036BF8CD5601 /* fsrs.json */; };
+		F08EECE43D668EEE438AB55F /* StudyDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E88D58CEBD74D64ADD14260 /* StudyDay.swift */; };
+		FA6A4C47307D118CC7C8702F /* StoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED1C49AD02EB9ECF9B38906D /* StoreTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		494AAD72E9000FE2D0AF862E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 968FF46721D6C3C1A5E86017 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 304DDDE2B52886637C14B787;
+			remoteInfo = HebrewCardsKit;
+		};
+		D97CCA920A898DB903DD11BA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 968FF46721D6C3C1A5E86017 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 304DDDE2B52886637C14B787;
+			remoteInfo = HebrewCardsKit;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5CC937F53CF7C3E0D8B633BE /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				B1633D0F9C68134C0A4181A8 /* HebrewCardsKit.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F24C4659009A0ED255FD3322 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				BAFBAA646DD15849442AAD11 /* HebrewCardsKit.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		07B53CC42C9F54971C46F714 /* FSRSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FSRSTests.swift; sourceTree = "<group>"; };
+		0C7DDFD5E45F316313C55C84 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		2E88D58CEBD74D64ADD14260 /* StudyDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyDay.swift; sourceTree = "<group>"; };
+		388A8CA13F260624F2FA1E72 /* HebrewCards.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HebrewCards.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3E677ECF326D036BF8CD5601 /* fsrs.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = fsrs.json; sourceTree = "<group>"; };
+		645793695F93FA9918D373DD /* HebrewCardsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HebrewCardsApp.swift; sourceTree = "<group>"; };
+		779FB4186CF6D37DBA5189D2 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
+		860EE3A0904CE493A151A0C4 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		89473F020A44A3061870D440 /* FSRS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FSRS.swift; sourceTree = "<group>"; };
+		934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = HebrewCardsKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		93AF4731D42BBBE5C0BD3805 /* HebrewCardsKitTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HebrewCardsKitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E52DFA59D88785443465CA7D /* Queue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Queue.swift; sourceTree = "<group>"; };
+		ED1C49AD02EB9ECF9B38906D /* StoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreTests.swift; sourceTree = "<group>"; };
+		F58AB0ADE226C347FE04FF25 /* Hebrew.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hebrew.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		591C23E03102D49A08CA3D3B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				263963D0B0C08E61AA752138 /* HebrewCardsKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		94C4C7692E893495BBDEB294 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				936F1C8B0C22DEC4B50C40CA /* HebrewCardsKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		8A51A1E7FEF1173B3AFF69EB /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				779FB4186CF6D37DBA5189D2 /* Config.swift */,
+				89473F020A44A3061870D440 /* FSRS.swift */,
+				F58AB0ADE226C347FE04FF25 /* Hebrew.swift */,
+				860EE3A0904CE493A151A0C4 /* Models.swift */,
+				E52DFA59D88785443465CA7D /* Queue.swift */,
+				0C7DDFD5E45F316313C55C84 /* Store.swift */,
+				2E88D58CEBD74D64ADD14260 /* StudyDay.swift */,
+			);
+			name = Sources;
+			path = HebrewCardsKit/Sources;
+			sourceTree = "<group>";
+		};
+		92345DE663A57D75953105EA /* HebrewCardsKitTests */ = {
+			isa = PBXGroup;
+			children = (
+				07B53CC42C9F54971C46F714 /* FSRSTests.swift */,
+				ED1C49AD02EB9ECF9B38906D /* StoreTests.swift */,
+			);
+			path = HebrewCardsKitTests;
+			sourceTree = "<group>";
+		};
+		962996A86B2EF4BF8C751372 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				388A8CA13F260624F2FA1E72 /* HebrewCards.app */,
+				934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */,
+				93AF4731D42BBBE5C0BD3805 /* HebrewCardsKitTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DF29A907554313009EE83FCF /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				3E677ECF326D036BF8CD5601 /* fsrs.json */,
+			);
+			name = Resources;
+			path = HebrewCardsKitTests/Resources;
+			sourceTree = "<group>";
+		};
+		F689A686623BFAD5EBAF7BF2 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				645793695F93FA9918D373DD /* HebrewCardsApp.swift */,
+			);
+			name = Sources;
+			path = HebrewCards/Sources;
+			sourceTree = "<group>";
+		};
+		FEFD24178B36AB102844BD35 = {
+			isa = PBXGroup;
+			children = (
+				92345DE663A57D75953105EA /* HebrewCardsKitTests */,
+				DF29A907554313009EE83FCF /* Resources */,
+				F689A686623BFAD5EBAF7BF2 /* Sources */,
+				8A51A1E7FEF1173B3AFF69EB /* Sources */,
+				962996A86B2EF4BF8C751372 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		304DDDE2B52886637C14B787 /* HebrewCardsKit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F893FE6B1526569FC1DA6469 /* Build configuration list for PBXNativeTarget "HebrewCardsKit" */;
+			buildPhases = (
+				883F05E9F4923E6561959361 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HebrewCardsKit;
+			packageProductDependencies = (
+			);
+			productName = HebrewCardsKit;
+			productReference = 934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		6C1F4D2FD6E0E361424200F6 /* HebrewCards */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3757E14A5B965114D9E1F921 /* Build configuration list for PBXNativeTarget "HebrewCards" */;
+			buildPhases = (
+				BDE73DDAF5C5E60DF4DBEAEA /* Sources */,
+				591C23E03102D49A08CA3D3B /* Frameworks */,
+				5CC937F53CF7C3E0D8B633BE /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3DC8C094CB90F0968673F62B /* PBXTargetDependency */,
+			);
+			name = HebrewCards;
+			packageProductDependencies = (
+			);
+			productName = HebrewCards;
+			productReference = 388A8CA13F260624F2FA1E72 /* HebrewCards.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F85C08D6E0B5A5D6B1F429D0 /* HebrewCardsKitTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BF4775940BF1DEF840ABB5E2 /* Build configuration list for PBXNativeTarget "HebrewCardsKitTests" */;
+			buildPhases = (
+				FF9D7DAD837B281CAC0CE1E1 /* Sources */,
+				A87DACF869FC3F235258F0B6 /* Resources */,
+				94C4C7692E893495BBDEB294 /* Frameworks */,
+				F24C4659009A0ED255FD3322 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E1E06639AEA20AB0E24C25C7 /* PBXTargetDependency */,
+			);
+			name = HebrewCardsKitTests;
+			packageProductDependencies = (
+			);
+			productName = HebrewCardsKitTests;
+			productReference = 93AF4731D42BBBE5C0BD3805 /* HebrewCardsKitTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		968FF46721D6C3C1A5E86017 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					304DDDE2B52886637C14B787 = {
+						DevelopmentTeam = 6X8WWWZ5AU;
+						ProvisioningStyle = Automatic;
+					};
+					6C1F4D2FD6E0E361424200F6 = {
+						DevelopmentTeam = 6X8WWWZ5AU;
+						ProvisioningStyle = Automatic;
+					};
+					F85C08D6E0B5A5D6B1F429D0 = {
+						DevelopmentTeam = 6X8WWWZ5AU;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 48CC867FF2B0DF1674DF34C0 /* Build configuration list for PBXProject "HebrewCards" */;
+			developmentRegion = ru;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				ru,
+			);
+			mainGroup = FEFD24178B36AB102844BD35;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 962996A86B2EF4BF8C751372 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6C1F4D2FD6E0E361424200F6 /* HebrewCards */,
+				304DDDE2B52886637C14B787 /* HebrewCardsKit */,
+				F85C08D6E0B5A5D6B1F429D0 /* HebrewCardsKitTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A87DACF869FC3F235258F0B6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EBA59DA009B8F48388BB696F /* fsrs.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		883F05E9F4923E6561959361 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				580CB76FDF53C9DF079B52E5 /* Config.swift in Sources */,
+				CF9B03AA092D9BB9307C32FB /* FSRS.swift in Sources */,
+				388A85ACE4614A029F3413A5 /* Hebrew.swift in Sources */,
+				078E91A8C891FB2510DFB153 /* Models.swift in Sources */,
+				BBAC1CB80FCC5252C2E69B48 /* Queue.swift in Sources */,
+				5D39E4C58AB8D396F730A71B /* Store.swift in Sources */,
+				F08EECE43D668EEE438AB55F /* StudyDay.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BDE73DDAF5C5E60DF4DBEAEA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C8B6FB9890E11DA7123552D3 /* HebrewCardsApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF9D7DAD837B281CAC0CE1E1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6A6FB262CAF02B89CA416048 /* FSRSTests.swift in Sources */,
+				FA6A4C47307D118CC7C8702F /* StoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3DC8C094CB90F0968673F62B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 304DDDE2B52886637C14B787 /* HebrewCardsKit */;
+			targetProxy = 494AAD72E9000FE2D0AF862E /* PBXContainerItemProxy */;
+		};
+		E1E06639AEA20AB0E24C25C7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 304DDDE2B52886637C14B787 /* HebrewCardsKit */;
+			targetProxy = D97CCA920A898DB903DD11BA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		08B4498A04E8E3D762B1A0E9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 6X8WWWZ5AU;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		637B5CDF3827B73AA93106C1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tyrex.hebrewcards.kit.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		79AB993AC666DBC36EF86A39 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = HebrewCards/Resources/HebrewCards.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = HebrewCards/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tyrex.hebrewcards;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A8E73664613518287ECDBF8F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tyrex.hebrewcards.kit;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		C225227117E220AAC70E4CAC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = HebrewCards/Resources/HebrewCards.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = HebrewCards/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tyrex.hebrewcards;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C4D2B1520E85FAD07F94060D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 6X8WWWZ5AU;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		CB5B65E27D0AEB350A5BA296 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tyrex.hebrewcards.kit;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		FA6AE9FD85E413E8863EAABD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tyrex.hebrewcards.kit.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3757E14A5B965114D9E1F921 /* Build configuration list for PBXNativeTarget "HebrewCards" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				79AB993AC666DBC36EF86A39 /* Debug */,
+				C225227117E220AAC70E4CAC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		48CC867FF2B0DF1674DF34C0 /* Build configuration list for PBXProject "HebrewCards" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C4D2B1520E85FAD07F94060D /* Debug */,
+				08B4498A04E8E3D762B1A0E9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BF4775940BF1DEF840ABB5E2 /* Build configuration list for PBXNativeTarget "HebrewCardsKitTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				637B5CDF3827B73AA93106C1 /* Debug */,
+				FA6AE9FD85E413E8863EAABD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F893FE6B1526569FC1DA6469 /* Build configuration list for PBXNativeTarget "HebrewCardsKit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A8E73664613518287ECDBF8F /* Debug */,
+				CB5B65E27D0AEB350A5BA296 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 968FF46721D6C3C1A5E86017 /* Project object */;
+}

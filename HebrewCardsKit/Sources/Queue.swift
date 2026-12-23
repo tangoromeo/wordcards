@@ -1,0 +1,81 @@
+import Foundation
+
+/// Что нужно знать о карточке, чтобы решить, показывать ли её. Без SwiftData, чтобы проверять отдельно.
+public struct QueueItem: Sendable {
+    public var id: UUID
+    public var type: CardType
+    public var state: CardState
+    public var lessonDate: Date
+    public var rank: Int?
+    public var createdAt: Date
+
+    public init(id: UUID, type: CardType, state: CardState, lessonDate: Date, rank: Int?, createdAt: Date) {
+        self.id = id
+        self.type = type
+        self.state = state
+        self.lessonDate = lessonDate
+        self.rank = rank
+        self.createdAt = createdAt
+    }
+}
+
+/// Что уже сделано за учебный день.
+public struct DayProgress: Sendable {
+    /// Карточки, оценённые сегодня.
+    public var seen: Set<UUID>
+    /// Сколько новых слов начато сегодня.
+    public var newWords: Int
+
+    public init(seen: Set<UUID> = [], newWords: Int = 0) {
+        self.seen = seen
+        self.newWords = newWords
+    }
+}
+
+public enum Queue {
+    /// Следующая карточка (ТЗ, раздел 4) или nil: на сегодня всё.
+    public static func next(_ items: [QueueItem], progress: DayProgress, now: Date, day: StudyDay) -> UUID? {
+        let steps = items
+            .filter { $0.state.memory.map { $0.phase != .review } ?? false }
+            .sorted { due($0) < due($1) }
+        // 1. Короткие шаги, у которых подошло время: слово уже в работе, лимит на него не действует.
+        if let ready = steps.first(where: { due($0) <= now && allowed($0, progress) }) { return ready.id }
+
+        if progress.seen.count < Config.cardsPerDay {
+            // 2. Подошёл срок: сначала то, что ближе всего к забыванию.
+            let tomorrow = day.start(of: now, plusDays: 1)
+            let overdue = items.filter { $0.state.memory?.phase == .review && due($0) < tomorrow }
+            if let card = overdue.min(by: { forgetting($0, now, day) < forgetting($1, now, day) }) { return card.id }
+
+            // 3. Новая сторона знакомого слова (русский → иврит), лимит новых слов не тратит.
+            let sides = items.filter { $0.state.status == .new && $0.type != .recognize && due($0) <= now }
+            if let card = sides.min(by: { due($0) < due($1) }) { return card.id }
+
+            // 4. Новые слова: последний урок первым, внутри урока частые раньше.
+            if progress.newWords < Config.newWordsPerDay {
+                let new = items.filter { $0.state.status == .new && $0.type == .recognize }
+                if let card = new.min(by: { newer($0, $1, day) }) { return card.id }
+            }
+        }
+        // 5. Больше нечего: короткий шаг можно показать чуть раньше срока.
+        return steps.first { due($0) <= now + Config.learnAhead && allowed($0, progress) }?.id
+    }
+
+    private static func due(_ item: QueueItem) -> Date { item.state.due ?? .distantPast }
+
+    private static func allowed(_ item: QueueItem, _ progress: DayProgress) -> Bool {
+        progress.seen.contains(item.id) || progress.seen.count < Config.cardsPerDay
+    }
+
+    private static func forgetting(_ item: QueueItem, _ now: Date, _ day: StudyDay) -> Double {
+        guard let memory = item.state.memory, let last = item.state.lastReview else { return 0 }
+        return FSRS.retrievability(stability: memory.stability, elapsedDays: day.days(from: last, to: now))
+    }
+
+    private static func newer(_ a: QueueItem, _ b: QueueItem, _ day: StudyDay) -> Bool {
+        let (x, y) = (day.start(of: a.lessonDate), day.start(of: b.lessonDate))
+        if x != y { return x > y }
+        if a.rank != b.rank { return (a.rank ?? .max) < (b.rank ?? .max) }
+        return a.createdAt < b.createdAt
+    }
+}
