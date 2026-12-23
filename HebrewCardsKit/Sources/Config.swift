@@ -17,6 +17,10 @@ public enum Config {
     public static let knownLadder = [10, 45, 180, 365]
     public static let knownSpread = 0.9...1.1
 
+    /// Проверка «Уже знаю»: сколько неправильных вариантов и насколько они могут отличаться от слова.
+    public static let wrongOptions = 3
+    public static let similarDistance = 2.0
+
     /// Учебный день начинается в 4:00, чтобы занятие после полуночи не съело завтрашний лимит.
     public static let dayStartHour = 4
 

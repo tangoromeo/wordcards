@@ -216,7 +216,7 @@ public final class Store {
         return .linked
     }
 
-    private static func meanings(_ ru: String) -> Set<String> {
+    nonisolated static func meanings(_ ru: String) -> Set<String> {
         var draft = WordDraft()
         draft.ru = ru.lowercased().replacing(/\([^)]*\)/, with: "")
         return Set(draft.translations)

@@ -15,6 +15,11 @@ struct StudyView: View {
                     toolbar
                     CheckView(store: session.store, word: word, check: check, choose: session.resolve) { session.resolve(nil) }
                         .id(card.id)
+                } else if let result = session.result {
+                    QuizResultView(result: result, undo: session.undoPick, next: session.load)
+                } else if let quiz = session.quiz {
+                    toolbar
+                    QuizView(quiz: quiz, pick: session.pick).id(card.id)
                 } else if session.isRevealed {
                     BackView(word: word, dictionary: session.store.dictionary, answer: session.answer).id(card.id)
                 } else {

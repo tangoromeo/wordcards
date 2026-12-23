@@ -27,10 +27,13 @@ struct HebrewText: View {
     let text: String
     @ScaledMetric private var size: CGFloat
     private let weight: Font.Weight
+    /// Номера букв, выделенных цветом.
+    private let marked: Set<Int>
 
-    init(_ text: String, size: CGFloat, weight: Font.Weight = .medium, relativeTo style: Font.TextStyle = .largeTitle) {
+    init(_ text: String, size: CGFloat, weight: Font.Weight = .medium, relativeTo style: Font.TextStyle = .largeTitle, marked: Set<Int> = []) {
         self.text = text
         self.weight = weight
+        self.marked = marked
         _size = ScaledMetric(wrappedValue: size, relativeTo: style)
     }
 
@@ -44,6 +47,9 @@ struct HebrewText: View {
     private var attributed: AttributedString {
         var string = AttributedString(text)
         string.languageIdentifier = "he"
+        for (i, index) in string.characters.indices.enumerated() where marked.contains(i) {
+            string[index..<string.characters.index(after: index)].foregroundColor = .exception
+        }
         return string
     }
 }

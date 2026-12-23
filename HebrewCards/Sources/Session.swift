@@ -14,6 +14,9 @@ final class Session {
     /// В уроках остались новые слова: есть что предложить сверх лимита.
     private(set) var hasOwnNewWords = false
     var isRevealed = false
+    /// Проверка «Уже знаю» вместо обычной карточки и её итог.
+    private(set) var quiz: KnownQuiz?
+    private(set) var result: QuizResult?
     var error: String?
     private var undoReveals = false
     private var checksInRow = 0
@@ -36,6 +39,8 @@ final class Session {
         importer.notice = nil
         isReplacing = true
         card = nil
+        quiz = nil
+        result = nil
         // Дать экранам со старыми словами закрыться.
         try? await Task.sleep(for: .milliseconds(700))
         let message: String
@@ -56,6 +61,8 @@ final class Session {
             card = try opened ?? store.next(checksInRow: checksInRow, extra: extra)
             if card == nil { hasOwnNewWords = try store.hasOwnNewWords() }
             isRevealed = false
+            result = nil
+            quiz = try card.flatMap { $0.word?.needsCheck == nil ? try store.quiz(for: $0) : nil }
         }
     }
 
@@ -115,8 +122,29 @@ final class Session {
     }
 
     func answer(_ rating: Rating) {
-        guard let card, isRevealed else { return }
+        guard let card, isRevealed, quiz == nil else { return }
         finish { try store.answer(card, rating) }
+    }
+
+    /// Ответ на проверку, nil: «Не помню». Итог остаётся на экране до «Дальше».
+    func pick(_ option: QuizWord?) {
+        guard let card, let quiz, result == nil else { return }
+        undoTimer?.cancel()
+        undoable = nil
+        attempt {
+            result = try store.answer(card, quiz: quiz, picked: option)
+            requested = nil
+            checksInRow = 0
+        }
+    }
+
+    /// Та же проверка с теми же вариантами.
+    func undoPick() {
+        guard let result else { return }
+        attempt {
+            _ = try store.undo(result)
+            self.result = nil
+        }
     }
 
     func markKnown() {
@@ -153,6 +181,8 @@ final class Session {
         undoable = nil
         attempt {
             card = try store.undo(log)
+            quiz = nil
+            result = nil
             isRevealed = undoReveals
         }
     }

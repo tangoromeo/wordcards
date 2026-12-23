@@ -55,8 +55,10 @@
 		ED9BACA8BD282EF8EB72AACF /* WidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99B69EEA3C9ADEFCDA8FFB67 /* WidgetTests.swift */; };
 		EFB8DA9B1F0420593B7AEB82 /* LessonReply.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAA2EE8D385A7E4216758666 /* LessonReply.swift */; };
 		F08EECE43D668EEE438AB55F /* StudyDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E88D58CEBD74D64ADD14260 /* StudyDay.swift */; };
+		F74D5ACA9BCEF7DE5DCA03ED /* Similar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D95054004641734FC0B7788 /* Similar.swift */; };
 		F98409CB5C58EB40D00BB26E /* DictionaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F14268AFF08711C685EF818 /* DictionaryTests.swift */; };
 		FA6A4C47307D118CC7C8702F /* StoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED1C49AD02EB9ECF9B38906D /* StoreTests.swift */; };
+		FE3E3CE350E6E01EBC85EC82 /* QuizView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1433B779B58E76A1F2AF5A31 /* QuizView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -134,6 +136,8 @@
 		07B53CC42C9F54971C46F714 /* FSRSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FSRSTests.swift; sourceTree = "<group>"; };
 		0C7DDFD5E45F316313C55C84 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		0CB691078AC875F9235E5792 /* CaptureButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureButton.swift; sourceTree = "<group>"; };
+		1433B779B58E76A1F2AF5A31 /* QuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizView.swift; sourceTree = "<group>"; };
+		1D95054004641734FC0B7788 /* Similar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Similar.swift; sourceTree = "<group>"; };
 		2253D1BEC41F856B9819C0AD /* Uploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Uploader.swift; sourceTree = "<group>"; };
 		2AB5437B066F6A483EB078F0 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
 		2E88D58CEBD74D64ADD14260 /* StudyDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyDay.swift; sourceTree = "<group>"; };
@@ -221,6 +225,7 @@
 				860EE3A0904CE493A151A0C4 /* Models.swift */,
 				E52DFA59D88785443465CA7D /* Queue.swift */,
 				E96C90C81C276144B5604E10 /* Safety.swift */,
+				1D95054004641734FC0B7788 /* Similar.swift */,
 				0C7DDFD5E45F316313C55C84 /* Store.swift */,
 				2E88D58CEBD74D64ADD14260 /* StudyDay.swift */,
 				6B5C68105424B283AEEB5F2F /* WidgetWords.swift */,
@@ -293,6 +298,7 @@
 				645793695F93FA9918D373DD /* HebrewCardsApp.swift */,
 				914B493312A4F3AB80A3F1BC /* Importer.swift */,
 				5C19BB3436B158960C16E541 /* LessonView.swift */,
+				1433B779B58E76A1F2AF5A31 /* QuizView.swift */,
 				A4103CDE1BFA4F62F85E0FB6 /* Session.swift */,
 				E9FF36A942092666A3F2A0CF /* SettingsView.swift */,
 				8D53B3DB680856114CF9907E /* Speaker.swift */,
@@ -492,6 +498,7 @@
 				078E91A8C891FB2510DFB153 /* Models.swift in Sources */,
 				BBAC1CB80FCC5252C2E69B48 /* Queue.swift in Sources */,
 				76252BDEFB31D2CB78F3A60C /* Safety.swift in Sources */,
+				F74D5ACA9BCEF7DE5DCA03ED /* Similar.swift in Sources */,
 				5D39E4C58AB8D396F730A71B /* Store.swift in Sources */,
 				F08EECE43D668EEE438AB55F /* StudyDay.swift in Sources */,
 				A9A50689A55EF89929EC9900 /* WidgetWords.swift in Sources */,
@@ -517,6 +524,7 @@
 				C8B6FB9890E11DA7123552D3 /* HebrewCardsApp.swift in Sources */,
 				363A3A4C2B7599DCF5826CA7 /* Importer.swift in Sources */,
 				D3E147DEFCBD6962A7472389 /* LessonView.swift in Sources */,
+				FE3E3CE350E6E01EBC85EC82 /* QuizView.swift in Sources */,
 				425F674AA75584428A138465 /* Session.swift in Sources */,
 				DC397FFDE861D8848F45350D /* SettingsView.swift in Sources */,
 				1B7935720D28D4C29DC5FCE0 /* Speaker.swift in Sources */,

@@ -312,6 +312,118 @@ struct DictionaryTests {
         #expect(try store.next(now: at(11))?.id == first.id)
     }
 
+    // MARK: Проверка «Уже знаю» (пункты 2 и 5)
+
+    /// Слово, которое подошло к проверке.
+    func known(_ hebrew: String, _ ru: String, in store: Store) throws -> Card {
+        let card = try store.add(draft(hebrew, ru), now: at(1)).card(.recognize)!
+        try store.markKnown(card, now: at(1), spread: 1)
+        return card
+    }
+
+    @Test func wrongOptionsMatchReference() throws {
+        let store = try store()
+        let card = try known("עיר", "город", in: store)
+        for (hebrew, ru) in [("קיר", "стена"), ("שיר", "песня"), ("קר", "холодный"), ("מחברת", "тетрадь")] {
+            try store.add(draft(hebrew, ru))
+        }
+        let quiz = try #require(try store.quiz(for: card))
+        #expect(quiz.target.plain == "עיר")
+        #expect(Set(quiz.options.map(\.title)) == ["город", "стена", "песня", "холодный"])
+    }
+
+    @Test func lookalikeLettersAreCloser() {
+        #expect(Similar.distance(Array("דג"), Array("רג")) == 0.5)
+        #expect(Similar.distance(Array("עיר"), Array("קיר")) == 1)
+        #expect(Similar.distance(Array("עיר"), Array("קר")) == 2)
+    }
+
+    /// Свой синоним и другое слово с тем же написанием в варианты не попадают.
+    @Test func noSynonymsAmongOptions() throws {
+        let store = try store()
+        let card = try known("קיר", "стена", in: store)
+        try store.add(draft("קיק", "Стена, забор"))
+        let quiz = try #require(try store.quiz(for: card))
+        #expect(!quiz.options.contains { $0.plain == "קיק" })
+    }
+
+    /// На каждое частое слово набирается четыре разных варианта без общих переводов.
+    @Test func everyWordHasFourOptions() throws {
+        let lemmas = dictionary.frequent(limit: 3000)
+        for lemma in lemmas.enumerated().filter({ $0.offset % 60 == 0 }).map(\.element) where !lemma.ru!.hasPrefix("-") {
+            let store = try store()
+            let word = store.insert(WordDraft(lemma: lemma, dictionary: dictionary), source: .frequency, now: at(1))
+            try store.markKnown(word.card(.recognize)!, now: at(1))
+            let quiz = try #require(try store.quiz(for: word.card(.recognize)!))
+            print("варианты \(word.plain) \(word.ru):", quiz.options.filter { $0.id != quiz.target.id }.map { "\($0.plain) \($0.title)" })
+            #expect(quiz.options.count == 4)
+            #expect(Set(quiz.options.map(\.plain)).count == 4)
+            let all = quiz.options.flatMap { Set($0.ru.flatMap(Store.meanings)) }
+            #expect(Set(all).count == all.count)
+        }
+    }
+
+    @Test func rightAnswerClimbsLadder() throws {
+        let store = try store()
+        let card = try known("עיר", "город", in: store)
+        let before = card.state
+        let quiz = try #require(try store.quiz(for: card))
+        let result = try store.answer(card, quiz: quiz, picked: quiz.target, now: at(11), spread: 1)
+        #expect(result.isRight)
+        #expect(result.days == 45)
+        #expect(card.state.status == .known)
+        #expect(try store.undo(result)?.state == before)
+    }
+
+    @Test func confusedWordsBothReturn() throws {
+        let store = try store()
+        let card = try known("עיר", "город", in: store)
+        let wall = try store.add(draft("קיר", "стена")).card(.recognize)!
+        wall.state.status = .active
+        wall.state.memory = Memory(stability: 20, difficulty: 5, phase: .review, step: 0)
+        wall.state.lastReview = at(5)
+        wall.state.due = at(25)
+        let before = (card.state, wall.state)
+        let quiz = try #require(try store.quiz(for: card))
+        let picked = try #require(quiz.options.first { $0.plain == "קיר" })
+        let result = try store.answer(card, quiz: quiz, picked: picked, now: at(11))
+        #expect(!result.isRight && result.bothReturn)
+        #expect(card.state.status == .active)
+        #expect(card.state.knownStep == nil)
+        #expect(wall.state.due == at(11))
+        #expect(wall.state.memory == before.1.memory)
+        #expect(try store.next(now: at(11) + 5)?.id == wall.id)
+        #expect(try store.undo(result)?.id == card.id)
+        #expect(card.state == before.0 && wall.state == before.1)
+        #expect(card.logs.count == 1)
+    }
+
+    @Test func forgottenAndUnstartedWords() throws {
+        let store = try store()
+        let card = try known("עיר", "город", in: store)
+        let wall = try store.add(draft("קיר", "стена")).card(.recognize)!
+        let quiz = try #require(try store.quiz(for: card))
+        let picked = try #require(quiz.options.first { $0.plain == "קיר" })
+        let result = try store.answer(card, quiz: quiz, picked: picked, now: at(11))
+        #expect(!result.bothReturn)
+        #expect(wall.state == CardState())
+        _ = try store.undo(result)
+        let forgot = try store.answer(card, quiz: quiz, picked: nil, now: at(11))
+        #expect(!forgot.isRight && !forgot.bothReturn)
+        #expect(card.state.status == .active)
+    }
+
+    /// Проверка только у «Уже знаю» и только у стороны иврит → русский.
+    @Test func quizOnlyForKnownRecognize() throws {
+        let store = try store()
+        let word = try store.add(draft("עיר", "город"))
+        #expect(try store.quiz(for: word.card(.recognize)!) == nil)
+        let recall = Card(word: word, type: .recall)
+        store.context.insert(recall)
+        try store.markKnown(recall, now: at(1))
+        #expect(try store.quiz(for: recall) == nil)
+    }
+
     /// Карточка должна появляться сразу и через год занятий.
     @Test func nextIsFastWithManyWords() throws {
         let store = try store(textbook: textbook)
@@ -330,6 +442,10 @@ struct DictionaryTests {
         let time = try ContinuousClock().measure { _ = try store.next(now: at(7)) }
         print("next на 1000 словах: \(time)")
         #expect(time < .milliseconds(300))
+        let card = try known("עיר", "город", in: store)
+        let quiz = try ContinuousClock().measure { _ = try store.quiz(for: card) }
+        print("next на 1000 словах, проверка: \(quiz)")
+        #expect(quiz < .milliseconds(500))
     }
 
     /// «Ещё 6 слов»: новая порция сверх лимита, а на следующий день снова шесть.

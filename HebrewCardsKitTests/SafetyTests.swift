@@ -62,6 +62,22 @@ struct SafetyTests {
         try expectSample(try store(folder))
     }
 
+    /// Слова, отмеченные «Уже знаю» прежней сборкой, проверяются и отменяются.
+    @Test func oldKnownWordIsChecked() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = try #require(Bundle(for: SafetyBundle.self).url(forResource: "dictionary", withExtension: "sqlite"))
+        let store = Store(container: try Store.open(folder: folder, build: "1"), dictionary: WordDictionary(url: file))
+        let card = try #require(try store.words().first { $0.plain == "ספר" }?.card(.recognize))
+        let quiz = try #require(try store.quiz(for: card))
+        #expect(quiz.options.count == 4)
+        for picked in [quiz.target, quiz.options.first { $0.plain == "קיר" }, nil] {
+            _ = try store.undo(try store.answer(card, quiz: quiz, picked: picked))
+            try expectSample(store)
+        }
+        // И на диске, а не только в памяти.
+        try expectSample(try self.store(folder))
+    }
+
     @Test func copyIsMadeOncePerBuildAndIsComplete() throws {
         defer { try? FileManager.default.removeItem(at: folder) }
         _ = try store(folder, build: "1")
