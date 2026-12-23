@@ -83,6 +83,7 @@ struct LessonView: View {
                 Section {
                     VStack(spacing: 14) {
                         CropView(store: importer.store, word: word)
+                        WrittenForms(word: word).frame(maxWidth: .infinity, alignment: .leading)
                         CheckOptions(check: check) { option in attempt { try importer.store.resolve(word, with: option) } }
                     }
                     .padding(.vertical, 6)
@@ -93,7 +94,10 @@ struct LessonView: View {
         if !lesson.ready.isEmpty {
             Section("Сошлись со словарём или проверены") {
                 ForEach(lesson.ready) { word in
-                    WordRow(hebrew: word.vocalized ?? word.plain, reading: word.translit, ru: word.ru.joined(separator: ", "))
+                    VStack(alignment: .leading, spacing: 6) {
+                        WordRow(hebrew: word.vocalized ?? word.plain, reading: word.translit, ru: word.ru.joined(separator: ", "))
+                        WrittenForms(word: word)
+                    }
                         .swipeActions { remove(word) }
                 }
             }
@@ -126,5 +130,20 @@ struct LessonView: View {
 
     private func attempt(_ action: () throws -> Void) {
         do { try action() } catch { self.error = "Не удалось сохранить. Попробуйте ещё раз." }
+    }
+}
+
+/// Формы из тетради, у которых нет своей карточки.
+private struct WrittenForms: View {
+    let word: Word
+
+    var body: some View {
+        if let forms = word.writtenForms, !forms.isEmpty {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("В тетради также:").font(.subheadline).foregroundStyle(Color.muted)
+                HebrewText(forms.joined(separator: ", "), size: 18, weight: .regular, relativeTo: .body)
+            }
+            .accessibilityElement(children: .combine)
+        }
     }
 }

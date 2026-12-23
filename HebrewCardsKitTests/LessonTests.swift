@@ -19,10 +19,11 @@ private func at(_ day: Int, _ hour: Int = 12) -> Date {
 private func item(
     _ hebrew: String, _ user: [String] = [], ru: [String], written: String? = nil, vocalized: String = "", kind: WordKind = .noun,
     correct: Bool = true, doubt: Bool = false, uncertain: Bool = false, opposite: String = "",
-    alternatives: [LessonReply.Reading] = [], date: String = "", box: [Double] = [], en: [String] = []
+    alternatives: [LessonReply.Reading] = [], date: String = "", box: [Double] = [], en: [String] = [],
+    also: [String] = []
 ) -> LessonReply.Item {
     LessonReply.Item(
-        hebrew: hebrew, hebrewAsWritten: written ?? hebrew, vocalized: vocalized, translit: "", kind: kind, gender: "none",
+        hebrew: hebrew, hebrewAsWritten: written ?? hebrew, alsoWritten: also, vocalized: vocalized, translit: "", kind: kind, gender: "none",
         plural: "", userTranslation: user.joined(), userRu: user, userCorrect: correct, ru: ru, en: en, ruPlural: "", opposite: opposite,
         uncertain: uncertain, userDoubt: doubt, alternatives: alternatives, date: date, page: 1, box: box)
 }
@@ -155,6 +156,33 @@ struct LessonTests {
         let long = try only(item("ארוכות", ["длинные"], ru: ["длинный"], kind: .adjective))
         #expect(long.plain == "ארוך")
         #expect(long.ru.first == "длинный")
+    }
+
+    @Test func adjectiveFormsShareCardAndStayVisible() throws {
+        let together = try only(item("גרוש", ["разведённый"], ru: ["разведённый"], kind: .adjective, also: ["גְרוּשָׁה"]))
+        #expect(together.writtenForms == ["גְרוּשָׁה"])
+        // Модель всё же дала форму отдельной строкой.
+        let lesson = try learn([item("נשוי", ["женатый"], ru: ["женатый"], kind: .adjective),
+                                item("נשואה", ["замужняя"], ru: ["женатый"], kind: .adjective)])
+        #expect(lesson.words.count == 1)
+        #expect(lesson.words.first?.writtenForms == ["נשואה"])
+    }
+
+    @Test func feminineNounIsItsOwnWord() throws {
+        let lesson = try learn([item("רווק", ["холостяк"], ru: ["холостяк"], en: ["bachelor"]),
+                                item("רווקה", ["незамужняя"], ru: ["незамужняя"], en: ["bachelorette"])])
+        #expect(Set(lesson.words.map(\.plain)) == ["רווק", "רווקה"])
+        #expect(lesson.words.allSatisfy { $0.writtenForms == nil })
+    }
+
+    /// Уроки, сохранённые до появления поля, должны открываться.
+    @Test func oldReplyIsReadable() throws {
+        let data = try JSONEncoder().encode(reply([item("קיר", ru: ["стена"])]))
+        var json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        var items = try #require(json["items"] as? [[String: Any]])
+        items[0]["alsoWritten"] = nil
+        json["items"] = items
+        #expect(try JSONDecoder().decode(LessonReply.self, from: JSONSerialization.data(withJSONObject: json)).items.count == 1)
     }
 
     @Test func pluralWithOwnMeaningStays() throws {

@@ -61,6 +61,8 @@ public final class Word {
     public var rank: Int?
     /// Противоположность, записанная парой на уроке.
     public var antonym: String?
+    /// Формы, записанные в уроке, где слово появилось: отдельных карточек у них нет (גרושה у גרוש).
+    public var writtenForms: [String]?
     public var lesson: Lesson?
     /// Номер снимка в уроке.
     public var page: Int?

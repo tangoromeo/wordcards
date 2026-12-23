@@ -85,6 +85,7 @@ extension Store {
                 word.crop = crop
                 if word.lesson !== lesson { lesson.cropped.append(word.id) }
             }
+            if word.lesson === lesson { noteForms(item, of: word) }
             found[key] = word
         }
         for item in reply.items where !item.opposite.isEmpty {
@@ -105,6 +106,18 @@ extension Store {
         dropPhotosIfDone(lesson)
         try save()
         return added
+    }
+
+    /// Прочитанная форма не должна пропасть молча, даже если карточка у неё общая с начальной.
+    private func noteForms(_ item: LessonReply.Item, of word: Word) {
+        let ref = word.lemmaRef ?? word.needsCheck?.options.first?.lemmaRef
+        let known = Set(ref.flatMap { dictionary?.forms($0) }?.map(\.plain) ?? [])
+        var forms = word.writtenForms ?? []
+        for form in [item.hebrewAsWritten, item.hebrew].filter({ known.contains(Hebrew.plain($0)) }) + (item.alsoWritten ?? [])
+        where Hebrew.hasLetters(form) && Hebrew.plain(form) != word.plain && !forms.contains(where: { Hebrew.plain($0) == Hebrew.plain(form) }) {
+            forms.append(form)
+        }
+        if !forms.isEmpty { word.writtenForms = forms }
     }
 
     /// Снимок неудачный: убрать всё, что он принёс.

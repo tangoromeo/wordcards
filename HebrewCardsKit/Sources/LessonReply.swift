@@ -12,6 +12,8 @@ public struct LessonReply: Codable, Sendable {
         public var hebrew: String
         /// Как написано на странице, вместе с ошибками.
         public var hebrewAsWritten: String
+        /// Другие формы того же слова, записанные рядом. nil: ответ сохранён до появления поля.
+        public var alsoWritten: [String]?
         public var vocalized: String
         public var translit: String
         public var kind: WordKind
@@ -71,7 +73,7 @@ extension LessonReply {
         }
         func choice(_ values: [String]) -> [String: Any] { ["type": "string", "enum": values] }
         let item = object([
-            "hebrew": string, "hebrewAsWritten": string, "vocalized": string, "translit": string,
+            "hebrew": string, "hebrewAsWritten": string, "alsoWritten": list(string), "vocalized": string, "translit": string,
             "kind": choice(WordKind.allCases.map(\.rawValue)), "gender": choice(["masculine", "feminine", "none"]),
             "plural": string, "userTranslation": string, "userRu": list(string), "userCorrect": bool,
             "ru": list(string), "en": list(string), "ruPlural": string, "opposite": string,
@@ -95,8 +97,12 @@ extension LessonReply {
 
         Items, one per word or expression, in page order:
         - hebrewAsWritten: exactly what is on the page, with its niqqud and its mistakes. Never correct it silently.
-        - hebrew: the dictionary form without niqqud, usual full spelling. Nouns and adjectives: masculine/base \
-        singular (ארוכות → ארוך, נשים → אישה). Verbs: masculine singular present (כותב), whatever form is written.
+        - hebrew: the dictionary form without niqqud, usual full spelling. Nouns: singular of \
+        the same gender (נשים → אישה). A feminine noun is a word of its own: רווק and רווקה, סטודנט and סטודנטית are \
+        two items. Adjectives: masculine singular (ארוכות → ארוך). Verbs: masculine singular present (כותב), whatever form is written.
+        - alsoWritten: other forms of the same word written on the page, as written: a feminine or plural adjective \
+        next to the masculine one is not a separate item, but it must not disappear (גרוש, גרושה → one item גרוש with \
+        alsoWritten ["גרושה"]). Otherwise empty.
         - vocalized: the dictionary form with full niqqud. translit: its reading in Russian letters, stress marked \
         with U+0301 on the vowel, ה as h (שולחן → шулха́н).
         - gender: of nouns, otherwise "none". plural: plural of a noun with niqqud, otherwise "".
