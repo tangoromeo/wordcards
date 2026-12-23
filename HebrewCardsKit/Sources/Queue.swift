@@ -29,11 +29,17 @@ public struct DayProgress: Sendable {
     public var seen: Set<UUID>
     /// Сколько новых слов начато сегодня.
     public var newWords: Int
+    /// Сколько раз за день попросили ещё: каждый раз оба дневных предела вырастают на одну порцию.
+    public var extra: Int
 
-    public init(seen: Set<UUID> = [], newWords: Int = 0) {
+    public init(seen: Set<UUID> = [], newWords: Int = 0, extra: Int = 0) {
         self.seen = seen
         self.newWords = newWords
+        self.extra = extra
     }
+
+    var newWordsLimit: Int { Config.newWordsPerDay * (1 + extra) }
+    var cardsLimit: Int { Config.cardsPerDay * (1 + extra) }
 }
 
 public enum Queue {
@@ -45,7 +51,7 @@ public enum Queue {
         // 1. Короткие шаги, у которых подошло время: слово уже в работе, лимит на него не действует.
         if let ready = steps.first(where: { due($0) <= now && allowed($0, progress) }) { return ready.id }
 
-        if progress.seen.count < Config.cardsPerDay {
+        if progress.seen.count < progress.cardsLimit {
             // 2. Подошёл срок: сначала то, что ближе всего к забыванию.
             let tomorrow = day.start(of: now, plusDays: 1)
             let overdue = items.filter {
@@ -63,7 +69,7 @@ public enum Queue {
 
             // 5. Новые слова: свои, потом учебник, потом частотный словарь.
             // Среди своих последний урок первым, внутри урока частые раньше.
-            if progress.newWords < Config.newWordsPerDay {
+            if progress.newWords < progress.newWordsLimit {
                 let new = items.filter { $0.state.status == .new && $0.type == .recognize }
                 // Больше двух проверок подряд не показывать, если есть что учить.
                 let calm = checksInRow < Config.checksInRow ? [] : new.filter { !$0.needsCheck }
@@ -77,7 +83,7 @@ public enum Queue {
     private static func due(_ item: QueueItem) -> Date { item.state.due ?? .distantPast }
 
     private static func allowed(_ item: QueueItem, _ progress: DayProgress) -> Bool {
-        progress.seen.contains(item.id) || progress.seen.count < Config.cardsPerDay
+        progress.seen.contains(item.id) || progress.seen.count < progress.cardsLimit
     }
 
     private static func forgetting(_ item: QueueItem, _ now: Date, _ day: StudyDay) -> Double {

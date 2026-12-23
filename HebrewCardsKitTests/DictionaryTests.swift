@@ -252,4 +252,32 @@ struct DictionaryTests {
         print("next на 1000 словах: \(time)")
         #expect(time < .milliseconds(300))
     }
+
+    /// «Ещё 6 слов»: новая порция сверх лимита, а на следующий день снова шесть.
+    @Test func extraPortionGoesOverDailyLimit() throws {
+        let store = try store()
+        func learn(from start: Date, extra: Int) throws -> Int {
+            var now = start, new = 0
+            while let card = try store.next(now: now, extra: extra), new < 50 {
+                if card.state.status == .new, card.type == .recognize { new += 1 }
+                try store.answer(card, .good, now: now)
+                now += 60
+            }
+            return new
+        }
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(try learn(from: start, extra: 0) == Config.newWordsPerDay)
+        #expect(try learn(from: start + 3600, extra: 1) == Config.newWordsPerDay)
+        #expect(try learn(from: start + 7200, extra: 1) == 0)
+        #expect(try learn(from: start + 86400, extra: 0) == Config.newWordsPerDay)
+    }
+
+    @Test func extraPortionLiftsCardLimit() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000), day = StudyDay(calendar: calendar)
+        let new = QueueItem(id: UUID(), type: .recognize, state: CardState(), source: .course, lessonDate: now, rank: nil, createdAt: now)
+        var progress = DayProgress(seen: Set((0..<Config.cardsPerDay).map { _ in UUID() }))
+        #expect(Queue.next([new], progress: progress, now: now, day: day) == nil)
+        progress.extra = 1
+        #expect(Queue.next([new], progress: progress, now: now, day: day) == new.id)
+    }
 }

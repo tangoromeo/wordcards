@@ -270,12 +270,13 @@ public final class Store {
 
     // MARK: Повторение
 
-    /// `checksInRow`: сколько проверок спорных слов показано подряд.
-    public func next(now: Date = .now, checksInRow: Int = 0) throws -> Card? {
-        let progress = try progress(now: now)
+    /// `checksInRow`: сколько проверок спорных слов показано подряд. `extra`: сколько раз сегодня попросили ещё.
+    public func next(now: Date = .now, checksInRow: Int = 0, extra: Int = 0) throws -> Card? {
+        var progress = try progress(now: now)
+        progress.extra = extra
         var items = try queue()
         let waiting = items.count { $0.state.status == .new && $0.type == .recognize }
-        let missing = Config.newWordsPerDay - progress.newWords - waiting
+        let missing = progress.newWordsLimit - progress.newWords - waiting
         if missing > 0 {
             try refill(missing, now: now)
             items = try queue()

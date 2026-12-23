@@ -99,10 +99,20 @@ struct StudyView: View {
     }
 
     private var empty: some View {
-        Text("На сегодня всё")
-            .font(.title.weight(.semibold))
-            .multilineTextAlignment(.center)
-            .frame(maxHeight: .infinity)
+        VStack(spacing: 24) {
+            Text("На сегодня всё")
+                .font(.title.weight(.semibold))
+                .multilineTextAlignment(.center)
+            Button(action: session.more) {
+                Text("Ещё \(Config.newWordsPerDay) слов")
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(Color.link)
+                    .padding(.horizontal, 24)
+                    .frame(minHeight: 48)
+                    .background(Color.panel, in: .capsule)
+            }
+        }
+        .frame(maxHeight: .infinity)
     }
 
     @ViewBuilder private var undoBanner: some View {

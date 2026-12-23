@@ -24,8 +24,26 @@ final class Session {
 
     func load() {
         attempt {
-            card = try store.next(checksInRow: checksInRow)
+            card = try store.next(checksInRow: checksInRow, extra: extra)
             isRevealed = false
+        }
+    }
+
+    /// Ещё порция сверх дневного лимита. Завтра лимит снова обычный.
+    func more() {
+        extra += 1
+        load()
+    }
+
+    /// Хранится вместе с учебным днём, чтобы перезапуск не отнял добавленное, а новый день его сбросил.
+    private var extra: Int {
+        get {
+            let saved = UserDefaults.standard
+            return saved.object(forKey: "extraDay") as? Date == StudyDay().start(of: .now) ? saved.integer(forKey: "extra") : 0
+        }
+        set {
+            UserDefaults.standard.set(StudyDay().start(of: .now), forKey: "extraDay")
+            UserDefaults.standard.set(newValue, forKey: "extra")
         }
     }
 
