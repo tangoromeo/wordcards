@@ -3,17 +3,17 @@ import SwiftUI
 
 struct StudyView: View {
     @Bindable var session: Session
-    @State private var isAdding = false
+    @State private var showsDictionary = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         VStack(spacing: 0) {
             if let card = session.card, let word = card.word {
                 if session.isRevealed {
-                    BackView(word: word, answer: session.answer).id(card.id)
+                    BackView(word: word, dictionary: session.store.dictionary, answer: session.answer).id(card.id)
                 } else {
                     toolbar
-                    FrontView(card: card, word: word) { session.isRevealed = true }
+                    FrontView(card: card, word: word, reveal: { session.isRevealed = true }, know: session.markKnown)
                 }
             } else {
                 toolbar
@@ -27,7 +27,7 @@ struct StudyView: View {
         .foregroundStyle(Color.ink)
         .overlay(alignment: .top) { undoBanner }
         .animation(.default, value: session.undoable == nil)
-        .sheet(isPresented: $isAdding, onDismiss: session.refresh) { AddWordView(store: session.store) }
+        .sheet(isPresented: $showsDictionary, onDismiss: session.dictionaryClosed) { DictionaryView(store: session.store) }
         .onChange(of: scenePhase) { if scenePhase == .active { session.refresh() } }
         .alert(session.error ?? "", isPresented: Binding(
             get: { session.error != nil }, set: { if !$0 { session.error = nil } })) {}
@@ -35,30 +35,22 @@ struct StudyView: View {
 
     private var toolbar: some View {
         HStack {
-            Spacer()
-            Button { isAdding = true } label: {
-                Image(systemName: "plus")
+            Button { showsDictionary = true } label: {
+                Image(systemName: "magnifyingglass")
                     .font(.system(size: 20, weight: .medium))
                     .frame(width: 48, height: 48)
                     .background(Color.panel, in: .circle)
             }
-            .accessibilityLabel("Добавить слово")
+            .accessibilityLabel("Словарь")
+            Spacer()
         }
     }
 
     private var empty: some View {
-        VStack(spacing: 12) {
-            Text(session.hasWords ? "На сегодня всё" : "Пока нет слов")
-                .font(.title.weight(.semibold))
-            if !session.hasWords {
-                Button("Добавить слово") { isAdding = true }
-                    .font(.title3)
-                    .foregroundStyle(Color.link)
-                    .frame(minHeight: 44)
-            }
-        }
-        .multilineTextAlignment(.center)
-        .frame(maxHeight: .infinity)
+        Text("На сегодня всё")
+            .font(.title.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .frame(maxHeight: .infinity)
     }
 
     @ViewBuilder private var undoBanner: some View {
@@ -83,8 +75,33 @@ struct FrontView: View {
     let card: Card
     let word: Word
     let reveal: () -> Void
+    let know: () -> Void
 
     var body: some View {
+        VStack(spacing: 0) {
+            question
+            if card.state.status != .known {
+                Button(action: know) {
+                    VStack(spacing: 4) {
+                        Image(systemName: "chevron.up").accessibilityHidden(true)
+                        Text("Уже знаю")
+                    }
+                    .font(.callout)
+                    .foregroundStyle(Color.muted)
+                    .padding(.horizontal, 24)
+                    .frame(minHeight: 56)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Спросить снова через 10 дней или позже")
+            }
+        }
+        .simultaneousGesture(DragGesture(minimumDistance: 60).onEnded { drag in
+            if drag.translation.height < -80, abs(drag.translation.width) < 80 { know() }
+        })
+    }
+
+    private var question: some View {
         Button(action: reveal) {
             VStack(spacing: 28) {
                 if card.type == .recall {
@@ -110,9 +127,11 @@ struct FrontView: View {
 
 struct BackView: View {
     let word: Word
+    let dictionary: WordDictionary?
     let answer: (Rating) -> Void
     @State private var speaker = Speaker()
     @State private var showsTranslit = false
+    @State private var showsForms = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -120,6 +139,12 @@ struct BackView: View {
                 VStack(spacing: 28) {
                     heading
                     if let plural = word.plural { pluralPanel(plural) }
+                    if !forms.isEmpty {
+                        Button("Все формы") { showsForms = true }
+                            .font(.callout)
+                            .foregroundStyle(Color.link)
+                            .frame(minHeight: 44)
+                    }
                     ForEach(word.examples, id: \.self) { HebrewText($0, size: 28, weight: .regular, relativeTo: .title) }
                 }
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height)
@@ -131,6 +156,21 @@ struct BackView: View {
             VStack(spacing: 12) { buttons }
         }
         .padding(.top, 12)
+        .sheet(isPresented: $showsForms) { FormsView(word: word, forms: forms) }
+    }
+
+    /// У существительного форма одна, и она уже на обороте.
+    private var forms: [WordForm] {
+        guard word.kind != .noun, let ref = word.lemmaRef else { return [] }
+        return dictionary?.forms(ref) ?? []
+    }
+
+    private var pluralNote: String? {
+        if word.isException == true {
+            return word.gender == .masculine
+                ? "Исключение: у мужского рода обычно окончание «-им»" : "Исключение: у женского рода обычно окончание «-от»"
+        }
+        return word.lemmaRef.flatMap { dictionary?.lemma($0) }?.vowelChange == true ? "Меняются гласные" : nil
     }
 
     private var heading: some View {
@@ -164,12 +204,20 @@ struct BackView: View {
     }
 
     private func pluralPanel(_ plural: WordForm) -> some View {
-        HStack {
-            Text("Много").foregroundStyle(Color.muted)
-            Spacer()
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                if let translit = plural.translit { Text(translit) }
-                HebrewText(plural.vocalized ?? plural.plain, size: 30, weight: .semibold, relativeTo: .title)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text("Много").foregroundStyle(Color.muted)
+                Spacer()
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    if let translit = plural.translit { Text(translit) }
+                    HebrewText(plural.vocalized ?? plural.plain, size: 30, weight: .semibold, relativeTo: .title).lineLimit(1)
+                }
+                .foregroundStyle(word.isException == true ? Color.exception : Color.ink)
+            }
+            if let pluralNote {
+                Text(pluralNote)
+                    .font(.subheadline)
+                    .foregroundStyle(word.isException == true ? Color.exception : Color.muted)
             }
         }
         .font(.callout)

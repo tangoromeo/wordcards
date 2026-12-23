@@ -1,25 +1,44 @@
 import HebrewCardsKit
 import SwiftUI
 
-struct AddWordView: View {
+struct WordFormView: View {
+    enum Mode: Identifiable {
+        case new(WordDraft)
+        case edit(Word)
+
+        var id: String {
+            switch self {
+            case .new: "new"
+            case .edit(let word): word.id.uuidString
+            }
+        }
+    }
+
     let store: Store
-    @State private var draft = WordDraft()
-    @State private var message: String?
-    @State private var isError = false
-    @FocusState private var hebrewFocused: Bool
+    let mode: Mode
+    @State private var draft: WordDraft
+    @State private var error: String?
     @Environment(\.dismiss) private var dismiss
+
+    init(store: Store, mode: Mode) {
+        self.store = store
+        self.mode = mode
+        let start = switch mode {
+        case .new(let draft): draft
+        case .edit(let word): WordDraft(word: word)
+        }
+        _draft = State(initialValue: start)
+    }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    hebrewField("Слово на иврите", $draft.hebrew).focused($hebrewFocused)
+                    hebrewField("Слово на иврите", $draft.hebrew)
                     TextField("Перевод, можно несколько через запятую", text: $draft.ru)
                         .textInputAutocapitalization(.never)
                 } footer: {
-                    if let message {
-                        Text(message).foregroundStyle(isError ? Color.exception : Color.muted)
-                    }
+                    if let error { Text(error).foregroundStyle(Color.exception) }
                 }
                 Section("Необязательно") {
                     TextField("Чтение русскими буквами", text: $draft.translit)
@@ -41,18 +60,19 @@ struct AddWordView: View {
                     }
                 }
             }
-            .navigationTitle("Новое слово")
+            .navigationTitle(isNew ? "Новое слово" : "Правка")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Закрыть") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Добавить", action: save).disabled(!draft.isValid)
+                    Button(isNew ? "Добавить" : "Сохранить", action: save).disabled(!draft.isValid)
                 }
             }
-            .interactiveDismissDisabled(!draft.hebrew.isEmpty || !draft.ru.isEmpty)
-            .onAppear { hebrewFocused = true }
+            .interactiveDismissDisabled()
         }
     }
+
+    private var isNew: Bool { if case .new = mode { true } else { false } }
 
     private func hebrewField(_ title: String, _ text: Binding<String>) -> some View {
         TextField(title, text: text)
@@ -61,20 +81,17 @@ struct AddWordView: View {
             .textInputAutocapitalization(.never)
     }
 
-    /// Форма остаётся открытой: слова с урока вводят подряд.
     private func save() {
         do {
-            let word = try store.add(draft)
-            message = "Добавлено: \(word.ru.joined(separator: ", "))"
-            isError = false
-            draft = WordDraft()
-            hebrewFocused = true
+            switch mode {
+            case .new: try store.add(draft)
+            case .edit(let word): try store.update(word, with: draft)
+            }
+            dismiss()
         } catch StoreError.duplicate {
-            message = "Такое слово уже есть"
-            isError = true
+            error = "Такое слово уже есть"
         } catch {
-            message = "Не удалось сохранить. Попробуйте ещё раз."
-            isError = true
+            self.error = "Не удалось сохранить. Попробуйте ещё раз."
         }
     }
 }

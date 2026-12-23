@@ -16,7 +16,11 @@ targets:
   HebrewCards:
     type: application
     platform: iOS
-    sources: [HebrewCards/Sources]
+    sources:
+      - HebrewCards/Sources
+      # Собирается tools/dict-build, в git не лежит.
+      - path: data/out/dictionary.sqlite
+        buildPhase: resources
     info:
       path: HebrewCards/Resources/Info.plist
       properties:
@@ -52,6 +56,10 @@ targets:
       - path: HebrewCardsKitTests
         excludes: [Resources]
       - path: HebrewCardsKitTests/Resources
+        buildPhase: resources
+      - path: data/out/dictionary.sqlite
+        buildPhase: resources
+      - path: data/out/textbook.json
         buildPhase: resources
     settings:
       base:

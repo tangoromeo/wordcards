@@ -11,6 +11,10 @@ public enum Config {
     public static let recallAppears = 21.0
     public static let nikudHides = 30.0
 
+    /// Лестница «Уже знаю», дни. К сроку добавляется случайное отклонение.
+    public static let knownLadder = [10, 45, 180, 365]
+    public static let knownSpread = 0.9...1.1
+
     /// Учебный день начинается в 4:00, чтобы занятие после полуночи не съело завтрашний лимит.
     public static let dayStartHour = 4
 

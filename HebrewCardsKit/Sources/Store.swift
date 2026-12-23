@@ -8,13 +8,45 @@ public struct WordDraft: Sendable {
     public var kind = WordKind.noun
     public var gender: Gender?
     public var plural = ""
+    /// Статья справочника, из которой заполнено слово.
+    public var lemmaRef: String?
 
     public init() {}
 
+    @MainActor
+    public init(lemma: Lemma, dictionary: WordDictionary) {
+        hebrew = lemma.vocalized ?? lemma.plain
+        ru = lemma.ru ?? ""
+        translit = lemma.reading ?? ""
+        kind = lemma.kind
+        gender = lemma.gender
+        if lemma.kind == .noun, let form = dictionary.forms(lemma.ref).first(where: { $0.tag == "plural" }) {
+            plural = form.vocalized ?? form.plain
+        }
+        lemmaRef = lemma.ref
+    }
+
+    public init(word: Word) {
+        hebrew = word.vocalized ?? word.plain
+        ru = word.ru.joined(separator: ", ")
+        translit = word.translit ?? ""
+        kind = word.kind
+        gender = word.gender
+        plural = word.plural.map { $0.vocalized ?? $0.plain } ?? ""
+        lemmaRef = word.lemmaRef
+    }
+
     public var isValid: Bool { Hebrew.hasLetters(hebrew) && !translations.isEmpty }
 
+    /// Запятая внутри скобок не делит: «ты (м, ж)».
     var translations: [String] {
-        ru.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        var parts = [""], depth = 0
+        for ch in ru {
+            if ch == "(" { depth += 1 }
+            if ch == ")" { depth -= 1 }
+            if depth <= 0, ch == "," || ch == ";" { parts.append("") } else { parts[parts.count - 1].append(ch) }
+        }
+        return parts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
     }
 }
 
@@ -23,16 +55,25 @@ public enum StoreError: Error { case duplicate, invalid }
 @MainActor
 public final class Store {
     public let context: ModelContext
+    public let dictionary: WordDictionary?
     public var day: StudyDay
+    /// Слова курса, ссылки на справочник.
+    private let textbook: [String]
+    private lazy var textbookLemmas = textbook.compactMap { dictionary?.lemma($0) }
+        .sorted { ($0.rank ?? .max, $0.ref) < ($1.rank ?? .max, $1.ref) }
 
-    public init(container: ModelContainer, day: StudyDay = StudyDay()) {
+    public init(
+        container: ModelContainer, dictionary: WordDictionary? = nil, textbook: [String] = [], day: StudyDay = StudyDay()
+    ) {
         context = ModelContext(container)
         context.autosaveEnabled = false
+        self.dictionary = dictionary
+        self.textbook = textbook
         self.day = day
     }
 
     public static func container(inMemory: Bool = false, folder: URL? = nil) throws -> ModelContainer {
-        let schema = Schema([Word.self, Card.self, ReviewLog.self])
+        let schema = Schema([Word.self, Card.self, ReviewLog.self, RemovedLemma.self])
         if inMemory {
             let config = ModelConfiguration(UUID().uuidString, schema: schema, isStoredInMemoryOnly: true, groupContainer: .none)
             return try ModelContainer(for: schema, configurations: config)
@@ -45,62 +86,224 @@ public final class Store {
 
     // MARK: Слова
 
+    /// Слово, добавленное пользователем.
     @discardableResult
     public func add(_ draft: WordDraft, now: Date = .now) throws -> Word {
         guard draft.isValid else { throw StoreError.invalid }
-        let hebrew = draft.hebrew.trimmingCharacters(in: .whitespacesAndNewlines)
-        let word = Word(
-            kind: draft.kind, plain: Hebrew.plain(hebrew), vocalized: Hebrew.hasNikud(hebrew) ? hebrew : nil,
-            ru: draft.translations, source: .manual, date: now)
-        let translit = draft.translit.trimmingCharacters(in: .whitespacesAndNewlines)
-        word.translit = translit.isEmpty ? nil : translit
-        if draft.kind == .noun {
-            word.genderRaw = draft.gender?.rawValue
-            if Hebrew.hasLetters(draft.plural) {
-                let plural = draft.plural.trimmingCharacters(in: .whitespacesAndNewlines)
-                word.forms = [WordForm(
-                    tag: "plural", plain: Hebrew.plain(plural), vocalized: Hebrew.hasNikud(plural) ? plural : nil)]
-            }
+        let word = insert(draft, source: .manual, now: now)
+        // refs() считает и само слово, поэтому при готовой ссылке дубль ищет isDuplicate.
+        let taken = try refs()
+        let isTaken = word.lemmaRef == nil && link(word, taken: taken) == .taken
+        let isCopy = try isDuplicate(word)
+        if isTaken || isCopy {
+            context.rollback()
+            throw StoreError.duplicate
         }
-        let plain = word.plain
-        let same = try context.fetch(FetchDescriptor<Word>(predicate: #Predicate { $0.plain == plain }))
-        if same.contains(where: { $0.uniqueKey == word.uniqueKey }) { throw StoreError.duplicate }
-        context.insert(word)
-        context.insert(Card(word: word, type: .recognize))
         try save()
         return word
     }
 
-    public func hasWords() throws -> Bool { try context.fetchCount(FetchDescriptor<Word>()) > 0 }
+    public func update(_ word: Word, with draft: WordDraft) throws {
+        guard draft.isValid else { throw StoreError.invalid }
+        let oldPlain = word.plain
+        fill(word, from: draft)
+        if word.plain != oldPlain {
+            word.lemmaRef = nil
+            word.rank = nil
+        }
+        word.verifiedRaw = Verification.user.rawValue
+        updateException(word)
+        if try isDuplicate(word) {
+            context.rollback()
+            throw StoreError.duplicate
+        }
+        try save()
+    }
+
+    public func delete(_ word: Word) throws {
+        if let ref = word.lemmaRef { context.insert(RemovedLemma(ref: ref)) }
+        context.delete(word)
+        try save()
+    }
+
+    /// Все слова, новые сверху.
+    public func words() throws -> [Word] {
+        try context.fetch(FetchDescriptor<Word>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))
+    }
+
+    /// Дополнить введённые раньше слова из справочника: только пустые поля и только при уверенном совпадении.
+    public func linkWords() throws {
+        var taken = try refs()
+        for word in try context.fetch(FetchDescriptor<Word>(predicate: #Predicate { $0.lemmaRef == nil })) {
+            link(word, taken: taken)
+            if let ref = word.lemmaRef { taken.insert(ref) }
+        }
+        try save()
+    }
+
+    private func insert(_ draft: WordDraft, source: WordSource, now: Date) -> Word {
+        let word = Word(kind: draft.kind, plain: "", vocalized: nil, ru: [], source: source, date: now)
+        fill(word, from: draft)
+        word.lemmaRef = draft.lemmaRef
+        word.rank = draft.lemmaRef.flatMap { dictionary?.lemma($0)?.rank }
+        updateException(word)
+        context.insert(word)
+        context.insert(Card(word: word, type: .recognize))
+        return word
+    }
+
+    private func fill(_ word: Word, from draft: WordDraft) {
+        func clean(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines) }
+        let hebrew = clean(draft.hebrew), plural = clean(draft.plural), translit = clean(draft.translit)
+        word.plain = Hebrew.plain(hebrew)
+        word.vocalized = Hebrew.hasNikud(hebrew) ? hebrew : nil
+        word.ru = draft.translations
+        word.kindRaw = draft.kind.rawValue
+        word.translit = translit.isEmpty ? nil : translit
+        word.genderRaw = draft.kind == .noun ? draft.gender?.rawValue : nil
+        word.forms = []
+        if draft.kind == .noun, Hebrew.hasLetters(plural) {
+            var form = WordForm(tag: "plural", plain: Hebrew.plain(plural), vocalized: Hebrew.hasNikud(plural) ? plural : nil)
+            form.translit = draft.lemmaRef.flatMap { dictionary?.forms($0) }?
+                .first { $0.tag == "plural" && $0.plain == form.plain }?.translit
+            word.forms = [form]
+        }
+    }
+
+    private enum Link { case none, taken, linked }
+
+    @discardableResult
+    private func link(_ word: Word, taken: Set<String>) -> Link {
+        guard let dictionary else { return .none }
+        let meanings = Set(word.ru.flatMap(Self.meanings))
+        let all = dictionary.lemmas(plain: word.plain)
+        var found = all.filter { !Self.meanings($0.ru ?? "").isDisjoint(with: meanings) }
+        // Русского перевода в справочнике нет, но и выбирать не из чего.
+        if all.count == 1, all[0].ru == nil, all[0].kind == word.kind { found = all }
+        if let vocalized = word.vocalized { found = found.filter { $0.vocalized == vocalized } }
+        guard found.count == 1, let lemma = found.first else { return .none }
+        if taken.contains(lemma.ref) { return .taken }
+        let full = WordDraft(lemma: lemma, dictionary: dictionary)
+        var draft = WordDraft(word: word)
+        draft.lemmaRef = lemma.ref
+        draft.kind = lemma.kind
+        if word.vocalized == nil { draft.hebrew = full.hebrew }
+        if draft.translit.isEmpty { draft.translit = full.translit }
+        if draft.gender == nil { draft.gender = full.gender }
+        if draft.plural.isEmpty { draft.plural = full.plural }
+        fill(word, from: draft)
+        word.lemmaRef = lemma.ref
+        word.rank = lemma.rank
+        updateException(word)
+        return .linked
+    }
+
+    private static func meanings(_ ru: String) -> Set<String> {
+        var draft = WordDraft()
+        draft.ru = ru.lowercased().replacing(/\([^)]*\)/, with: "")
+        return Set(draft.translations)
+    }
+
+    private func updateException(_ word: Word) {
+        guard word.kind == .noun, let plural = word.plural else {
+            word.isException = nil
+            return
+        }
+        if let ref = word.lemmaRef, let dictionary, let lemma = dictionary.lemma(ref), lemma.gender == word.gender,
+           dictionary.forms(ref).contains(where: { $0.tag == "plural" && $0.plain == plural.plain }) {
+            word.isException = lemma.isException
+        } else {
+            word.isException = Plural.isException(gender: word.gender, plural: plural.plain)
+        }
+    }
+
+    private func isDuplicate(_ word: Word) throws -> Bool {
+        let plain = word.plain, id = word.id
+        let same = try context.fetch(FetchDescriptor<Word>(predicate: #Predicate { $0.plain == plain && $0.id != id }))
+        return same.contains { $0.uniqueKey == word.uniqueKey || $0.vocalized == word.vocalized && $0.kindRaw == word.kindRaw }
+    }
+
+    private func refs() throws -> Set<String> {
+        Set(try context.fetch(FetchDescriptor<Word>()).compactMap(\.lemmaRef))
+    }
+
+    /// Своих новых слов не хватает: добрать из учебника, потом из частотного словаря.
+    private func refill(_ count: Int, now: Date) throws {
+        guard let dictionary, count > 0 else { return }
+        let words = try context.fetch(FetchDescriptor<Word>())
+        var taken = Set(words.compactMap(\.lemmaRef))
+        taken.formUnion(try context.fetch(FetchDescriptor<RemovedLemma>()).map(\.ref))
+        // Слово без ссылки может быть тем же самым: не показываем его дважды.
+        let unlinked = Set(words.filter { $0.lemmaRef == nil }.map(\.plain))
+        func isFree(_ lemma: Lemma) -> Bool { !taken.contains(lemma.ref) && !unlinked.contains(lemma.plain) }
+
+        var picked: [(Lemma, WordSource)] = textbookLemmas.lazy.filter(isFree).prefix(count).map { ($0, .textbook) }
+        if picked.count < count {
+            taken.formUnion(picked.map(\.0.ref))
+            picked += dictionary.frequent(limit: 3000).lazy.filter(isFree).prefix(count - picked.count)
+                .map { ($0, .frequency) }
+        }
+        for (lemma, source) in picked {
+            let word = insert(WordDraft(lemma: lemma, dictionary: dictionary), source: source, now: now)
+            word.verifiedRaw = Verification.llm.rawValue
+        }
+        try save()
+    }
 
     // MARK: Повторение
 
     public func next(now: Date = .now) throws -> Card? {
-        let cards = try context.fetch(FetchDescriptor<Card>()).filter { $0.word != nil && $0.word?.needsCheck == nil }
-        let items = cards.map { card in
-            QueueItem(id: card.id, type: card.type, state: card.state, lessonDate: card.word!.lessonDate,
-                      rank: card.word!.rank, createdAt: card.word!.createdAt)
+        let progress = try progress(now: now)
+        var items = try queue()
+        let waiting = items.count { $0.state.status == .new && $0.type == .recognize }
+        let missing = Config.newWordsPerDay - progress.newWords - waiting
+        if missing > 0 {
+            try refill(missing, now: now)
+            items = try queue()
         }
-        let id = Queue.next(items, progress: try progress(now: now), now: now, day: day)
-        return cards.first { $0.id == id }
+        guard let id = Queue.next(items, progress: progress, now: now, day: day) else { return nil }
+        return try context.fetch(FetchDescriptor<Card>(predicate: #Predicate { $0.id == id })).first
+    }
+
+    /// Слово читается только у новых карточек: порядок остальных от него не зависит, а чтение медленное.
+    private func queue() throws -> [QueueItem] {
+        try context.fetch(FetchDescriptor<Card>()).compactMap { card in
+            var item = QueueItem(id: card.id, type: card.type, state: card.state, source: .manual,
+                                 lessonDate: .distantPast, rank: nil, createdAt: .distantPast)
+            guard item.state.status == .new else { return item }
+            guard let word = card.word, word.needsCheck == nil else { return nil }
+            item.source = word.source
+            item.lessonDate = word.lessonDate
+            item.rank = word.rank
+            item.createdAt = word.createdAt
+            return item
+        }
     }
 
     func progress(now: Date) throws -> DayProgress {
-        let start = day.start(of: now)
-        let logs = try context.fetch(FetchDescriptor<ReviewLog>(predicate: #Predicate { $0.date >= start }))
+        let start = day.start(of: now), mark = ReviewLog.knownMark
+        let logs = try context.fetch(FetchDescriptor<ReviewLog>(predicate: #Predicate { $0.date >= start && $0.ratingRaw != mark }))
         return DayProgress(
             seen: Set(logs.compactMap { $0.card?.id }),
             newWords: logs.count { $0.previous.status == .new && $0.typeRaw == CardType.recognize.rawValue })
     }
 
+    /// `spread`: случайный множитель срока «Уже знаю», в тестах задаётся явно.
     @discardableResult
-    public func answer(_ card: Card, _ rating: Rating, now: Date = .now) throws -> ReviewLog {
-        let log = ReviewLog(card: card, date: now, rating: rating)
+    public func answer(_ card: Card, _ rating: Rating, now: Date = .now, spread: Double? = nil) throws -> ReviewLog {
+        let log = ReviewLog(card: card, date: now, rating: rating.rawValue)
         context.insert(log)
-        let elapsed = card.state.lastReview.map { day.days(from: $0, to: now) } ?? 0
-        let (memory, interval) = FSRS.review(card.state.memory, rating: rating, elapsedDays: elapsed)
         var state = card.state
+        if state.status == .known, rating == .good {
+            state = known(state, step: min((state.knownStep ?? 0) + 1, Config.knownLadder.count - 1), now: now, spread: spread)
+            card.state = state
+            try save()
+            return log
+        }
+        let elapsed = state.lastReview.map { day.days(from: $0, to: now) } ?? 0
+        let (memory, interval) = FSRS.review(state.memory, rating: rating, elapsedDays: elapsed)
         state.status = .active
+        state.knownStep = nil
         state.memory = memory
         state.lastReview = now
         state.due = switch interval {
@@ -117,6 +320,29 @@ public final class Store {
         }
         try save()
         return log
+    }
+
+    /// «Уже знаю»: первая ступень, которая длиннее текущего интервала.
+    @discardableResult
+    public func markKnown(_ card: Card, now: Date = .now, spread: Double? = nil) throws -> ReviewLog {
+        let log = ReviewLog(card: card, date: now, rating: ReviewLog.knownMark)
+        context.insert(log)
+        let state = card.state
+        let interval = if let last = state.lastReview, let due = state.due { day.days(from: last, to: due) } else { 0 }
+        let step = Config.knownLadder.firstIndex { $0 > interval } ?? Config.knownLadder.count - 1
+        card.state = known(state, step: step, now: now, spread: spread)
+        try save()
+        return log
+    }
+
+    private func known(_ state: CardState, step: Int, now: Date, spread: Double?) -> CardState {
+        var next = state
+        next.status = .known
+        next.knownStep = step
+        next.lastReview = now
+        let days = Double(Config.knownLadder[step]) * (spread ?? .random(in: Config.knownSpread))
+        next.due = day.start(of: now, plusDays: Int(days.rounded()))
+        return next
     }
 
     /// Вернуть карточку в состояние до оценки.
@@ -141,7 +367,9 @@ public final class Store {
 }
 
 extension Word {
-    private var stability: Double { card(.recognize)?.state.memory?.stability ?? 0 }
     /// Слово уже держится: на лицевой стороне без огласовок, транслит по тапу.
-    public var hidesHints: Bool { stability >= Config.nikudHides }
+    public var hidesHints: Bool {
+        guard let state = card(.recognize)?.state else { return false }
+        return state.status == .known || (state.memory?.stability ?? 0) >= Config.nikudHides
+    }
 }

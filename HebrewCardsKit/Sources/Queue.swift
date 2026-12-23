@@ -5,14 +5,16 @@ public struct QueueItem: Sendable {
     public var id: UUID
     public var type: CardType
     public var state: CardState
+    public var source: WordSource
     public var lessonDate: Date
     public var rank: Int?
     public var createdAt: Date
 
-    public init(id: UUID, type: CardType, state: CardState, lessonDate: Date, rank: Int?, createdAt: Date) {
+    public init(id: UUID, type: CardType, state: CardState, source: WordSource, lessonDate: Date, rank: Int?, createdAt: Date) {
         self.id = id
         self.type = type
         self.state = state
+        self.source = source
         self.lessonDate = lessonDate
         self.rank = rank
         self.createdAt = createdAt
@@ -36,7 +38,7 @@ public enum Queue {
     /// Следующая карточка (ТЗ, раздел 4) или nil: на сегодня всё.
     public static func next(_ items: [QueueItem], progress: DayProgress, now: Date, day: StudyDay) -> UUID? {
         let steps = items
-            .filter { $0.state.memory.map { $0.phase != .review } ?? false }
+            .filter { $0.state.status == .active && $0.state.memory?.phase != .review }
             .sorted { due($0) < due($1) }
         // 1. Короткие шаги, у которых подошло время: слово уже в работе, лимит на него не действует.
         if let ready = steps.first(where: { due($0) <= now && allowed($0, progress) }) { return ready.id }
@@ -44,20 +46,27 @@ public enum Queue {
         if progress.seen.count < Config.cardsPerDay {
             // 2. Подошёл срок: сначала то, что ближе всего к забыванию.
             let tomorrow = day.start(of: now, plusDays: 1)
-            let overdue = items.filter { $0.state.memory?.phase == .review && due($0) < tomorrow }
+            let overdue = items.filter {
+                $0.state.status == .active && $0.state.memory?.phase == .review && due($0) < tomorrow
+            }
             if let card = overdue.min(by: { forgetting($0, now, day) < forgetting($1, now, day) }) { return card.id }
 
-            // 3. Новая сторона знакомого слова (русский → иврит), лимит новых слов не тратит.
+            // 3. Проверка «Уже знаю».
+            let known = items.filter { $0.state.status == .known && due($0) < tomorrow }
+            if let card = known.min(by: { due($0) < due($1) }) { return card.id }
+
+            // 4. Новая сторона знакомого слова (русский → иврит), лимит новых слов не тратит.
             let sides = items.filter { $0.state.status == .new && $0.type != .recognize && due($0) <= now }
             if let card = sides.min(by: { due($0) < due($1) }) { return card.id }
 
-            // 4. Новые слова: последний урок первым, внутри урока частые раньше.
+            // 5. Новые слова: свои, потом учебник, потом частотный словарь.
+            // Среди своих последний урок первым, внутри урока частые раньше.
             if progress.newWords < Config.newWordsPerDay {
                 let new = items.filter { $0.state.status == .new && $0.type == .recognize }
                 if let card = new.min(by: { newer($0, $1, day) }) { return card.id }
             }
         }
-        // 5. Больше нечего: короткий шаг можно показать чуть раньше срока.
+        // 6. Больше нечего: короткий шаг можно показать чуть раньше срока.
         return steps.first { due($0) <= now + Config.learnAhead && allowed($0, progress) }?.id
     }
 
@@ -72,9 +81,20 @@ public enum Queue {
         return FSRS.retrievability(stability: memory.stability, elapsedDays: day.days(from: last, to: now))
     }
 
+    private static func order(_ item: QueueItem) -> Int {
+        switch item.source {
+        case .course, .manual: 0
+        case .textbook: 1
+        case .frequency: 2
+        }
+    }
+
     private static func newer(_ a: QueueItem, _ b: QueueItem, _ day: StudyDay) -> Bool {
-        let (x, y) = (day.start(of: a.lessonDate), day.start(of: b.lessonDate))
-        if x != y { return x > y }
+        if order(a) != order(b) { return order(a) < order(b) }
+        if order(a) == 0 {
+            let (x, y) = (day.start(of: a.lessonDate), day.start(of: b.lessonDate))
+            if x != y { return x > y }
+        }
         if a.rank != b.rank { return (a.rank ?? .max) < (b.rank ?? .max) }
         return a.createdAt < b.createdAt
     }

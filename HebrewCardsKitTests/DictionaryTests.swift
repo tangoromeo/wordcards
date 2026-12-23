@@ -1,0 +1,241 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import HebrewCardsKit
+
+private let calendar: Calendar = {
+    var c = Calendar(identifier: .gregorian)
+    c.timeZone = TimeZone(identifier: "Asia/Jerusalem")!
+    return c
+}()
+
+private func at(_ day: Int, _ hour: Int = 12) -> Date {
+    calendar.date(from: DateComponents(year: 2026, month: 5, day: day, hour: hour))!
+}
+
+@MainActor
+struct DictionaryTests {
+    let dictionary: WordDictionary
+    let textbook: [String]
+
+    init() throws {
+        let bundle = Bundle(for: BundleToken.self)
+        let file = try #require(bundle.url(forResource: "dictionary", withExtension: "sqlite"))
+        dictionary = try #require(WordDictionary(url: file))
+        let url = try #require(bundle.url(forResource: "textbook", withExtension: "json"))
+        textbook = try JSONDecoder().decode([String].self, from: Data(contentsOf: url))
+    }
+
+    func store(textbook: [String] = []) throws -> Store {
+        Store(container: try Store.container(inMemory: true), dictionary: dictionary, textbook: textbook, day: StudyDay(calendar: calendar))
+    }
+
+    func draft(_ hebrew: String, _ ru: String) -> WordDraft {
+        var d = WordDraft()
+        d.hebrew = hebrew
+        d.ru = ru
+        return d
+    }
+
+    func words(_ store: Store) throws -> [Word] { try store.context.fetch(FetchDescriptor<Word>()) }
+
+    // MARK: Исключения (ТЗ, раздел 12, пункт 3)
+
+    @Test(arguments: [
+        ("קיר", "стена", true), ("שולחן", "стол", true), ("מילה", "слово", true), ("שנה", "год", true), ("עיר", "город", true),
+        ("מיטה", "кровать", false), ("ספה", "диван", false), ("תמונה", "картина", false), ("כדור", "мяч", false), ("עץ", "дерево", false),
+        ("פרח", "цветок", false),
+    ])
+    func exceptions(hebrew: String, ru: String, expected: Bool) throws {
+        let word = try store().add(draft(hebrew, ru))
+        #expect(word.lemmaRef != nil)
+        #expect(word.isException == expected)
+        let lemma = try #require(word.lemmaRef.flatMap(dictionary.lemma))
+        if hebrew == "פרח" { #expect(lemma.vowelChange) }
+    }
+
+    @Test func endingRuleWithoutDictionary() {
+        #expect(Plural.isException(gender: .masculine, plural: "קירות") == true)
+        #expect(Plural.isException(gender: .feminine, plural: "מיטות") == false)
+        #expect(Plural.isException(gender: nil, plural: "קירות") == nil)
+        #expect(Plural.isException(gender: .feminine, plural: "עיניים") == nil)
+    }
+
+    // MARK: Сопоставление (пункт 7)
+
+    @Test func threeReadingsOfSefer() throws {
+        let store = try store()
+        let book = try store.add(draft("ספר", "книга")), barber = try store.add(draft("ספר", "парикмахер"))
+        #expect(book.vocalized == "סֵפֶר")
+        #expect(barber.vocalized == "סַפָּר")
+        #expect(book.lemmaRef != barber.lemmaRef)
+        #expect(book.plural?.vocalized == "סְפָרִים")
+        // Перевод незнакомый: не угадываем.
+        let unknown = try store.add(draft("ספר", "граница"))
+        #expect(unknown.lemmaRef == nil)
+        #expect(unknown.vocalized == nil)
+    }
+
+    @Test func duplicateThroughDictionary() throws {
+        let store = try store()
+        try store.add(draft("קיר", "стена"))
+        #expect(throws: StoreError.duplicate) { try store.add(draft("קיר", "стена, стенка")) }
+        #expect(try words(store).count == 1)
+    }
+
+    @Test func phraseAndMissingWordStayAsTyped() throws {
+        let store = try store()
+        #expect(try store.add(draft("יש לי שאלה", "у меня вопрос")).lemmaRef == nil)
+        #expect(try store.add(draft("בלהבלה", "ерунда")).ru == ["ерунда"])
+    }
+
+    @Test func oldWordsAreFilledNotOverwritten() throws {
+        let plain = Store(container: try Store.container(inMemory: true), day: StudyDay(calendar: calendar))
+        var d = draft("קיר", "стена")
+        d.translit = "киир"
+        let word = try plain.add(d)
+        #expect(word.lemmaRef == nil)
+        let store = Store(container: plain.context.container, dictionary: dictionary, day: StudyDay(calendar: calendar))
+        try store.linkWords()
+        let same = try #require(try words(store).first)
+        #expect(same.vocalized == "קִיר")
+        #expect(same.plural?.plain == "קירות")
+        #expect(same.translit == "киир")
+        #expect(same.ru == ["стена"])
+    }
+
+    @Test func search() {
+        #expect(dictionary.search("קירות").contains { $0.ru == "стена" })
+        #expect(dictionary.search("קִיר").first?.ru == "стена")
+        #expect(dictionary.search("стена").first?.plain == "קיר")
+        #expect(dictionary.search("тмуна").contains { $0.plain == "תמונה" })
+        #expect(dictionary.search("сефер").contains { $0.ru == "книга" })
+        #expect(dictionary.search("' or 1=1").isEmpty)
+    }
+
+    // MARK: Слова сами попадают в очередь
+
+    @Test func textbookThenFrequencyWithoutTyping() throws {
+        let three = ["קיר:noun:קִיר", "ספר:noun:סֵפֶר", "תמונה:noun:תְּמוּנָה"]
+        let store = try store(textbook: three)
+        #expect(try store.next(now: at(1))?.word?.source == .textbook)
+        let all = try words(store)
+        #expect(all.count == 6)
+        #expect(all.filter { $0.source == .textbook }.count == 3)
+        #expect(all.allSatisfy { !$0.ru.isEmpty && $0.verified == .llm })
+        _ = try store.next(now: at(1))
+        #expect(try words(store).count == 6)
+    }
+
+    @Test func ownWordsComeFirst() throws {
+        let store = try store(textbook: textbook)
+        _ = try store.next(now: at(1))
+        let own = try store.add(draft("קיר", "стена"), now: at(2))
+        #expect(try store.next(now: at(2))?.word?.id == own.id)
+    }
+
+    @Test func textbookIsReadable() throws {
+        #expect(textbook.count > 1400)
+        #expect(textbook.allSatisfy { dictionary.lemma($0)?.ru != nil })
+    }
+
+    @Test func deletedWordDoesNotReturn() throws {
+        let store = try store(textbook: ["קיר:noun:קִיר"])
+        let word = try #require(try store.next(now: at(1))?.word)
+        #expect(word.plain == "קיר")
+        try store.delete(word)
+        _ = try store.next(now: at(1))
+        #expect(!(try words(store).contains { $0.plain == "קיר" }))
+        #expect(try store.context.fetchCount(FetchDescriptor<Card>()) == 6)
+    }
+
+    @Test func editKeepsUserVersion() throws {
+        let store = try store()
+        let word = try store.add(draft("קיר", "стена"))
+        var d = WordDraft(word: word)
+        d.ru = "стенка"
+        d.plural = "קירים"
+        try store.update(word, with: d)
+        #expect(word.ru == ["стенка"])
+        #expect(word.isException == false)
+        #expect(word.verified == .user)
+        #expect(word.lemmaRef != nil)
+    }
+
+    // MARK: «Уже знаю» (пункт 2)
+
+    @Test func knownDoesNotSpendLimit() throws {
+        let store = try store(textbook: textbook)
+        for _ in 0..<20 {
+            let card = try #require(try store.next(now: at(1)))
+            try store.markKnown(card, now: at(1))
+        }
+        #expect(try store.progress(now: at(1)).newWords == 0)
+        #expect(try store.next(now: at(1))?.state.status == .new)
+        #expect(try words(store).count == 26)
+    }
+
+    @Test func knownLadderGrowsReturnsAndUndoes() throws {
+        let store = try store()
+        let card = try store.add(draft("קיר", "стена")).card(.recognize)!
+        let day = store.day
+        func interval() -> Int { day.days(from: card.state.lastReview!, to: card.state.due!) }
+        var now = at(1), logs = [try store.markKnown(card, now: at(1), spread: 1)]
+        #expect(interval() == 10)
+        for expected in [45, 180, 365, 365] {
+            now = card.state.due! + 3600
+            logs.append(try store.answer(card, .good, now: now, spread: 1))
+            #expect(interval() == expected)
+            #expect(card.state.status == .known)
+        }
+        _ = try store.undo(logs.removeLast())
+        #expect(interval() == 365)
+        #expect(card.state.knownStep == 3)
+        let failed = try store.answer(card, .again, now: card.state.due! + 3600)
+        #expect(card.state.status == .active)
+        #expect(card.state.due! < card.state.lastReview! + 600)
+        _ = try store.undo(failed)
+        #expect(card.state.status == .known)
+    }
+
+    @Test func knownEntersAboveCurrentInterval() throws {
+        let store = try store()
+        let card = try store.add(draft("קיר", "стена")).card(.recognize)!
+        var state = CardState()
+        state.status = .active
+        state.memory = Memory(stability: 20, difficulty: 5, phase: .review, step: 0)
+        state.lastReview = at(1)
+        state.due = store.day.start(of: at(1), plusDays: 20)
+        card.state = state
+        try store.markKnown(card, now: at(5), spread: 1)
+        #expect(card.state.knownStep == 1)
+    }
+
+    @Test func knownIsCheckedWhenDue() throws {
+        let store = try store(textbook: textbook)
+        let first = try #require(try store.next(now: at(1)))
+        try store.markKnown(first, now: at(1), spread: 1)
+        #expect(try store.next(now: at(10))?.id != first.id)
+        #expect(try store.next(now: at(11))?.id == first.id)
+    }
+
+    /// Карточка должна появляться сразу и через год занятий.
+    @Test func nextIsFastWithManyWords() throws {
+        let store = try store(textbook: textbook)
+        for i in 0..<1000 {
+            let word = Word(kind: .noun, plain: "מילה\(i)", vocalized: nil, ru: ["слово"], source: .manual, date: at(1))
+            store.context.insert(word)
+            let card = Card(word: word, type: .recognize)
+            card.state.status = .active
+            card.state.memory = Memory(stability: 5, difficulty: 5, phase: .review, step: 0)
+            card.state.lastReview = at(1)
+            card.state.due = at(6)
+            store.context.insert(card)
+        }
+        try store.context.save()
+        _ = try store.next(now: at(7))
+        let time = try ContinuousClock().measure { _ = try store.next(now: at(7)) }
+        print("next на 1000 словах: \(time)")
+        #expect(time < .milliseconds(300))
+    }
+}

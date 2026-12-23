@@ -7,10 +7,10 @@ import Observation
 final class Session {
     let store: Store
     private(set) var card: Card?
-    private(set) var hasWords = false
     private(set) var undoable: ReviewLog?
     var isRevealed = false
     var error: String?
+    private var undoReveals = false
     private var undoTimer: Task<Void, Never>?
 
     init(store: Store) {
@@ -20,7 +20,6 @@ final class Session {
 
     func load() {
         attempt {
-            hasWords = try store.hasWords()
             card = try store.next()
             isRevealed = false
         }
@@ -31,9 +30,26 @@ final class Session {
 
     func answer(_ rating: Rating) {
         guard let card, isRevealed else { return }
+        finish { try store.answer(card, rating) }
+    }
+
+    func markKnown() {
+        guard let card, !isRevealed, card.state.status != .known else { return }
+        finish { try store.markKnown(card) }
+    }
+
+    /// После словаря карточка могла измениться или исчезнуть вместе со своей оценкой.
+    func dictionaryClosed() {
+        undoTimer?.cancel()
+        undoable = nil
+        load()
+    }
+
+    private func finish(_ action: () throws -> ReviewLog) {
         attempt {
-            let log = try store.answer(card, rating)
-            undoable = log
+            let wasRevealed = isRevealed
+            undoable = try action()
+            undoReveals = wasRevealed
             undoTimer?.cancel()
             undoTimer = Task {
                 try? await Task.sleep(for: .seconds(Config.undoSeconds))
@@ -49,7 +65,7 @@ final class Session {
         undoable = nil
         attempt {
             card = try store.undo(log)
-            isRevealed = true
+            isRevealed = undoReveals
         }
     }
 

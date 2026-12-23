@@ -74,6 +74,8 @@ public final class Word {
         get { needsCheckData.flatMap { try? JSONDecoder().decode(NeedsCheck.self, from: $0) } }
         set { needsCheckData = newValue.flatMap { try? JSONEncoder().encode($0) } }
     }
+    public var verified: Verification { Verification(rawValue: verifiedRaw) ?? .user }
+    public var source: WordSource { WordSource(rawValue: sourceRaw) ?? .manual }
     public var plural: WordForm? { forms.first { $0.tag == "plural" } }
 
     /// ספר это три разных слова, поэтому ключ не `plain` (ТЗ, раздел 3).
@@ -92,12 +94,22 @@ public struct CardState: Codable, Equatable, Sendable {
     public var memory: Memory?
     public var due: Date?
     public var lastReview: Date?
+    /// Ступень лестницы «Уже знаю», только при `status == .known`.
+    public var knownStep: Int?
 
     public init() {}
 
     // SwiftData падает при чтении вложенных структур, поэтому в базе лежит JSON.
     init(data: Data) { self = (try? JSONDecoder().decode(CardState.self, from: data)) ?? CardState() }
     var data: Data { (try? JSONEncoder().encode(self)) ?? Data() }
+}
+
+/// Слово из учебника или частотного словаря, которое пользователь удалил: больше не предлагать.
+@Model
+public final class RemovedLemma {
+    @Attribute(.unique) public var ref: String
+
+    init(ref: String) { self.ref = ref }
 }
 
 @Model
@@ -132,11 +144,14 @@ public final class ReviewLog {
     public var ratingRaw: Int
     private var previousData: Data
 
-    init(card: Card, date: Date, rating: Rating) {
+    /// Отметка «Уже знаю» в `ratingRaw`: это не оценка, дневной лимит она не тратит.
+    static let knownMark = 0
+
+    init(card: Card, date: Date, rating: Int) {
         id = UUID()
         self.date = date
         typeRaw = card.typeRaw
-        ratingRaw = rating.rawValue
+        ratingRaw = rating
         previousData = card.state.data
         self.card = card
     }
