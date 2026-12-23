@@ -280,4 +280,29 @@ struct DictionaryTests {
         progress.extra = 1
         #expect(Queue.next([new], progress: progress, now: now, day: day) == new.id)
     }
+
+    /// Шесть новых слов, и на сегодня всё: после «Помню» слово ждёт 10 минут, после «Не помню» возвращается сразу.
+    @Test func rememberedWordWaitsForgottenReturns() throws {
+        let store = try store()
+        var now = Date(timeIntervalSince1970: 1_800_000_000), shown: [UUID] = []
+        while let card = try store.next(now: now), shown.count < 30 {
+            let first = shown.isEmpty
+            shown.append(card.id)
+            try store.answer(card, first ? .again : .good, now: now)
+            now += 5
+        }
+        #expect(shown.count == Config.newWordsPerDay + 1)
+        #expect(shown.count { $0 == shown[0] } == 2)
+        #expect(try store.next(now: now + 600) != nil)
+    }
+
+    @Test func forgottenOldWordReturnsInSameSession() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000), day = StudyDay(calendar: calendar)
+        var state = CardState()
+        state.status = .active
+        state.memory = Memory(stability: 5, difficulty: 5, phase: .relearning, step: 0)
+        state.due = now + 600
+        let item = QueueItem(id: UUID(), type: .recognize, state: state, source: .course, lessonDate: now, rank: nil, createdAt: now)
+        #expect(Queue.next([item], progress: DayProgress(seen: [item.id]), now: now, day: day) == item.id)
+    }
 }

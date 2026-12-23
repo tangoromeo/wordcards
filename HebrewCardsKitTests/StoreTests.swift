@@ -44,10 +44,12 @@ struct StoreTests {
         word.card(.recognize)!.state = state
     }
 
-    /// Пройти весь день, отвечая «Помню». Возвращает показанные карточки по порядку.
+    /// Пройти весь день, отвечая «Помню» и возвращаясь через 10 минут за вторым показом новых слов. Возвращает показанные карточки по порядку.
     func finishDay(from start: Date) throws -> [Card] {
         var now = start, shown: [Card] = []
-        while let card = try store.next(now: now) {
+        while true {
+            if try store.next(now: now) == nil { now += 600 }
+            guard let card = try store.next(now: now) else { break }
             shown.append(card)
             try store.answer(card, .good, now: now)
             now += 10

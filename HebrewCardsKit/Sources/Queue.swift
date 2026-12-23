@@ -76,8 +76,8 @@ public enum Queue {
                 if let card = (calm.isEmpty ? new : calm).min(by: { newer($0, $1, day) }) { return card.id }
             }
         }
-        // 6. Больше нечего: короткий шаг можно показать чуть раньше срока.
-        return steps.first { due($0) <= now + Config.learnAhead && allowed($0, progress) }?.id
+        // 6. Больше нечего: слово с «Не помню» можно показать чуть раньше срока. После «Помню» (шаг больше нуля) оно ждёт.
+        return steps.first { $0.state.memory?.step == 0 && due($0) <= now + Config.learnAhead && allowed($0, progress) }?.id
     }
 
     private static func due(_ item: QueueItem) -> Date { item.state.due ?? .distantPast }
