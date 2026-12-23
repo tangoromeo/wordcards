@@ -78,7 +78,8 @@ struct CropView: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
-                    .frame(maxHeight: word.crop == nil ? 320 : 160)
+                    // Ограничена ширина, а не высота: иначе под узкой строкой остаётся пустое место.
+                    .frame(maxWidth: (word.crop == nil ? 320 : 160) * image.size.width / image.size.height)
                     .clipShape(.rect(cornerRadius: 14))
             }
             .buttonStyle(.plain)

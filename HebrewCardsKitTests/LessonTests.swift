@@ -106,14 +106,25 @@ struct LessonTests {
 
     @Test func differentNikudIsAsked() throws {
         let word = try only(item("על יד", ["рядом"], ru: ["рядом с"], written: "עַל יָד", kind: .other))
-        #expect(word.needsCheck?.reason == "В словаре другая огласовка" || word.needsCheck?.reason == "Перевод расходится со словарём")
+        #expect(word.needsCheck?.reason == "В словаре другая огласовка")
         #expect(Hebrew.conflicts("עַל יָד", "עַל יַד"))
         #expect(!Hebrew.conflicts("על יַד", "עַל יַד"))
         #expect(!Hebrew.conflicts("שֻׁלְחָן", "שׁוּלְחָן"))
     }
 
     @Test func pluralFindsBaseForm() throws {
-        #expect(try only(item("ארוכות", ["длинные"], ru: ["длинный"], kind: .adjective)).plain == "ארוך")
+        let women = try only(item("נשים", ["женщины"], ru: ["женщина"]))
+        #expect(women.needsCheck == nil)
+        #expect(women.plain == "אישה")
+        #expect(women.ru.first == "женщина")
+        let long = try only(item("ארוכות", ["длинные"], ru: ["длинный"], kind: .adjective))
+        #expect(long.plain == "ארוך")
+        #expect(long.ru.first == "длинный")
+    }
+
+    @Test func pluralWithOwnMeaningStays() throws {
+        #expect(try only(item("שירותים", ["туалет"], ru: ["туалет"])).plain == "שירותים")
+        #expect(try only(item("אלוהים", ["бог"], ru: ["бог"])).plain == "אלוהים")
     }
 
     @Test func meaningsIgnoreEndings() {

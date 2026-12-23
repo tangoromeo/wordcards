@@ -80,7 +80,9 @@ struct StudyView: View {
                     .frame(minHeight: 48)
                     .background(Color.panel, in: .capsule)
             }
-            .task(id: notice.id) {
+            .task(id: [notice.id.uuidString, "\(scenePhase)"]) {
+                // Ответ мог прийти, пока приложение закрыто: плашка дождётся человека.
+                guard scenePhase == .active else { return }
                 AccessibilityNotification.Announcement(notice.text).post()
                 // Ошибка ждёт ответа, остальное уходит само.
                 guard notice.failure == nil else { return }

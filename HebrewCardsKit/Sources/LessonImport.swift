@@ -97,6 +97,7 @@ extension Store {
                 if let word = found[key], !word.examples.contains(sentence.example) { word.examples.append(sentence.example) }
             }
         }
+        if let date = reply.items.lazy.compactMap({ self.lessonDate($0.date) }).first { lesson.date = date }
         lesson.title = reply.title
         lesson.reply = reply
         lesson.status = .done
@@ -181,9 +182,8 @@ extension Store {
         if lemmas.count > 1 {
             return check("Так пишутся разные слова", lemmas.map { draft($0, ru: agreed.isEmpty ? [] : item.userRu, item) })
         }
-        let full = draft(lemma, ru: [], item), mine = draft(lemma, ru: item.userRu, item)
+        let full = draft(lemma, ru: [], item), mine = draft(lemma, ru: isBase(lemma, of: plain) ? [] : item.userRu, item)
         if item.uncertain { return check("Неразборчиво", [mine] + others) }
-        if agreed.isEmpty { return check("Перевод расходится со словарём", [draft(lemma, ru: own.translations, item), full]) }
         if Hebrew.hasNikud(item.hebrewAsWritten), let vocalized = lemma.vocalized,
            Hebrew.conflicts(item.hebrewAsWritten, vocalized) {
             var written = mine
@@ -191,6 +191,7 @@ extension Store {
             written.lemmaRef = nil
             return check("В словаре другая огласовка", [mine, written])
         }
+        if agreed.isEmpty { return check("Перевод расходится со словарём", [draft(lemma, ru: own.translations, item), full]) }
         if !item.userCorrect, !item.userRu.isEmpty { return check("Перевод в тетради неточный", [draft(lemma, ru: item.ru, item), mine]) }
         if item.userDoubt { return check("Ты сомневался", [full, mine]) }
         return .add(mine)
@@ -198,7 +199,7 @@ extension Store {
 
     private func check(_ reason: String, _ options: [WordDraft]) -> Decision {
         var seen: Set<String> = []
-        let good = options.filter { $0.isValid && seen.insert($0.hebrew + "|" + $0.ru).inserted }
+        let good = options.filter { $0.isValid && seen.insert($0.hebrew + "|" + $0.ru.replacing("ё", with: "е")).inserted }
         return .check(NeedsCheck(reason: reason, options: Array(good.prefix(3))))
     }
 
@@ -207,6 +208,10 @@ extension Store {
         guard let dictionary else { return [] }
         var list = dictionary.lemmas(plain: plain)
         if list.isEmpty { list = dictionary.lemmas(form: plain) }
+        else if item.kind == .noun {
+            let bases = plurals(list.filter { agrees($0, item) }, of: dictionary.lemmas(form: plain).filter { agrees($0, item) })
+            if !bases.isEmpty { list = bases }
+        }
         func narrow(_ keep: (Lemma) -> Bool) {
             let kept = list.filter(keep)
             if !kept.isEmpty { list = kept }
@@ -217,6 +222,18 @@ extension Store {
         narrow { $0.vocalized.map { !Hebrew.conflicts(item.vocalized, $0) } ?? false }
         narrow { $0.ru != nil }
         return list
+    }
+
+    /// У נשים в Викисловаре своя статья «женщины», но учить надо אישה. Отдельным слово остаётся,
+    /// если значит другое (שירותים «туалет») или то же самое в том же числе (אלוהים «Бог»).
+    private func plurals(_ own: [Lemma], of bases: [Lemma]) -> [Lemma] {
+        bases.filter { base in
+            own.allSatisfy { lemma in
+                guard let ru = lemma.ru else { return true }
+                guard let baseRu = base.ru else { return false }
+                return Meaning.overlap([ru], [baseRu]) && !Meaning.same([ru], [baseRu])
+            }
+        }
     }
 
     private func agrees(_ lemma: Lemma, _ item: LessonReply.Item) -> Bool {
@@ -237,6 +254,11 @@ extension Store {
         if !ru.isEmpty { draft.ru = ru.joined(separator: ", ") }
         if draft.ru.isEmpty { draft.ru = item.ru.joined(separator: ", ") }
         return draft
+    }
+
+    /// Записана форма, а учится начальная: перевод «длинные» к ארוך уже не подходит.
+    private func isBase(_ lemma: Lemma, of plain: String) -> Bool {
+        !(dictionary?.lemmas(plain: plain).contains { $0.ref == lemma.ref } ?? true)
     }
 
     private func option(_ reading: LessonReply.Reading) -> WordDraft {
@@ -281,6 +303,12 @@ enum Meaning {
     static func overlap(_ a: [String], _ b: [String]) -> Bool {
         let (x, y) = (a.flatMap(parts), b.flatMap(parts))
         return x.contains { p in y.contains { q in p == q || p.contains { s in q.contains { same(s, $0) } } } }
+    }
+
+    /// Есть перевод, совпавший буква в букву.
+    static func same(_ a: [String], _ b: [String]) -> Bool {
+        let y = b.flatMap(parts)
+        return a.flatMap(parts).contains { y.contains($0) }
     }
 
     private static let skipped: Set<String> = ["the", "and", "for", "что", "кто", "для", "как", "или", "это", "быть", "ся", "someone", "something"]

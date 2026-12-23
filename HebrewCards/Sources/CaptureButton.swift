@@ -69,6 +69,7 @@ private struct PasteTextView: View {
                             dismiss()
                         }
                         .disabled(!Hebrew.hasLetters(text))
+                        .opacity(Hebrew.hasLetters(text) ? 1 : 0.35)
                     }
                 }
         }

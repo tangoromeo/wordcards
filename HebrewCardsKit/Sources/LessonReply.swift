@@ -102,7 +102,8 @@ extension LessonReply {
         - gender: of nouns, otherwise "none". plural: plural of a noun with niqqud, otherwise "".
         - userTranslation: the learner's own translation or transliteration as written, or "". The page may mix \
         Russian, English and transliteration.
-        - userRu: that translation in Russian, only what the learner meant, nothing added. Empty if the page gives no \
+        - userRu: that translation in Russian, only what the learner meant, nothing added, \
+        in the form that matches "hebrew" (ארוכות "длинные" → "длинный"). Empty if the page gives no \
         translation (a transliteration is not a translation).
         - userCorrect: false if any part of the learner's translation is wrong for this word, otherwise true.
         - ru: 1-3 Russian translations a dictionary would give, most common first, lowercase, infinitive for verbs. \
