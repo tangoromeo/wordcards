@@ -295,8 +295,13 @@ public final class Store {
             try addFromDictionary(now: now)
             items = try queue()
         }
-        guard let id = Queue.next(items, progress: progress, now: now, day: day, checksInRow: checksInRow) else { return nil }
-        return try context.fetch(FetchDescriptor<Card>(predicate: #Predicate { $0.id == id })).first
+        while let id = Queue.next(items, progress: progress, now: now, day: day, checksInRow: checksInRow) {
+            let card = try context.fetch(FetchDescriptor<Card>(predicate: #Predicate { $0.id == id })).first
+            // Слово исправили, и фразу собрать больше не из чего.
+            guard let card, card.type == .phrase, try phrase(for: card) == nil else { return card }
+            items.removeAll { $0.id == id }
+        }
+        return nil
     }
 
     /// Слово читается только у новых карточек: порядок остальных от него не зависит, а чтение медленное.
@@ -358,6 +363,7 @@ public final class Store {
             recall.state.due = day.start(of: now, plusDays: 1)
             context.insert(recall)
         }
+        if card.type == .recognize, let word = card.word { try addPhrase(to: word, now: now) }
         try save()
         return log
     }
@@ -371,6 +377,7 @@ public final class Store {
         let interval = if let last = state.lastReview, let due = state.due { day.days(from: last, to: due) } else { 0 }
         let step = Config.knownLadder.firstIndex { $0 > interval } ?? Config.knownLadder.count - 1
         card.state = known(state, step: step, now: now, spread: spread)
+        if card.type == .recognize, let word = card.word { try addPhrase(to: word, now: now) }
         try save()
         return log
     }
@@ -389,6 +396,7 @@ public final class Store {
     public func undo(_ log: ReviewLog) throws -> Card? {
         guard let card = log.card else { return nil }
         card.state = log.previous
+        if card.type == .recognize, let word = card.word { dropPhrase(createdBy: log, of: word) }
         context.delete(log)
         if card.type == .recognize, (card.state.memory?.stability ?? 0) < Config.recallAppears,
            let recall = card.word?.card(.recall), recall.state.status == .new {

@@ -17,6 +17,8 @@ final class Session {
     /// Проверка «Уже знаю» вместо обычной карточки и её итог.
     private(set) var quiz: KnownQuiz?
     private(set) var result: QuizResult?
+    /// Вопрос фразой на карточке `phrase`.
+    private(set) var phrase: Phrase?
     var error: String?
     private var undoReveals = false
     private var checksInRow = 0
@@ -41,6 +43,7 @@ final class Session {
         card = nil
         quiz = nil
         result = nil
+        phrase = nil
         // Дать экранам со старыми словами закрыться.
         try? await Task.sleep(for: .milliseconds(700))
         let message: String
@@ -62,6 +65,7 @@ final class Session {
             if card == nil { hasOwnNewWords = try store.hasOwnNewWords() }
             isRevealed = false
             result = nil
+            phrase = try card.flatMap { try store.phrase(for: $0) }
             quiz = try card.flatMap { $0.word?.needsCheck == nil ? try store.quiz(for: $0) : nil }
         }
     }
@@ -183,6 +187,7 @@ final class Session {
             card = try store.undo(log)
             quiz = nil
             result = nil
+            phrase = try card.flatMap { try store.phrase(for: $0) }
             isRevealed = undoReveals
         }
     }

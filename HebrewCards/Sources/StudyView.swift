@@ -20,11 +20,13 @@ struct StudyView: View {
                 } else if let quiz = session.quiz {
                     toolbar
                     QuizView(quiz: quiz, pick: session.pick).id(card.id)
+                } else if session.isRevealed, let phrase = session.phrase {
+                    PhraseBackView(phrase: phrase, answer: session.answer).id(card.id)
                 } else if session.isRevealed {
                     BackView(word: word, dictionary: session.store.dictionary, answer: session.answer).id(card.id)
                 } else {
                     toolbar
-                    FrontView(card: card, word: word, reveal: { session.isRevealed = true }, know: session.markKnown)
+                    FrontView(card: card, word: word, phrase: session.phrase, reveal: { session.isRevealed = true }, know: session.markKnown)
                 }
             } else {
                 toolbar
@@ -158,8 +160,10 @@ struct StudyView: View {
 struct FrontView: View {
     let card: Card
     let word: Word
+    let phrase: Phrase?
     let reveal: () -> Void
     let know: () -> Void
+    @ScaledMetric(relativeTo: .largeTitle) private var phraseSize = 52.0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -188,7 +192,13 @@ struct FrontView: View {
     private var question: some View {
         Button(action: reveal) {
             VStack(spacing: 28) {
-                if card.type == .recall {
+                if let phrase {
+                    Text("Скажи на иврите").font(.callout).foregroundStyle(Color.muted)
+                    Text(phrase.ru)
+                        .font(.system(size: phraseSize, weight: .semibold))
+                        .minimumScaleFactor(0.5)
+                        .multilineTextAlignment(.center)
+                } else if card.type == .recall {
                     Text(word.ru.joined(separator: ", "))
                         .font(.system(.largeTitle, weight: .semibold))
                         .multilineTextAlignment(.center)
@@ -249,11 +259,7 @@ struct BackView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) { buttons }
-            VStack(spacing: 12) { buttons }
-        }
-        .padding(.top, 12)
+        RatingButtons(answer: answer)
         .sheet(isPresented: $showsForms) { FormsView(word: word, forms: forms) }
     }
 
@@ -322,6 +328,19 @@ struct BackView: View {
         .padding(20)
         .background(Color.panel, in: .rect(cornerRadius: 20))
         .accessibilityElement(children: .combine)
+    }
+
+}
+
+struct RatingButtons: View {
+    let answer: (Rating) -> Void
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { buttons }
+            VStack(spacing: 12) { buttons }
+        }
+        .padding(.top, 12)
     }
 
     @ViewBuilder private var buttons: some View {

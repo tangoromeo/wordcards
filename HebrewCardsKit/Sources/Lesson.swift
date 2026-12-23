@@ -16,7 +16,7 @@ public final class Lesson {
     private var statusRaw: String
     private var failureRaw: String?
     public var attempts: Int
-    /// Проверенный ответ модели целиком: фразы преподавателя понадобятся на этапе 5.
+    /// Проверенный ответ модели целиком: из него берутся фразы преподавателя.
     private var replyData: Data?
     /// Слова, которые уже были и получили вырезку из этого урока.
     var cropped: [UUID]

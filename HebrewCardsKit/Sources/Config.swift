@@ -10,8 +10,12 @@ public enum Config {
     public static let dictionaryWordsPerDay = 2
 
     /// Пороги стабильности карточки `recognize`, дни.
+    public static let phraseAppears = 7.0
     public static let recallAppears = 21.0
     public static let nikudHides = 30.0
+
+    /// Из скольких обычных слов одно получает вопрос фразой. Исключения получают его все.
+    public static let ordinaryPerPhrase = 10
 
     /// Лестница «Уже знаю», дни. К сроку добавляется случайное отклонение.
     public static let knownLadder = [10, 45, 180, 365]

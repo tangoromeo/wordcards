@@ -130,6 +130,13 @@ class Frequency(unittest.TestCase):
         self.assertEqual(set(d.RARE_FILE.read_text(encoding="utf-8").split("\n")) - refs, {""})
         self.assertEqual(set(d.read_ru()) - refs, set())
 
+    def test_plurals_are_for_exceptions_with_translation(self):
+        by_ref, ru = {x.ref: x for x in LEMMAS}, d.read_ru()
+        for ref in d.read_plurals():
+            self.assertIs(by_ref[ref].is_exception, True, ref)
+            self.assertEqual(len(by_ref[ref].shown("plural")), 1, ref)
+            self.assertIn(ref, ru)
+
 
 class Reading(unittest.TestCase):
     def test_words(self):

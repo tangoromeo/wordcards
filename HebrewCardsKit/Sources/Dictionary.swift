@@ -14,6 +14,9 @@ public struct Lemma: Identifiable, Sendable {
     public var isException: Bool?
     public var vowelChange: Bool
     public var rank: Int?
+    /// Для фраз: множественное по-русски и прилагательные, которые подходят по смыслу.
+    var ruPlural: String?
+    var adjectives: [String] = []
 
     public var id: String { ref }
 }
@@ -23,7 +26,7 @@ public struct Lemma: Identifiable, Sendable {
 public final class WordDictionary {
     private nonisolated(unsafe) let db: OpaquePointer
     private static let columns =
-        "l.ref, l.kind, l.plain, l.vocalized, l.reading, l.gender, l.en, l.ru, l.is_exception, l.vowel_change, l.rank"
+        "l.ref, l.kind, l.plain, l.vocalized, l.reading, l.gender, l.en, l.ru, l.is_exception, l.vowel_change, l.rank, l.ru_plural, l.adjectives"
 
     public init?(url: URL) {
         var handle: OpaquePointer?
@@ -100,7 +103,8 @@ public final class WordDictionary {
                 gender: Self.text(row, 5).flatMap { $0 == "m" ? .masculine : $0 == "f" ? .feminine : nil },
                 en: Self.text(row, 6).flatMap { try? JSONDecoder().decode([String].self, from: Data($0.utf8)) } ?? [],
                 ru: Self.text(row, 7), isException: Self.int(row, 8).map { $0 == 1 },
-                vowelChange: Self.int(row, 9) == 1, rank: Self.int(row, 10))
+                vowelChange: Self.int(row, 9) == 1, rank: Self.int(row, 10),
+                ruPlural: Self.text(row, 11), adjectives: Self.text(row, 12)?.components(separatedBy: ", ") ?? [])
         }
     }
 

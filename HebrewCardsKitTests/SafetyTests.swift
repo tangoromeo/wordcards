@@ -78,6 +78,22 @@ struct SafetyTests {
         try expectSample(try self.store(folder))
     }
 
+    /// Поиск слов для фраз при запуске прежние карточки не меняет.
+    @Test func oldDatabaseGetsPhrasesWithoutLosses() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = try #require(Bundle(for: SafetyBundle.self).url(forResource: "dictionary", withExtension: "sqlite"))
+        let store = Store(container: try Store.open(folder: folder, build: "1"), dictionary: WordDictionary(url: file))
+        let wall = try #require(try store.words().first { $0.plain == "קיר" })
+        try store.addMissingPhrases()
+        #expect(wall.card(.phrase) == nil)
+        _ = try store.undo(try store.markKnown(wall.card(.recognize)!))
+        #expect(wall.card(.phrase) == nil)
+        try expectSample(try self.store(folder))
+        // Новая карточка переживает экспорт.
+        try store.markKnown(wall.card(.recognize)!)
+        #expect(try Archive(data: store.archive().data()).words.flatMap(\.cards).contains { $0.type == "phrase" })
+    }
+
     @Test func copyIsMadeOncePerBuildAndIsComplete() throws {
         defer { try? FileManager.default.removeItem(at: folder) }
         _ = try store(folder, build: "1")
