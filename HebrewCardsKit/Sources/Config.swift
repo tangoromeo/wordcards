@@ -25,4 +25,8 @@ public enum Config {
     public static let checksInRow = 2
 
     public static let undoSeconds = 5.0
+
+    /// Виджет: сколько слов чередовать и на сколько часов вперёд расписание.
+    public static let widgetWords = 8
+    public static let widgetHours = 24
 }

@@ -30,6 +30,9 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.tyrex.hebrewcards
+            CFBundleURLSchemes: [hebrewcards]
         NSCameraUsageDescription: Чтобы снять страницу тетради или учебника и добавить слова в карточки
     entitlements:
       path: HebrewCards/Resources/HebrewCards.entitlements
@@ -45,6 +48,30 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.tyrex.hebrewcards
     dependencies:
       - target: HebrewCardsKit
+      - target: HebrewCardsWidget
+  HebrewCardsWidget:
+    type: app-extension
+    platform: iOS
+    sources: [HebrewCardsWidget/Sources]
+    info:
+      path: HebrewCardsWidget/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Карточки
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: HebrewCardsWidget/Resources/HebrewCardsWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.tyrex.hebrewcards
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tyrex.hebrewcards.widget
+    dependencies:
+      - target: HebrewCardsKit
+        embed: false
   HebrewCardsKit:
     type: framework
     platform: iOS

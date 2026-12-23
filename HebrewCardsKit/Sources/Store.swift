@@ -90,7 +90,7 @@ public final class Store {
         return try ModelContainer(for: schema, configurations: config)
     }
 
-    public static var appFolder: URL? {
+    public nonisolated static var appFolder: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Config.appGroup)
     }
 
@@ -393,4 +393,7 @@ extension Word {
         guard let state = card(.recognize)?.state else { return false }
         return state.status == .known || (state.memory?.stability ?? 0) >= Config.nikudHides
     }
+
+    /// Слово, как его показывают до ответа: на карточке и в виджете.
+    public var front: String { hidesHints ? plain : vocalized ?? plain }
 }

@@ -41,7 +41,17 @@ struct StudyView: View {
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { self.lesson = nil } } }
             }
         }
-        .onChange(of: scenePhase) { if scenePhase == .active { session.refresh() } }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active { session.refresh() }
+            if scenePhase == .background { session.updateWidget() }
+        }
+        .onOpenURL { url in
+            guard let id = WidgetWords.card(from: url) else { return }
+            showsDictionary = false
+            showsSettings = false
+            lesson = nil
+            session.open(id)
+        }
         .alert(session.error ?? "", isPresented: Binding(
             get: { session.error != nil }, set: { if !$0 { session.error = nil } })) {}
     }
@@ -171,7 +181,7 @@ struct FrontView: View {
                         .font(.system(.largeTitle, weight: .semibold))
                         .multilineTextAlignment(.center)
                 } else {
-                    HebrewText(word.hidesHints ? word.plain : word.vocalized ?? word.plain, size: 124)
+                    HebrewText(word.front, size: 124)
                         .lineLimit(1)
                 }
                 Text("Вспомни и нажми")

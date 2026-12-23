@@ -1,6 +1,7 @@
 import Foundation
 import HebrewCardsKit
 import Observation
+import WidgetKit
 
 /// Одно занятие: какая карточка на экране, открыт ли ответ, что можно отменить.
 @MainActor @Observable
@@ -14,6 +15,8 @@ final class Session {
     var error: String?
     private var undoReveals = false
     private var checksInRow = 0
+    /// Карточка с виджета: держится на экране, пока на неё не ответят.
+    private var requested: UUID?
     private var undoTimer: Task<Void, Never>?
 
     init(store: Store) {
@@ -47,9 +50,24 @@ final class Session {
 
     func load() {
         attempt {
-            card = try store.next(checksInRow: checksInRow, extra: extra)
+            let opened = try requested.flatMap { try store.card($0) }
+            card = try opened ?? store.next(checksInRow: checksInRow, extra: extra)
             isRevealed = false
         }
+    }
+
+    /// Тап по виджету: эта карточка с закрытым ответом.
+    func open(_ id: UUID) {
+        undoTimer?.cancel()
+        undoable = nil
+        requested = id
+        load()
+    }
+
+    /// Приложение уходит с экрана: виджету нужны слова после сегодняшних ответов.
+    func updateWidget() {
+        guard let folder = Store.appFolder, let words = try? store.widgetWords(), (try? words.write(folder)) == true else { return }
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// Ещё порция сверх дневного лимита. Завтра лимит снова обычный.
@@ -106,6 +124,7 @@ final class Session {
         attempt {
             let wasRevealed = isRevealed
             undoable = try action()
+            requested = nil
             undoReveals = wasRevealed
             checksInRow = 0
             undoTimer?.cancel()
