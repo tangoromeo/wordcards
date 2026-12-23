@@ -105,7 +105,7 @@ struct LessonTests {
     }
 
     @Test func differentNikudIsAsked() throws {
-        let word = try only(item("על יד", ["рядом"], ru: ["рядом с"], written: "עַל יָד", kind: .other))
+        let word = try only(item("דלת", ["дверь"], ru: ["дверь"], written: "דַלֶת"))
         let check = try #require(word.needsCheck)
         #expect(check.reason == "В словаре другая огласовка")
         #expect(check.options.map(check.origin) == ["Из словаря", "Из урока"])
@@ -116,6 +116,27 @@ struct LessonTests {
         #expect(Hebrew.conflicts("עַל יָד", "עַל יַד"))
         #expect(!Hebrew.conflicts("על יַד", "עַל יַד"))
         #expect(!Hebrew.conflicts("שֻׁלְחָן", "שׁוּלְחָן"))
+    }
+
+    @Test func silentNikudDifferenceComesFromDictionary() throws {
+        let word = try only(item("יד", ["рука"], ru: ["рука"], written: "יַד"))
+        #expect(word.needsCheck == nil)
+        #expect(word.vocalized == "יָד")
+    }
+
+    @Test func originIsHonestWithoutRussianInDictionary() throws {
+        let check = try #require(only(item("על יד", ["рядом"], ru: ["рядом с"], kind: .other)).needsCheck)
+        #expect(check.options.map(check.origin) == ["Перевод из урока", "Перевод от модели"])
+    }
+
+    @Test(arguments: [
+        ("יָד", "יַד", false), ("דֵלֵת", "דֶּלֶת", false), ("חֲלוֹם", "חַלוֹם", false), ("חָכמה", "חׇכְמָה", false),
+        ("שלחן", "שֻׁלְחָן", false), ("מְלך", "מֶלֶךְ", false), ("שולחן", "שֻׁלְחָן", false),
+        ("סֵפֶר", "סַפָּר", true), ("דִלת", "דֶּלֶת", true), ("טוּב", "טוֹב", true), ("שָׂם", "שָׁם", true), ("כֹל", "כֻּל", true),
+    ])
+    func onlySoundMatters(a: String, b: String, different: Bool) {
+        #expect(Hebrew.soundsDifferent(a, b) == different)
+        #expect(Hebrew.soundsDifferent(b, a) == different)
     }
 
     @Test func pluralFindsBaseForm() throws {

@@ -184,21 +184,23 @@ extension Store {
             return check("Так пишутся разные слова", lemmas.map { draft($0, ru: agreed.isEmpty ? [] : item.userRu, item) })
         }
         let full = draft(lemma, ru: [], item), mine = draft(lemma, ru: isBase(lemma, of: plain) ? [] : item.userRu, item)
+        // Не у всех статей есть русский перевод, тогда он от модели.
+        let known = lemma.ru == nil ? "Перевод от модели" : "Перевод из словаря"
         if item.uncertain { return check("Неразборчиво", [mine.from("Прочитано моделью")] + others) }
         if Hebrew.hasNikud(item.hebrewAsWritten), let vocalized = lemma.vocalized,
-           Hebrew.conflicts(item.hebrewAsWritten, vocalized) {
+           Hebrew.soundsDifferent(item.hebrewAsWritten, vocalized) {
             var written = mine
             written.hebrew = item.hebrewAsWritten
             written.lemmaRef = nil
             return check(NeedsCheck.nikud, [mine.from("Из словаря"), written.from("Из урока")])
         }
         if agreed.isEmpty { return check("Перевод расходится со словарём", [
-            draft(lemma, ru: own.translations, item).from(item.userCorrect ? translation : "Перевод от модели"), full.from("Перевод из словаря"),
+            draft(lemma, ru: own.translations, item).from(item.userCorrect ? translation : "Перевод от модели"), full.from(known),
         ]) }
         if !item.userCorrect, !item.userRu.isEmpty { return check("Перевод в тетради неточный", [
             draft(lemma, ru: item.ru, item).from("Перевод поправила модель"), mine.from("Перевод из урока"),
         ]) }
-        if item.userDoubt { return check("Ты сомневался", [full.from("Перевод из словаря"), mine.from(translation)]) }
+        if item.userDoubt { return check("Ты сомневался", [full.from(known), mine.from(translation)]) }
         return .add(mine)
     }
 
