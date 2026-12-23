@@ -155,7 +155,9 @@ public final class Store {
     private func fill(_ word: Word, from draft: WordDraft) {
         func clean(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines) }
         let hebrew = clean(draft.hebrew), plural = clean(draft.plural), translit = clean(draft.translit)
-        word.plain = Hebrew.plain(hebrew)
+        let lemma = draft.lemmaRef.flatMap { dictionary?.lemma($0) }
+        // С огласовками пишут короче: שֻׁלְחָן, но שולחן. Обычное написание знает справочник.
+        word.plain = lemma?.vocalized == hebrew ? lemma!.plain : Hebrew.plain(hebrew)
         word.vocalized = Hebrew.hasNikud(hebrew) ? hebrew : nil
         word.ru = draft.translations
         word.kindRaw = draft.kind.rawValue
@@ -164,8 +166,11 @@ public final class Store {
         word.forms = []
         if draft.kind == .noun, Hebrew.hasLetters(plural) {
             var form = WordForm(tag: "plural", plain: Hebrew.plain(plural), vocalized: Hebrew.hasNikud(plural) ? plural : nil)
-            form.translit = draft.lemmaRef.flatMap { dictionary?.forms($0) }?
-                .first { $0.tag == "plural" && $0.plain == form.plain }?.translit
+            let known = lemma.flatMap { dictionary?.forms($0.ref) } ?? []
+            if let same = known.first(where: { $0.tag == "plural" && ($0.plain == form.plain || $0.vocalized == plural) }) {
+                form.plain = same.plain
+                form.translit = same.translit
+            }
             word.forms = [form]
         }
     }

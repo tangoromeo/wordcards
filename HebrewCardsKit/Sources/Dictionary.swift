@@ -43,9 +43,12 @@ public final class WordDictionary {
         lemmas("where l.ref = ?", [ref]).first
     }
 
-    /// Статьи с таким написанием начальной формы.
+    /// Статьи с таким написанием начальной формы, полным (שולחן) или кратким (שלחן).
     public func lemmas(plain: String) -> [Lemma] {
-        lemmas("where l.plain = ? order by l.rank is null, l.rank", [plain])
+        lemmas("""
+            where l.plain = ?1 or l.id in (select lemma_id from form where plain = ?1 and role = 'spelling')
+            order by l.rank is null, l.rank
+            """, [plain])
     }
 
     /// Поиск по ивриту (и по любой форме), по-русски и по чтению.

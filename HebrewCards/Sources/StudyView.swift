@@ -96,7 +96,7 @@ struct FrontView: View {
                 .accessibilityHint("Спросить снова через 10 дней или позже")
             }
         }
-        .simultaneousGesture(DragGesture(minimumDistance: 60).onEnded { drag in
+        .highPriorityGesture(DragGesture(minimumDistance: 30).onEnded { drag in
             if drag.translation.height < -80, abs(drag.translation.width) < 80 { know() }
         })
     }

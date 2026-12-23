@@ -104,6 +104,20 @@ struct DictionaryTests {
         #expect(same.ru == ["стена"])
     }
 
+    @Test func fullSpellingComesFromDictionary() throws {
+        let store = try store()
+        let word = try store.add(draft("שֻׁלְחָן", "стол"))
+        #expect(word.plain == "שולחן")
+        #expect(word.plural?.plain == "שולחנות")
+        #expect(word.plural?.translit?.isEmpty == false)
+        var d = WordDraft(word: word)
+        d.ru = "стол, столик"
+        try store.update(word, with: d)
+        #expect(word.lemmaRef != nil)
+        #expect(word.plain == "שולחן")
+        #expect(throws: StoreError.duplicate) { try store.add(draft("שולחן", "стол")) }
+    }
+
     @Test func search() {
         #expect(dictionary.search("קירות").contains { $0.ru == "стена" })
         #expect(dictionary.search("קִיר").first?.ru == "стена")
