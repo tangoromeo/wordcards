@@ -29,6 +29,13 @@ public struct WordForm: Codable, Hashable, Sendable {
 public struct NeedsCheck: Codable, Hashable, Sendable {
     public var reason: String
     public var options: [WordDraft]
+
+    static let nikud = "В словаре другая огласовка"
+
+    /// У строк, импортированных до появления пометок, источник огласовки виден по ссылке на статью.
+    public func origin(_ option: WordDraft) -> String? {
+        option.origin ?? (reason == Self.nikud ? option.lemmaRef == nil ? "Из урока" : "Из словаря" : nil)
+    }
 }
 
 @Model

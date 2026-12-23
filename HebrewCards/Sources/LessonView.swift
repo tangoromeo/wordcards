@@ -83,7 +83,7 @@ struct LessonView: View {
                 Section {
                     VStack(spacing: 14) {
                         CropView(store: importer.store, word: word)
-                        CheckOptions(options: check.options) { option in attempt { try importer.store.resolve(word, with: option) } }
+                        CheckOptions(check: check) { option in attempt { try importer.store.resolve(word, with: option) } }
                     }
                     .padding(.vertical, 6)
                     .swipeActions { remove(word) }

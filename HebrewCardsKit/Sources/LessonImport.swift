@@ -175,25 +175,30 @@ extension Store {
         if let old = existing(item, plain: plain, lemmas: agreed.isEmpty && lemmas.count > 1 ? [] : lemmas, words: words) {
             return .exists(old)
         }
-        let others = item.alternatives.map { option($0) }
+        let others = item.alternatives.map { option($0).from("Другое прочтение") }
+        let translation = item.userRu.isEmpty ? "Перевод от модели" : "Перевод из урока"
         guard let lemma = lemmas.first else {
-            return check(item.uncertain ? "Неразборчиво, и в словаре нет" : "Нет в словаре", [own] + others)
+            return check(item.uncertain ? "Неразборчиво, и в словаре нет" : "Нет в словаре", [own.from("Прочитано моделью")] + others)
         }
         if lemmas.count > 1 {
             return check("Так пишутся разные слова", lemmas.map { draft($0, ru: agreed.isEmpty ? [] : item.userRu, item) })
         }
         let full = draft(lemma, ru: [], item), mine = draft(lemma, ru: isBase(lemma, of: plain) ? [] : item.userRu, item)
-        if item.uncertain { return check("Неразборчиво", [mine] + others) }
+        if item.uncertain { return check("Неразборчиво", [mine.from("Прочитано моделью")] + others) }
         if Hebrew.hasNikud(item.hebrewAsWritten), let vocalized = lemma.vocalized,
            Hebrew.conflicts(item.hebrewAsWritten, vocalized) {
             var written = mine
             written.hebrew = item.hebrewAsWritten
             written.lemmaRef = nil
-            return check("В словаре другая огласовка", [mine, written])
+            return check(NeedsCheck.nikud, [mine.from("Из словаря"), written.from("Из урока")])
         }
-        if agreed.isEmpty { return check("Перевод расходится со словарём", [draft(lemma, ru: own.translations, item), full]) }
-        if !item.userCorrect, !item.userRu.isEmpty { return check("Перевод в тетради неточный", [draft(lemma, ru: item.ru, item), mine]) }
-        if item.userDoubt { return check("Ты сомневался", [full, mine]) }
+        if agreed.isEmpty { return check("Перевод расходится со словарём", [
+            draft(lemma, ru: own.translations, item).from(item.userCorrect ? translation : "Перевод от модели"), full.from("Перевод из словаря"),
+        ]) }
+        if !item.userCorrect, !item.userRu.isEmpty { return check("Перевод в тетради неточный", [
+            draft(lemma, ru: item.ru, item).from("Перевод поправила модель"), mine.from("Перевод из урока"),
+        ]) }
+        if item.userDoubt { return check("Ты сомневался", [full.from("Перевод из словаря"), mine.from(translation)]) }
         return .add(mine)
     }
 
@@ -296,6 +301,12 @@ extension WordDraft {
     }
 
     var plainHebrew: String { Hebrew.plain(hebrew) }
+
+    func from(_ origin: String) -> WordDraft {
+        var draft = self
+        draft.origin = origin
+        return draft
+    }
 }
 
 /// Совпадают ли переводы по смыслу. Грубо: общее слово с точностью до окончания.

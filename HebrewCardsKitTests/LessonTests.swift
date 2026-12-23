@@ -106,7 +106,13 @@ struct LessonTests {
 
     @Test func differentNikudIsAsked() throws {
         let word = try only(item("על יד", ["рядом"], ru: ["рядом с"], written: "עַל יָד", kind: .other))
-        #expect(word.needsCheck?.reason == "В словаре другая огласовка")
+        let check = try #require(word.needsCheck)
+        #expect(check.reason == "В словаре другая огласовка")
+        #expect(check.options.map(check.origin) == ["Из словаря", "Из урока"])
+        // Строки, импортированные до пометок.
+        var old = check
+        for i in old.options.indices { old.options[i].origin = nil }
+        #expect(old.options.map(old.origin) == ["Из словаря", "Из урока"])
         #expect(Hebrew.conflicts("עַל יָד", "עַל יַד"))
         #expect(!Hebrew.conflicts("על יַד", "עַל יַד"))
         #expect(!Hebrew.conflicts("שֻׁלְחָן", "שׁוּלְחָן"))

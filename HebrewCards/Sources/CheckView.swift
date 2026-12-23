@@ -18,7 +18,7 @@ struct CheckView: View {
                         .font(.title3.weight(.semibold))
                         .multilineTextAlignment(.center)
                         .accessibilityAddTraits(.isHeader)
-                    CheckOptions(options: check.options, choose: choose)
+                    CheckOptions(check: check, choose: choose)
                     Button("Убрать", action: discard)
                         .foregroundStyle(Color.muted)
                         .frame(minWidth: 88, minHeight: 48)
@@ -32,15 +32,18 @@ struct CheckView: View {
 }
 
 struct CheckOptions: View {
-    let options: [WordDraft]
+    let check: NeedsCheck
     let choose: (WordDraft) -> Void
 
     var body: some View {
         VStack(spacing: 12) {
-            ForEach(options, id: \.self) { option in
+            ForEach(check.options, id: \.self) { option in
                 Button { choose(option) } label: {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
+                            if let origin = check.origin(option) {
+                                Text(origin).font(.footnote.weight(.semibold)).foregroundStyle(Color.muted)
+                            }
                             Text(option.ru).multilineTextAlignment(.leading)
                             if !option.translit.isEmpty {
                                 Text(option.translit).font(.subheadline).foregroundStyle(Color.muted)

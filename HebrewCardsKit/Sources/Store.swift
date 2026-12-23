@@ -10,6 +10,8 @@ public struct WordDraft: Codable, Hashable, Sendable {
     public var plural = ""
     /// Статья справочника, из которой заполнено слово.
     public var lemmaRef: String?
+    /// Откуда вариант в проверке спорного слова: из урока, из словаря или от модели.
+    public var origin: String?
 
     public init() {}
 
