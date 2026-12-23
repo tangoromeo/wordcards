@@ -14,10 +14,11 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    SecureField(hasKey ? "Ключ сохранён, можно вставить новый" : "Ключ, начинается с sk-ant-", text: $key)
+                    SecureField(hasKey ? "Ключ сохранён, можно вставить новый" : "Ключ, начинается с sk-or-", text: $key)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                     if !key.isEmpty { Button("Сохранить и проверить", action: save).disabled(isChecking) }
+                    if !hasKey, key.isEmpty { Button("Взять ключ из LLMTranslate", action: borrow).disabled(isChecking) }
                     if hasKey, key.isEmpty {
                         Button("Проверить ключ") { check() }.disabled(isChecking)
                         Button("Удалить ключ", role: .destructive) {
@@ -27,8 +28,8 @@ struct SettingsView: View {
                         }
                     }
                     if isChecking { ProgressView() } else if let result { Text(result) }
-                } header: { Text("API-ключ Anthropic") } footer: {
-                    Text("Создаётся на platform.claude.com, оплата за каждую страницу идёт с вашего счёта. Ключ хранится в Keychain этого телефона. Фото уроков отправляются в Anthropic, там они могут храниться до 30 дней.")
+                } header: { Text("API-ключ OpenRouter") } footer: {
+                    Text("Каждая страница оплачивается с вашего счёта OpenRouter. Ключ хранится в Keychain этого телефона. Фото уроков идут через OpenRouter в Anthropic, там они могут храниться до 30 дней.")
                 }
                 Section("Модель") {
                     Picker("Модель", selection: $model) {
@@ -41,6 +42,15 @@ struct SettingsView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() } } }
             .onChange(of: model) { Importer.model = model }
         }
+    }
+
+    private func borrow() {
+        guard let found = Keychain.translatorKey else {
+            result = "В LLMTranslate нет ключа OpenRouter"
+            return
+        }
+        key = found
+        save()
     }
 
     private func save() {
@@ -58,7 +68,7 @@ struct SettingsView: View {
         isChecking = true
         Task {
             defer { isChecking = false }
-            guard let (data, response) = try? await URLSession.shared.data(for: LessonRequest.check(key: saved, model: model)),
+            guard let (data, response) = try? await URLSession.shared.data(for: LessonRequest.check(key: saved)),
                   let status = (response as? HTTPURLResponse)?.statusCode else {
                 result = "Ключ сохранён, но проверить не удалось: нет сети"
                 return

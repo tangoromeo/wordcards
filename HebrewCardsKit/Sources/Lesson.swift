@@ -63,7 +63,7 @@ public enum LessonFailure: String, Error, Sendable {
         switch self {
         case .noKey: "Не задан API-ключ"
         case .badKey: "Ключ отклонён провайдером"
-        case .noMoney: "На счёте API закончились деньги"
+        case .noMoney: "На счёте OpenRouter не хватает денег"
         case .noModel: "Эта модель недоступна для вашего ключа"
         case .busy: "Сервис перегружен, попробуйте позже"
         case .empty: "Не нашёл слов"

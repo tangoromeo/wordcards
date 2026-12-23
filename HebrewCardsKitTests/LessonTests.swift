@@ -220,7 +220,11 @@ struct LessonTests {
         #expect(LessonPage.longSide(4000, 4000) < 2000)
         let body = try LessonRequest.body(model: .opus, pages: [page], text: nil)
         let json = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
-        #expect(json["model"] as? String == "claude-opus-5-6")
+        #expect(json["model"] as? String == "anthropic/claude-opus-5.6")
+        #expect((json["provider"] as? [String: Any])?["only"] as? [String] == ["anthropic"])
+        let request = LessonRequest.upload(key: "k")
+        #expect(request.url?.absoluteString == "https://openrouter.ai/api/v1/messages")
+        #expect(request.value(forHTTPHeaderField: "authorization") == "Bearer k")
 
         func message(_ text: String, stop: String = "end_turn") throws -> Data {
             try JSONSerialization.data(withJSONObject: ["stop_reason": stop, "content": [["type": "thinking", "thinking": ""], ["type": "text", "text": text]]])
@@ -233,8 +237,12 @@ struct LessonTests {
         #expect(throws: LessonFailure.empty) { try LessonRequest.parse(message(empty), status: 200) }
         #expect(throws: LessonFailure.badKey) { try LessonRequest.parse(Data(), status: 401) }
         #expect(throws: LessonFailure.busy) { try LessonRequest.parse(Data(), status: 529) }
-        let poor = Data(#"{"error":{"message":"Your credit balance is too low"}}"#.utf8)
-        #expect(throws: LessonFailure.noMoney) { try LessonRequest.parse(poor, status: 400) }
+        #expect(throws: LessonFailure.noMoney) { try LessonRequest.parse(Data(), status: 402) }
+        // Ошибка с кодом 200, в обоих видах, которые отдаёт OpenRouter.
+        let poor = Data(#"{"error":{"code":402,"message":"Insufficient credits"}}"#.utf8)
+        #expect(throws: LessonFailure.noMoney) { try LessonRequest.parse(poor, status: 200) }
+        let busy = Data(#"{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}"#.utf8)
+        #expect(throws: LessonFailure.busy) { try LessonRequest.parse(busy, status: 200) }
     }
 
     /// Ключи схемы и структуры совпадают, иначе ни один ответ не разберётся.

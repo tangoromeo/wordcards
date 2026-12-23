@@ -1,8 +1,8 @@
 import Foundation
 
 public enum LessonModel: String, CaseIterable, Sendable {
-    case opus = "claude-opus-5-6"
-    case sonnet = "claude-sonnet-5-6"
+    case opus = "anthropic/claude-opus-5.6"
+    case sonnet = "anthropic/claude-sonnet-5.6"
 
     public var name: String {
         switch self {
@@ -12,28 +12,27 @@ public enum LessonModel: String, CaseIterable, Sendable {
     }
 }
 
-/// Запрос к Anthropic Messages API и разбор ответа, без сети.
+/// Запрос к OpenRouter в формате Anthropic Messages и разбор ответа, без сети.
 public enum LessonRequest {
-    private static let host = URL(string: "https://api.anthropic.com")!
+    private static let host = URL(string: "https://openrouter.ai/api/v1")!
 
     public static func upload(key: String) -> URLRequest {
-        var request = request("v1/messages", key: key)
+        var request = request("messages", key: key)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         return request
     }
 
-    /// Бесплатная проверка ключа: сведения о модели.
-    public static func check(key: String, model: LessonModel) -> URLRequest {
-        var request = request("v1/models/\(model.rawValue)", key: key)
+    /// Бесплатная проверка: сведения о самом ключе.
+    public static func check(key: String) -> URLRequest {
+        var request = request("key", key: key)
         request.timeoutInterval = 20
         return request
     }
 
     private static func request(_ path: String, key: String) -> URLRequest {
         var request = URLRequest(url: host.appending(path: path))
-        request.setValue(key, forHTTPHeaderField: "x-api-key")
-        request.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
+        request.setValue("Bearer \(key)", forHTTPHeaderField: "authorization")
         return request
     }
 
@@ -46,6 +45,8 @@ public enum LessonRequest {
         return try JSONSerialization.data(withJSONObject: [
             "model": model.rawValue,
             "max_tokens": 32000,
+            // Только сам Anthropic: иначе фото может уйти к другому хостингу той же модели.
+            "provider": ["only": ["anthropic"], "require_parameters": true],
             "system": LessonReply.prompt,
             "messages": [["role": "user", "content": content]],
             "output_config": ["effort": "medium", "format": ["type": "json_schema", "schema": LessonReply.schema]],
@@ -54,6 +55,8 @@ public enum LessonRequest {
 
     public static func parse(_ data: Data, status: Int) throws(LessonFailure) -> LessonReply {
         guard status == 200 else { throw failure(data, status: status) }
+        // OpenRouter может вернуть ошибку и с кодом 200.
+        if let code = problem(data)?.status { throw failure(data, status: code) }
         struct Message: Decodable {
             struct Block: Decodable { var type: String; var text: String? }
             var stop_reason: String?
@@ -70,17 +73,33 @@ public enum LessonRequest {
     }
 
     public static func failure(_ data: Data, status: Int) -> LessonFailure {
-        struct Reply: Decodable {
-            struct Problem: Decodable { var message: String }
-            var error: Problem
-        }
-        let message = (try? JSONDecoder().decode(Reply.self, from: data))?.error.message.lowercased() ?? ""
-        if status == 402 || message.contains("credit balance") { return .noMoney }
-        return switch status {
+        switch status {
+        case 402: .noMoney
         case 401, 403: .badKey
         case 404: .noModel
         case 429, 500...599: .busy
         default: .other
         }
+    }
+
+    private struct Problem: Decodable {
+        var type: String?
+        var code: Int?
+
+        var status: Int {
+            if let code { return code }
+            return switch type {
+            case "authentication_error", "permission_error": 401
+            case "billing_error": 402
+            case "not_found_error": 404
+            case "rate_limit_error", "overloaded_error", "api_error": 529
+            default: 400
+            }
+        }
+    }
+
+    private static func problem(_ data: Data) -> Problem? {
+        struct Reply: Decodable { var error: Problem }
+        return (try? JSONDecoder().decode(Reply.self, from: data))?.error
     }
 }

@@ -36,6 +36,10 @@ targets:
       properties:
         com.apple.security.application-groups:
           - group.com.tyrex.hebrewcards
+        # Первая группа своя: в неё пишется ключ. Вторая для чтения ключа OpenRouter из переводчика.
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.tyrex.hebrewcards
+          - $(AppIdentifierPrefix)com.tyrex.llmtranslate.shared
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tyrex.hebrewcards
