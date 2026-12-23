@@ -6,7 +6,9 @@ struct HebrewCardsApp: App {
     private let session: Session?
 
     init() {
-        guard let container = try? Store.container() else {
+        // Папка сборки меняется с каждой установкой, поэтому годится как её метка.
+        guard let folder = Store.appFolder,
+              let container = try? Store.open(folder: folder, build: Bundle.main.bundlePath) else {
             session = nil
             return
         }
@@ -27,11 +29,12 @@ struct HebrewCardsApp: App {
     var body: some Scene {
         WindowGroup {
             if let session {
-                StudyView(session: session)
+                // На время замены базы экраны убираются целиком: они держат слова, которых уже не будет.
+                if session.isReplacing { ProgressView("Восстанавливаю карточки") } else { StudyView(session: session) }
             } else {
                 ContentUnavailableView(
                     "Не удалось открыть базу карточек", systemImage: "exclamationmark.triangle",
-                    description: Text("Перезапустите приложение. Удалять его не нужно: вместе с ним пропадут слова."))
+                    description: Text("Слова остались в телефоне. Не удаляйте приложение: вместе с ним пропадут и они. Поможет следующая сборка."))
             }
         }
         .backgroundTask(.urlSession(Uploader.identifier)) { await session?.importer.drain() }

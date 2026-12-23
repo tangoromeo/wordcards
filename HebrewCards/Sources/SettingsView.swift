@@ -1,5 +1,6 @@
 import HebrewCardsKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     let importer: Importer
@@ -8,6 +9,10 @@ struct SettingsView: View {
     @State private var model = Importer.model
     @State private var result: String?
     @State private var isChecking = false
+    @State private var export: ArchiveFile?
+    @State private var showsImport = false
+    @State private var archive: Archive?
+    @State private var fileMessage: String?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -36,12 +41,47 @@ struct SettingsView: View {
                         ForEach(LessonModel.allCases, id: \.self) { Text($0.name).tag($0) }
                     }
                 }
+                Section {
+                    Button("Сохранить в файл", action: makeExport)
+                    Button("Восстановить из файла") { showsImport = true }
+                    if let fileMessage { Text(fileMessage) }
+                } header: { Text("Копия карточек") } footer: {
+                    Text("В файле все слова, прогресс и уроки с вырезками из тетради. Ключа в нём нет. Храните его не только в этом телефоне.")
+                }
             }
+            .fileExporter(
+                isPresented: Binding(get: { export != nil }, set: { if !$0 { export = nil } }),
+                document: export, contentType: .json, defaultFilename: "Карточки \(Date.now.formatted(.iso8601.year().month().day()))"
+            ) { result in
+                switch result {
+                case .success: fileMessage = "Файл сохранён"
+                case .failure: fileMessage = "Не удалось сохранить файл"
+                }
+            }
+            .fileImporter(isPresented: $showsImport, allowedContentTypes: [.json]) { result in
+                if case .success(let url) = result { read(url) }
+            }
+            .alert("Заменить все карточки?", isPresented: Binding(get: { archive != nil }, set: { if !$0 { archive = nil } }), presenting: archive) { archive in
+                Button("Заменить", role: .destructive) { importer.onRestore(archive) }
+                Button("Отмена", role: .cancel) {}
+            } message: { Text("Слов в файле: \($0.wordCount). Всё, что сейчас в приложении, будет заменено.") }
             .navigationTitle("Настройки")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() } } }
             .onChange(of: model) { Importer.model = model }
         }
+    }
+
+    private func makeExport() {
+        do { export = ArchiveFile(data: try importer.store.archive().data()) } catch { fileMessage = "Не удалось собрать файл" }
+    }
+
+    private func read(_ url: URL) {
+        let isScoped = url.startAccessingSecurityScopedResource()
+        defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
+        do { archive = try Archive(data: Data(contentsOf: url)) } catch Archive.Failure.newer {
+            fileMessage = "Файл сделан в более новой версии приложения"
+        } catch { fileMessage = "Это не копия карточек или файл повреждён" }
     }
 
     private func borrow() {
@@ -77,4 +117,13 @@ struct SettingsView: View {
             if status == 200 { importer.settingsChanged() }
         }
     }
+}
+
+struct ArchiveFile: FileDocument {
+    static let readableContentTypes = [UTType.json]
+    let data: Data
+
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }

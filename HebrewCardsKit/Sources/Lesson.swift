@@ -49,6 +49,24 @@ public final class Lesson {
         set { replyData = newValue.flatMap { try? JSONEncoder().encode($0) } }
     }
 
+    convenience init(_ r: Archive.LessonRecord) {
+        self.init(date: r.date, pages: r.pages, text: r.text, now: r.createdAt)
+        id = r.id
+        title = r.title
+        statusRaw = r.status
+        failureRaw = r.failure
+        attempts = r.attempts
+        replyData = r.reply
+        cropped = r.cropped
+    }
+
+    /// Без снимков: они лежат файлами, их добавляет `Store.archive`.
+    var record: Archive.LessonRecord {
+        Archive.LessonRecord(
+            id: id, date: date, createdAt: createdAt, title: title, pages: pages, text: text, status: statusRaw,
+            failure: failureRaw, attempts: attempts, reply: replyData, cropped: cropped, photos: [:])
+    }
+
     public var waiting: [Word] { words.filter { $0.needsCheck != nil }.sorted { $0.createdAt < $1.createdAt } }
     public var ready: [Word] { words.filter { $0.needsCheck == nil }.sorted { $0.createdAt < $1.createdAt } }
 }

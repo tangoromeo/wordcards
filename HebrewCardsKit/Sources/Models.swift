@@ -97,6 +97,39 @@ public final class Word {
     public var uniqueKey: String { lemmaRef ?? "\(vocalized ?? plain)|\(kindRaw)" }
 
     public func card(_ type: CardType) -> Card? { cards.first { $0.type == type } }
+
+    func check() throws { if let needsCheckData { _ = try JSONDecoder().decode(NeedsCheck.self, from: needsCheckData) } }
+
+    convenience init(_ r: Archive.WordRecord) {
+        self.init(kind: .other, plain: r.plain, vocalized: r.vocalized, ru: r.ru, source: .manual, date: r.lessonDate)
+        id = r.id
+        kindRaw = r.kind
+        translit = r.translit
+        ruPlural = r.ruPlural
+        genderRaw = r.gender
+        forms = r.forms
+        isException = r.isException
+        sourceRaw = r.source
+        needsCheck = r.needsCheck
+        verifiedRaw = r.verified
+        examples = r.examples
+        crop = r.crop
+        lemmaRef = r.lemmaRef
+        rank = r.rank
+        antonym = r.antonym
+        writtenForms = r.writtenForms
+        page = r.page
+        createdAt = r.createdAt
+    }
+
+    var record: Archive.WordRecord {
+        Archive.WordRecord(
+            id: id, kind: kindRaw, plain: plain, vocalized: vocalized, translit: translit, ru: ru, ruPlural: ruPlural,
+            gender: genderRaw, forms: forms, isException: isException, source: sourceRaw, lessonDate: lessonDate,
+            needsCheck: needsCheck, verified: verifiedRaw, examples: examples, crop: crop, lemmaRef: lemmaRef, rank: rank,
+            antonym: antonym, writtenForms: writtenForms, lesson: lesson?.id, page: page, createdAt: createdAt,
+            cards: cards.map(\.record).sorted { $0.type < $1.type })
+    }
 }
 
 public enum CardType: String, Codable, Sendable { case recognize, recall, phrase }
@@ -148,6 +181,20 @@ public final class Card {
     }
 
     public var type: CardType { CardType(rawValue: typeRaw) ?? .recognize }
+
+    func check() throws { _ = try JSONDecoder().decode(CardState.self, from: stateData) }
+
+    convenience init(_ r: Archive.CardRecord, word: Word) {
+        self.init(word: word, type: .recognize)
+        id = r.id
+        typeRaw = r.type
+        state = r.state
+    }
+
+    var record: Archive.CardRecord {
+        Archive.CardRecord(id: id, type: typeRaw, state: state,
+                           logs: logs.map(\.record).sorted { ($0.date, $0.id.uuidString) < ($1.date, $1.id.uuidString) })
+    }
 }
 
 @Model
@@ -172,4 +219,17 @@ public final class ReviewLog {
     }
 
     public var previous: CardState { CardState(data: previousData) }
+
+    func check() throws { _ = try JSONDecoder().decode(CardState.self, from: previousData) }
+
+    convenience init(_ r: Archive.LogRecord, card: Card) {
+        self.init(card: card, date: r.date, rating: r.rating)
+        id = r.id
+        typeRaw = r.type
+        previousData = r.previous.data
+    }
+
+    var record: Archive.LogRecord {
+        Archive.LogRecord(id: id, date: date, type: typeRaw, rating: ratingRaw, previous: previous)
+    }
 }

@@ -9,6 +9,7 @@ final class Session {
     let importer: Importer
     private(set) var card: Card?
     private(set) var undoable: ReviewLog?
+    private(set) var isReplacing = false
     var isRevealed = false
     var error: String?
     private var undoReveals = false
@@ -20,6 +21,28 @@ final class Session {
         importer = Importer(store: store)
         load()
         importer.onApplied = { [weak self] in self?.refresh() }
+        importer.onRestore = { [weak self] archive in Task { await self?.restore(archive) } }
+    }
+
+    /// Заменить карточки содержимым файла.
+    private func restore(_ archive: Archive) async {
+        undoTimer?.cancel()
+        undoable = nil
+        importer.notice = nil
+        isReplacing = true
+        card = nil
+        // Дать экранам со старыми словами закрыться.
+        try? await Task.sleep(for: .milliseconds(700))
+        let message: String
+        do {
+            try store.replaceAll(with: archive, safety: Store.appFolder?.appending(path: "Backups"))
+            message = "Карточки восстановлены. Слов: \(archive.wordCount)"
+        } catch { message = "Не удалось восстановить карточки. Прежние на месте." }
+        checksInRow = 0
+        Task { await importer.resume() }
+        isReplacing = false
+        load()
+        error = error ?? message
     }
 
     func load() {

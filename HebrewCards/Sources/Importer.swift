@@ -18,6 +18,7 @@ final class Importer {
     /// Сколько уроков сейчас разбирается.
     private(set) var active = 0
     @ObservationIgnored var onApplied: () -> Void = {}
+    @ObservationIgnored var onRestore: (Archive) -> Void = { _ in }
     @ObservationIgnored private let uploader = Uploader()
     @ObservationIgnored private let monitor = NWPathMonitor()
     @ObservationIgnored private var isOnline = true
@@ -121,7 +122,7 @@ final class Importer {
     }
 
     /// Урок отмечен как отправленный, а задачи нет: приложение закрыли на полпути.
-    private func resume() async {
+    func resume() async {
         count()
         guard active > 0 else { return }
         let pending = await uploader.pending()
