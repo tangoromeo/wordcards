@@ -8,14 +8,19 @@
 
 /* Begin PBXBuildFile section */
 		078E91A8C891FB2510DFB153 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 860EE3A0904CE493A151A0C4 /* Models.swift */; };
+		1B7935720D28D4C29DC5FCE0 /* Speaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D53B3DB680856114CF9907E /* Speaker.swift */; };
 		263963D0B0C08E61AA752138 /* HebrewCardsKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */; };
 		388A85ACE4614A029F3413A5 /* Hebrew.swift in Sources */ = {isa = PBXBuildFile; fileRef = F58AB0ADE226C347FE04FF25 /* Hebrew.swift */; };
+		3F07BFB8D64B796648B0095E /* StudyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD082C8A4D64CE6E0A6C26F1 /* StudyView.swift */; };
+		425F674AA75584428A138465 /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4103CDE1BFA4F62F85E0FB6 /* Session.swift */; };
 		580CB76FDF53C9DF079B52E5 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = 779FB4186CF6D37DBA5189D2 /* Config.swift */; };
 		5D39E4C58AB8D396F730A71B /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C7DDFD5E45F316313C55C84 /* Store.swift */; };
 		6A6FB262CAF02B89CA416048 /* FSRSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07B53CC42C9F54971C46F714 /* FSRSTests.swift */; };
 		936F1C8B0C22DEC4B50C40CA /* HebrewCardsKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */; };
+		A8F3A994B0072629E1898F6C /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB5437B066F6A483EB078F0 /* Style.swift */; };
 		B1633D0F9C68134C0A4181A8 /* HebrewCardsKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		BAFBAA646DD15849442AAD11 /* HebrewCardsKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		BB0CBB9F46268BC0D7F9B24A /* AddWordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DA9D4D518A1F06A775F44ED /* AddWordView.swift */; };
 		BBAC1CB80FCC5252C2E69B48 /* Queue.swift in Sources */ = {isa = PBXBuildFile; fileRef = E52DFA59D88785443465CA7D /* Queue.swift */; };
 		C8B6FB9890E11DA7123552D3 /* HebrewCardsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 645793695F93FA9918D373DD /* HebrewCardsApp.swift */; };
 		CF9B03AA092D9BB9307C32FB /* FSRS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89473F020A44A3061870D440 /* FSRS.swift */; };
@@ -69,15 +74,20 @@
 /* Begin PBXFileReference section */
 		07B53CC42C9F54971C46F714 /* FSRSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FSRSTests.swift; sourceTree = "<group>"; };
 		0C7DDFD5E45F316313C55C84 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		2AB5437B066F6A483EB078F0 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
 		2E88D58CEBD74D64ADD14260 /* StudyDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyDay.swift; sourceTree = "<group>"; };
 		388A8CA13F260624F2FA1E72 /* HebrewCards.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HebrewCards.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3E677ECF326D036BF8CD5601 /* fsrs.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = fsrs.json; sourceTree = "<group>"; };
+		4DA9D4D518A1F06A775F44ED /* AddWordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWordView.swift; sourceTree = "<group>"; };
 		645793695F93FA9918D373DD /* HebrewCardsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HebrewCardsApp.swift; sourceTree = "<group>"; };
 		779FB4186CF6D37DBA5189D2 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
 		860EE3A0904CE493A151A0C4 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		89473F020A44A3061870D440 /* FSRS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FSRS.swift; sourceTree = "<group>"; };
+		8D53B3DB680856114CF9907E /* Speaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speaker.swift; sourceTree = "<group>"; };
 		934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = HebrewCardsKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		93AF4731D42BBBE5C0BD3805 /* HebrewCardsKitTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HebrewCardsKitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A4103CDE1BFA4F62F85E0FB6 /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		BD082C8A4D64CE6E0A6C26F1 /* StudyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyView.swift; sourceTree = "<group>"; };
 		E52DFA59D88785443465CA7D /* Queue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Queue.swift; sourceTree = "<group>"; };
 		ED1C49AD02EB9ECF9B38906D /* StoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreTests.swift; sourceTree = "<group>"; };
 		F58AB0ADE226C347FE04FF25 /* Hebrew.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hebrew.swift; sourceTree = "<group>"; };
@@ -149,7 +159,12 @@
 		F689A686623BFAD5EBAF7BF2 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				4DA9D4D518A1F06A775F44ED /* AddWordView.swift */,
 				645793695F93FA9918D373DD /* HebrewCardsApp.swift */,
+				A4103CDE1BFA4F62F85E0FB6 /* Session.swift */,
+				8D53B3DB680856114CF9907E /* Speaker.swift */,
+				BD082C8A4D64CE6E0A6C26F1 /* StudyView.swift */,
+				2AB5437B066F6A483EB078F0 /* Style.swift */,
 			);
 			name = Sources;
 			path = HebrewCards/Sources;
@@ -301,7 +316,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BB0CBB9F46268BC0D7F9B24A /* AddWordView.swift in Sources */,
 				C8B6FB9890E11DA7123552D3 /* HebrewCardsApp.swift in Sources */,
+				425F674AA75584428A138465 /* Session.swift in Sources */,
+				1B7935720D28D4C29DC5FCE0 /* Speaker.swift in Sources */,
+				3F07BFB8D64B796648B0095E /* StudyView.swift in Sources */,
+				A8F3A994B0072629E1898F6C /* Style.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
