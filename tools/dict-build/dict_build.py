@@ -8,7 +8,8 @@
        tools/dict-build/ru_llm.tsv (русские переводы от LLM, lemma_ref<TAB>перевод)
        tools/dict-build/rare_llm.txt (слова, редкие рядом со своими омонимами, разметка LLM)
 Выход: data/out/dictionary.sqlite   справочник для приложения, данных колоды в нём нет
-       data/out/deck.json           слова колоды со ссылками на справочник, для импорта файлом
+       data/out/deck.json           слова колоды со ссылками на справочник
+      data/out/textbook.json       только ссылки, этот файл читает приложение
        data/review/homonyms.csv     спорные омонимы: вписать букву варианта в колонку «выбор»
        data/review/frequency.csv    омонимы, между которыми частота поделена поровну: вписать
                                     буквы редких вариантов в «редкие», «-» если делить верно
@@ -27,6 +28,8 @@ import sqlite3
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from reading import reading
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
@@ -610,11 +613,29 @@ def mismatches(row, lem):
 SCHEMA = """
 create table lemma(id integer primary key, ref text unique not null, kind text not null, pos text not null,
   plain text not null, vocalized text, romanization text, gender text, en text not null, ru text,
-  is_exception integer, vowel_change integer, rank integer, freq_ambiguous integer not null);
+  reading text, is_exception integer, vowel_change integer, rank integer, freq_ambiguous integer not null);
 create table form(lemma_id integer not null references lemma(id), tag text not null, plain text not null,
-  vocalized text, role text not null check(role in ('shown','extra','spelling')));
+  vocalized text, reading text, role text not null check(role in ('shown','extra','spelling')));
 create table meta(key text primary key, value text);
 """
+
+
+def lemma_reading(x):
+    # У глагола латинское чтение относится к прошедшему времени.
+    return reading(x.vocalized, rule="last") if x.kind == "verb" else reading(x.vocalized, x.romanization)
+
+
+def form_reading(f):
+    if f.role != "shown":
+        return None
+    segol = re.search("[\u05b6\u05b7][\u05b0-\u05c7]*(ת|יִם)$", unicodedata.normalize("NFD", f.vocalized or ""))
+    return reading(f.vocalized, rule="segol" if segol else "last")
+
+
+def write_textbook(path, deck, ru):
+    """Слова курса для приложения: только ссылки на справочник, без текста колоды."""
+    refs = {row["lemmaRef"] for row in deck if row["lemmaRef"] and not row["needsCheck"] and ru.get(row["lemmaRef"])}
+    path.write_text(json.dumps(sorted(refs), ensure_ascii=False), encoding="utf-8")
 
 
 def write_sqlite(path, lemmas, ru):
@@ -624,12 +645,12 @@ def write_sqlite(path, lemmas, ru):
     con.executescript(SCHEMA)
     b = lambda x: None if x is None else int(x)
     for i, x in enumerate(lemmas, 1):
-        con.execute("insert into lemma values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+        con.execute("insert into lemma values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
             i, x.ref, x.kind, x.pos, x.plain, x.vocalized or None, x.romanization or None, x.gender or None,
-            json.dumps(x.glosses, ensure_ascii=False), ru.get(x.ref), b(x.is_exception), b(x.vowel_change),
+            json.dumps(x.glosses, ensure_ascii=False), ru.get(x.ref), lemma_reading(x), b(x.is_exception), b(x.vowel_change),
             x.rank, int(x.ambiguous)))
-        con.executemany("insert into form values(?,?,?,?,?)",
-                        [(i, f.tag, f.plain, f.vocalized or None, f.role) for f in x.forms])
+        con.executemany("insert into form values(?,?,?,?,?,?)",
+                        [(i, f.tag, f.plain, f.vocalized or None, form_reading(f), f.role) for f in x.forms])
     con.executemany("insert into meta values(?,?)", [
         ("sources", "Wiktionary via kaikki.org (CC BY-SA 4.0); hermitdave/FrequencyWords (CC BY-SA 4.0)")])
     con.executescript("create index lemma_plain on lemma(plain); create index lemma_rank on lemma(rank);"
@@ -746,6 +767,7 @@ def build():
         stats[("фразы: " if phrase else "слова: ") + (why or "найдено")] += 1
         deck.append({**row, "lemmaRef": lem.ref if lem else None, "needsCheck": check or None})
     (OUT / "deck.json").write_text(json.dumps(deck, ensure_ascii=False, indent=1), encoding="utf-8")
+    write_textbook(OUT / "textbook.json", deck, ru)
     write_csv(REVIEW / "homonyms.csv", ["id", "выбор", "иврит", "транслит", "английский", "часть речи", "род",
                                         *LETTERS, "ссылки"], homonyms)
     write_csv(REVIEW / "mismatches.csv", ["id", "иврит", "английский", "что", "колода", "Викисловарь", "ссылка"], wrong)

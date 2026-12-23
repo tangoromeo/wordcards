@@ -131,7 +131,28 @@ class Frequency(unittest.TestCase):
         self.assertEqual(set(d.read_ru()) - refs, set())
 
 
+class Reading(unittest.TestCase):
+    def test_words(self):
+        for args, want in [
+            (("קִיר", "kír"), "кир"), (("סֵפֶר", "séfer"), "сэ́фэр"), (("סַפָּר", "sapár"), "сапа́р"),
+            (("תְּמוּנָה", "tmuná"), "тмуна́"), (("מְנוֹרָה", "m'norá"), "мэнора́"), (("אַנְגְּלִי", "ang'lí"), "англи́"),
+            (("יוֹם", "yom"), "йом"), (("חַיָּה", "khayá"), "хая́"), (("בִּנְיָן", None), "биньян"),
+            (("תַּפּוּחַ", "tapúakh"), "тапу́ах"), (("בֵּית סֵפֶר", None), "бэт сэфэр"), (("קיר", "kír"), None),
+        ]:
+            self.assertEqual(d.reading(*args), want)
+
+    def test_verb_reading_is_present_not_past(self):
+        lem = next(x for x in LEMMAS if x.ref == "שומר:verb:שׁוֹמֵר" or x.kind == "verb" and x.vocalized == "שׁוֹמֵר")
+        self.assertEqual(d.lemma_reading(lem), "шомэ́р")
+        self.assertEqual([d.form_reading(f) for f in lem.forms if f.tag == "present_fs"], ["шомэ́рэт"])
+
+
 class Output(unittest.TestCase):
+    def test_textbook_words_have_translation(self):
+        refs = set(json.loads((d.OUT / "textbook.json").read_text(encoding="utf-8")))
+        self.assertGreater(len(refs), 1400)
+        self.assertEqual(refs - set(d.read_ru()), set())
+
     def test_deck_not_in_dictionary(self):
         raw = (d.OUT / "dictionary.sqlite").read_bytes()
         self.assertNotIn("Milat kishur".encode(), raw)
