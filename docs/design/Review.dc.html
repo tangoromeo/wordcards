@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Разбор фото</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&amp;family=Noto+Sans+Hebrew:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2A3FB0;text-decoration:none}a:hover{color:#1C2C85}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #F3F5FA; color: #16203A; font-family: 'Golos Text', sans-serif">
+<div style="padding: 52px 20px 12px; display: flex; justify-content: space-between; align-items: center">
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">Проверь 3 из 14</h1>
+<a href="Main.dc.html" aria-label="Закрыть" style="width: 48px; height: 48px; border-radius: 24px; background: #FFFFFF; color: #16203A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"></path></svg></a>
+</div>
+<div tabindex="0" aria-label="Слова со страницы" style="flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+<div style="flex-shrink: 0; background: #FFFFFF; border-radius: 20px; padding: 10px 10px 14px; display: flex; flex-direction: column; gap: 10px">
+<img src="{{ r.img }}" alt="{{ r.alt }}" style="width: 100%; height: auto; border-radius: 12px; display: block">
+<div style="padding: 0 6px; font-size: 15px; line-height: 1.35; color: #5A6478">{{ r.why }}</div>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{ r.options }}" as="o" hint-placeholder-count="2">
+<button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="flex: 1 1 0; min-height: 48px; padding: 4px 6px; border-radius: 14px; border: 2px solid {{ o.line }}; background: {{ o.bg }}; color: #16203A; font-family: 'Golos Text', 'Noto Sans Hebrew', sans-serif; font-size: {{ o.size }}; line-height: 1.3; font-weight: 500; cursor: pointer">{{ o.label }}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<h2 style="flex-shrink: 0; margin: 12px 0 0; font-size: 17px; font-weight: 600">Остальные 11 сошлись со словарём</h2>
+<div style="flex-shrink: 0; background: #FFFFFF; border-radius: 20px; padding: 4px 16px">
+<sc-for list="{{ rest }}" as="w" hint-placeholder-count="11">
+<div style="min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid {{ w.line }}"><span style="font-size: 17px">{{ w.ru }}</span><span lang="he" dir="rtl" style="font-family: 'Noto Sans Hebrew', sans-serif; font-size: 25px; line-height: 1.5">{{ w.he }}</span></div>
+</sc-for>
+</div>
+</div>
+<div style="padding: 12px 20px 36px; background: #F3F5FA"><a href="Main.dc.html" style="height: 64px; border-radius: 20px; background: #2A3FB0; color: #FFFFFF; font-size: 19px; font-weight: 500; display: flex; align-items: center; justify-content: center">Добавить 14</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { yad: 0, kadur: 0, tmuna: 0 }; }
+renderVals() {
+const row = (id, img, alt, why, labels, size) => ({
+img, alt, why,
+options: labels.map((label, i) => {
+const on = this.state[id] === i;
+return { label, on, size, line: on ? '#2A3FB0' : '#D5DAE6', bg: on ? '#E9ECFA' : '#FFFFFF', pick: () => this.setState({ [id]: i }) };
+})
+});
+const rest = [['на', 'עַל'], ['в (с артиклем)', 'בַּ...'], ['между', 'בֵּין... לְ...'], ['напротив', 'מוּל'], ['находится (ж. р.)', 'נִמְצֵאת'], ['под', 'תַּחַת'], ['диван', 'סַפָּה'], ['кровать', 'מִיטָה'], ['стена', 'קִיר'], ['дерево', 'עֵץ'], ['цветы', 'פְּרָחִים']];
+return {
+rows: [
+row('yad', '/_blob/be559f0de2972b57e42e11e09cdfdc47', 'Строка из тетради: next, close to', 'Рядом с. В словаре другая огласовка', ['עַל יַד', 'עַל יָד'], '24px'),
+row('kadur', '/_blob/725c1747c20317dd042af0147af61532', 'Строка из тетради: kadur', 'Нет перевода', ['мяч, шар', 'таблетка', 'пуля'], '16px'),
+row('tmuna', '/_blob/05aa6c4eea61b9515d7e1d023af5b9e9', 'Строка из тетради: картинка? фото?', 'Ты сомневался. Верны оба перевода', ['картинка, фото', 'картинка', 'фото'], '16px')
+],
+rest: rest.map(([ru, he], i) => ({ ru, he, line: i === rest.length - 1 ? '#FFFFFF' : '#E6E9F1' }))
+};
+}
+}
+</script>
+</body>
+</html>

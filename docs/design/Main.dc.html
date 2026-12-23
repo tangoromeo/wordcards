@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карточка</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&amp;family=Noto+Sans+Hebrew:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2A3FB0;text-decoration:none}a:hover{color:#1C2C85}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 56px 20px 36px; display: flex; flex-direction: column; background: #F3F5FA; color: #16203A; font-family: 'Golos Text', sans-serif">
+<div style="display: flex; justify-content: space-between">
+<button type="button" aria-label="Словарь" style="width: 48px; height: 48px; padding: 0; border: 0; border-radius: 24px; background: #FFFFFF; color: #16203A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg></button>
+<a href="Review.dc.html" aria-label="Сфотографировать страницу" style="width: 48px; height: 48px; border-radius: 24px; background: #FFFFFF; color: #16203A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"></path><circle cx="12" cy="13" r="3.5"></circle></svg></a>
+</div>
+<a href="Back.dc.html" style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; color: #16203A">
+<span lang="he" dir="rtl" style="font-family: 'Noto Sans Hebrew', sans-serif; font-size: 124px; line-height: 1.35; font-weight: 500">קִיר</span>
+<span style="font-size: 16px; color: #5A6478">Вспомни и нажми</span>
+</a>
+<a href="Test.dc.html" style="align-self: center; min-height: 56px; padding: 0 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 16px; color: #5A6478"><svg aria-hidden="true" width="22" height="10" viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l8-6 8 6"></path></svg><span>Уже знаю</span></a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

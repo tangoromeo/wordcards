@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Оборот карточки</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&amp;family=Noto+Sans+Hebrew:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2A3FB0;text-decoration:none}a:hover{color:#1C2C85}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 56px 20px 36px; display: flex; flex-direction: column; background: #F3F5FA; color: #16203A; font-family: 'Golos Text', sans-serif">
+<div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<div lang="he" dir="rtl" style="font-family: 'Noto Sans Hebrew', sans-serif; font-size: 80px; line-height: 1.35; font-weight: 500">קִיר</div>
+<div style="display: flex; align-items: center; gap: 4px; font-size: 18px; color: #5A6478"><span>кир</span>
+<button type="button" aria-label="Послушать" style="width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: #2A3FB0; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16.5 9a4 4 0 0 1 0 6"></path></svg></button></div>
+<h1 style="margin: 0; font-size: 38px; line-height: 1.2; font-weight: 600">стена</h1>
+</div>
+<div style="align-self: stretch; background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 16px; color: #5A6478">Много</span><span style="display: flex; align-items: baseline; gap: 10px; color: #B23A0E"><span style="font-size: 16px">кирот</span><span lang="he" dir="rtl" style="font-family: 'Noto Sans Hebrew', sans-serif; font-size: 30px; line-height: 1.4; font-weight: 600">קִירוֹת</span></span></div>
+<div style="font-size: 15px; line-height: 1.4; color: #B23A0E">Исключение: по правилу было бы «кирим»</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<div lang="he" dir="rtl" style="font-family: 'Noto Sans Hebrew', sans-serif; font-size: 28px; line-height: 1.4">קִיר גָּדוֹל</div>
+<div style="font-size: 16px; color: #5A6478">большая стена</div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<a href="Main.dc.html" style="height: 64px; border-radius: 20px; background: #FFFFFF; color: #16203A; font-size: 19px; font-weight: 500; display: flex; align-items: center; justify-content: center">Не помню</a>
+<a href="Phrase.dc.html" style="height: 64px; border-radius: 20px; background: #2A3FB0; color: #FFFFFF; font-size: 19px; font-weight: 500; display: flex; align-items: center; justify-content: center">Помню</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

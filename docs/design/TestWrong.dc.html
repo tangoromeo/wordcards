@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Перепутал похожие слова</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&amp;family=Noto+Sans+Hebrew:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2A3FB0;text-decoration:none}a:hover{color:#1C2C85}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 56px 20px 36px; display: flex; flex-direction: column; background: #F3F5FA; color: #16203A; font-family: 'Golos Text', sans-serif">
+<div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px">
+<h1 style="margin: 0; text-align: center; font-size: 28px; line-height: 1.25; font-weight: 600">Это город, а не стена</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="background: #FFFFFF; border: 2px solid #2A3FB0; border-radius: 20px; padding: 24px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div lang="he" dir="rtl" style="font-family: 'Noto Sans Hebrew', sans-serif; font-size: 60px; line-height: 1.4; font-weight: 500"><span style="color: #B23A0E">עִ</span>יר</div>
+<div style="font-size: 16px; color: #5A6478">ир</div>
+<div style="font-size: 22px; font-weight: 600">город</div>
+</div>
+<div style="background: #FFFFFF; border: 2px solid #FFFFFF; border-radius: 20px; padding: 24px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div lang="he" dir="rtl" style="font-family: 'Noto Sans Hebrew', sans-serif; font-size: 60px; line-height: 1.4; font-weight: 500"><span style="color: #B23A0E">קִ</span>יר</div>
+<div style="font-size: 16px; color: #5A6478">кир</div>
+<div style="font-size: 22px; font-weight: 600">стена</div>
+</div>
+</div>
+<p style="margin: 0; text-align: center; font-size: 17px; line-height: 1.5; color: #5A6478">Оба слова вернутся в повторение</p>
+</div>
+<a href="Main.dc.html" style="height: 64px; border-radius: 20px; background: #2A3FB0; color: #FFFFFF; font-size: 19px; font-weight: 500; display: flex; align-items: center; justify-content: center">Дальше</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

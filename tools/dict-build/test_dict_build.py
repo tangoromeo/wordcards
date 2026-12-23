@@ -1,0 +1,148 @@
+import json
+import unittest
+
+import dict_build as d
+
+LEMMAS = d.load_lemmas(d.DATA / "kaikki-hebrew.jsonl.gz")
+INDEX = d.Index(LEMMAS)
+
+
+def noun(word, gloss):
+    hits = [x for x in LEMMAS if x.word == word and x.pos == "noun" and any(gloss in g.lower() for g in x.glosses)]
+    assert hits, word
+    return hits[0]
+
+
+def plurals(x):
+    return [f.plain for f in x.shown("plural")]
+
+
+def deck(heb, translit, en, pos, gender=""):
+    return d.choose({"id": 0, "spellings": heb.split(", "), "translit": translit, "en": en, "pos": [pos],
+                     "gender": gender}, INDEX)
+
+
+class Section6(unittest.TestCase):
+    def test_exceptions(self):
+        for w, g in [("קיר", "wall"), ("שולחן", "table"), ("מילה", "word"), ("שנה", "year"), ("עיר", "city")]:
+            self.assertIs(noun(w, g).is_exception, True, w)
+
+    def test_regular(self):
+        for w, g in [("מיטה", "bed"), ("ספה", "sofa"), ("תמונה", "picture"), ("כדור", "ball"), ("עץ", "tree")]:
+            self.assertIs(noun(w, g).is_exception, False, w)
+            self.assertFalse(noun(w, g).vowel_change, w)
+
+    def test_vowels_change(self):
+        self.assertIs(noun("פרח", "flower").is_exception, False)
+        self.assertIs(noun("פרח", "flower").vowel_change, True)
+
+
+class Traps(unittest.TestCase):
+    def test_1_class_is_not_a_form(self):
+        self.assertEqual(noun("כדור", "ball").vocalized, "כַּדּוּר")
+        self.assertNotIn("קטול", {f.plain for f in noun("חתול", "cat").forms})
+
+    def test_2_possessed_not_plural(self):
+        self.assertEqual(plurals(noun("ספר", "book")), ["ספרים"])
+
+    def test_3_own_gender(self):
+        self.assertEqual(plurals(noun("חתול", "cat")), ["חתולים"])
+
+    def test_4_dual(self):
+        for w, g, p in [("עין", "eye", "עיניים"), ("יד", "arm", "ידיים"), ("שנה", "year", "שנים")]:
+            self.assertEqual(plurals(noun(w, g)), [p])
+
+    def test_5_homonyms(self):
+        lem, _, why = deck("שיטה", "Shita", "Method, system", "noun", "f")
+        self.assertEqual((plurals(lem), lem.is_exception, why), (["שיטות"], False, ""))
+
+    def test_5_doubt_goes_to_review(self):
+        for args in [("אימה", "Imah", "Mum, mommy", "noun", "f"), ("מסדר, לסדר", "Mesader, lesader", "To put in order", "verb")]:
+            self.assertEqual(deck(*args)[2], "омоним", args[0])
+
+    def test_6_both_endings(self):
+        x = noun("משקה", "drink")
+        self.assertEqual((len(plurals(x)), x.is_exception), (2, False))
+
+    def test_7_spelling(self):
+        for a, b in [("עפרון", "עיפרון"), ("כסא", "כיסא")]:
+            self.assertIn(noun(b, "").ref, {x.ref for x in INDEX.find(a)})
+
+    def test_8_infinitive(self):
+        x = next(x for x in LEMMAS if x.word == "כתב" and x.pos == "verb")
+        self.assertEqual([f.plain for f in x.shown("infinitive")], ["לכתוב"])
+
+
+class Lookup(unittest.TestCase):
+    def test_verb_base_form_is_present(self):
+        self.assertIn("נמצא", {x.plain for x in INDEX.find("נמצאת") if x.kind == "verb"})
+
+    def test_three_sefer(self):
+        self.assertGreaterEqual(len(INDEX.find("ספר")), 3)
+
+    def test_prefixes(self):
+        house = noun("בית", "house").ref
+        for w in ("בבית", "בית", "הבית", "לבית"):
+            self.assertIn(house, {x.ref for x in INDEX.find_with_prefixes(w)[0]}, w)
+
+    def test_rare_exact_match_does_not_hide_prefix(self):
+        rare = set(d.RARE_FILE.read_text(encoding="utf-8").split("\n"))
+        hits, cut = INDEX.find_with_prefixes("שאת", lambda x: x.weak or x.ref in rare)
+        self.assertEqual(cut, 1)
+        self.assertIn("אַתְּ", {x.vocalized for x in hits})
+
+    def test_full_spelling(self):
+        for voc, want in [("מְטַיֵּל", "מטייל"), ("מִתְוַכֵּחַ", "מתווכח"), ("מְבֻטָּל", "מבוטל"), ("מְקַוִּים", "מקווים"), ("סִפְרִיּוֹת", "ספריות"),
+                          ("קִירוֹת", "קירות"), ("עוֹשֶׂה", "עושה"), ("בַּיִת", "בית"), ("מָוֶת", "מוות")]:
+            self.assertEqual(d.full_plain(voc), want)
+
+
+class Frequency(unittest.TestCase):
+    def shares(self, rare=(), local=()):
+        for x in LEMMAS:
+            x.share, x.ambiguous, x.rank = 0.0, False, None
+        ranked, _, contested = d.apply_frequency(LEMMAS, INDEX, self.path, set(rare), set(local))
+        return {x.ref: x.share for x in ranked}, contested
+
+    def setUp(self):
+        import tempfile
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.path = f"{self.dir.name}/f.txt"
+        with open(self.path, "w", encoding="utf-8") as fh:
+            fh.write("מקווה 1050\n")
+        self.mikveh = noun("מקווה", "mikveh").ref
+
+    def test_split_and_review(self):
+        even, contested = self.shares()
+        self.assertEqual({round(v) for v in even.values()}, {525})
+        self.assertEqual([c[0] for c in contested], ["מקווה"])
+        for how in ({"rare": [self.mikveh]}, {"local": [("מקווה", self.mikveh)]}):
+            low, contested = self.shares(**how)
+            self.assertAlmostEqual(low[self.mikveh], 1050 * d.RARE_WEIGHT / (1 + d.RARE_WEIGHT))
+            self.assertAlmostEqual(sum(low.values()), 1050)
+            self.assertEqual(contested, [])
+        other, _ = self.shares(local=[("אחר", self.mikveh)])
+        self.assertEqual(other, even)
+
+    def test_llm_files_refer_to_real_words(self):
+        refs = {x.ref for x in LEMMAS}
+        self.assertEqual(set(d.RARE_FILE.read_text(encoding="utf-8").split("\n")) - refs, {""})
+        self.assertEqual(set(d.read_ru()) - refs, set())
+
+
+class Output(unittest.TestCase):
+    def test_deck_not_in_dictionary(self):
+        raw = (d.OUT / "dictionary.sqlite").read_bytes()
+        self.assertNotIn("Milat kishur".encode(), raw)
+        self.assertNotIn("שם אצם".encode(), raw)
+
+    def test_deck_refs_exist(self):
+        refs = {x.ref for x in LEMMAS}
+        rows = json.loads((d.OUT / "deck.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(rows), 1788)
+        self.assertTrue(all(r["lemmaRef"] in refs for r in rows if r["lemmaRef"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
