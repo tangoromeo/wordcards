@@ -11,6 +11,8 @@ final class Session {
     private(set) var card: Card?
     private(set) var undoable: ReviewLog?
     private(set) var isReplacing = false
+    /// В уроках остались новые слова: есть что предложить сверх лимита.
+    private(set) var hasOwnNewWords = false
     var isRevealed = false
     var error: String?
     private var undoReveals = false
@@ -52,6 +54,7 @@ final class Session {
         attempt {
             let opened = try requested.flatMap { try store.card($0) }
             card = try opened ?? store.next(checksInRow: checksInRow, extra: extra)
+            if card == nil { hasOwnNewWords = try store.hasOwnNewWords() }
             isRevealed = false
         }
     }
@@ -72,19 +75,27 @@ final class Session {
 
     /// Ещё порция сверх дневного лимита. Завтра лимит снова обычный.
     func more() {
-        extra += 1
+        extra.words += 1
+        load()
+    }
+
+    /// Порция слов из учебника и частотного словаря.
+    func moreFromDictionary() {
+        attempt { extra.dictionary = try store.nextDictionaryPortion() }
         load()
     }
 
     /// Хранится вместе с учебным днём, чтобы перезапуск не отнял добавленное, а новый день его сбросил.
-    private var extra: Int {
+    private var extra: Extra {
         get {
             let saved = UserDefaults.standard
-            return saved.object(forKey: "extraDay") as? Date == StudyDay().start(of: .now) ? saved.integer(forKey: "extra") : 0
+            guard saved.object(forKey: "extraDay") as? Date == StudyDay().start(of: .now) else { return Extra() }
+            return Extra(words: saved.integer(forKey: "extra"), dictionary: saved.integer(forKey: "extraDictionary"))
         }
         set {
             UserDefaults.standard.set(StudyDay().start(of: .now), forKey: "extraDay")
-            UserDefaults.standard.set(newValue, forKey: "extra")
+            UserDefaults.standard.set(newValue.words, forKey: "extra")
+            UserDefaults.standard.set(newValue.dictionary, forKey: "extraDictionary")
         }
     }
 

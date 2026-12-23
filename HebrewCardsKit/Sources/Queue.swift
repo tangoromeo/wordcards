@@ -23,23 +23,52 @@ public struct QueueItem: Sendable {
     }
 }
 
+/// Что попросили сверх дневного лимита.
+public struct Extra: Sendable, Equatable {
+    /// Сколько раз нажали «Ещё 6 слов».
+    public var words: Int
+    /// До скольких словарных слов за день дойти: ставится по кнопке «Слова из словаря».
+    public var dictionary: Int
+
+    public init(words: Int = 0, dictionary: Int = 0) {
+        self.words = words
+        self.dictionary = dictionary
+    }
+}
+
 /// Что уже сделано за учебный день.
 public struct DayProgress: Sendable {
     /// Карточки, оценённые сегодня.
     public var seen: Set<UUID>
     /// Сколько новых слов начато сегодня.
     public var newWords: Int
-    /// Сколько раз за день попросили ещё: каждый раз оба дневных предела вырастают на одну порцию.
-    public var extra: Int
+    /// Сколько из них словарных, то есть не из уроков и не добавленных вручную.
+    public var newDictionaryWords: Int
+    /// Сколько словарных показано впервые сегодня: начатые и «Уже знаю».
+    public var dictionaryWords: Int
+    /// Сколько порций сверх лимита попросили за день.
+    public var extra: Extra
 
-    public init(seen: Set<UUID> = [], newWords: Int = 0, extra: Int = 0) {
+    public init(seen: Set<UUID> = [], newWords: Int = 0, newDictionaryWords: Int = 0, dictionaryWords: Int = 0, extra: Extra = Extra()) {
         self.seen = seen
         self.newWords = newWords
+        self.newDictionaryWords = newDictionaryWords
+        self.dictionaryWords = dictionaryWords
         self.extra = extra
     }
 
-    var newWordsLimit: Int { Config.newWordsPerDay * (1 + extra) }
-    var cardsLimit: Int { Config.cardsPerDay * (1 + extra) }
+    var cardsLimit: Int { Config.cardsPerDay * (1 + extra.words + extra.dictionary / Config.newWordsPerDay) }
+
+    private var ownWords: Int { newWords - newDictionaryWords }
+    private var newWordsLimit: Int { Config.newWordsPerDay * (1 + extra.words) }
+
+    /// Словарные, взятые по кнопке, место слов из уроков не занимают.
+    var allowsOwn: Bool { ownWords + min(newDictionaryWords, Config.dictionaryWordsPerDay) < newWordsLimit }
+
+    /// Два в день, если для них осталось место среди новых, а по кнопке сколько попросили.
+    var allowsDictionary: Bool {
+        dictionaryWords < extra.dictionary || dictionaryWords < Config.dictionaryWordsPerDay && allowsOwn
+    }
 }
 
 public enum Queue {
@@ -69,12 +98,13 @@ public enum Queue {
 
             // 5. Новые слова: свои, потом учебник, потом частотный словарь.
             // Среди своих последний урок первым, внутри урока частые раньше.
-            if progress.newWords < progress.newWordsLimit {
-                let new = items.filter { $0.state.status == .new && $0.type == .recognize }
-                // Больше двух проверок подряд не показывать, если есть что учить.
-                let calm = checksInRow < Config.checksInRow ? [] : new.filter { !$0.needsCheck }
-                if let card = (calm.isEmpty ? new : calm).min(by: { newer($0, $1, day) }) { return card.id }
+            let new = items.filter {
+                $0.state.status == .new && $0.type == .recognize
+                    && ($0.source.isDictionary ? progress.allowsDictionary : progress.allowsOwn)
             }
+            // Больше двух проверок подряд не показывать, если есть что учить.
+            let calm = checksInRow < Config.checksInRow ? [] : new.filter { !$0.needsCheck }
+            if let card = (calm.isEmpty ? new : calm).min(by: { newer($0, $1, day) }) { return card.id }
         }
         // 6. Больше нечего: слово с «Не помню» можно показать чуть раньше срока. После «Помню» (шаг больше нуля) оно ждёт.
         return steps.first { $0.state.memory?.step == 0 && due($0) <= now + Config.learnAhead && allowed($0, progress) }?.id

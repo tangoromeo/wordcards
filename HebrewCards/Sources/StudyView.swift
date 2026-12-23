@@ -113,16 +113,23 @@ struct StudyView: View {
             Text("На сегодня всё")
                 .font(.title.weight(.semibold))
                 .multilineTextAlignment(.center)
-            Button(action: session.more) {
-                Text("Ещё \(Config.newWordsPerDay) слов")
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(Color.link)
-                    .padding(.horizontal, 24)
-                    .frame(minHeight: 48)
-                    .background(Color.panel, in: .capsule)
+            VStack(spacing: 12) {
+                if session.hasOwnNewWords { portion("Ещё \(Config.newWordsPerDay) слов", session.more) }
+                portion("Слова из словаря", session.moreFromDictionary)
             }
         }
         .frame(maxHeight: .infinity)
+    }
+
+    private func portion(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.body.weight(.medium))
+                .foregroundStyle(Color.link)
+                .padding(.horizontal, 24)
+                .frame(minHeight: 48)
+                .background(Color.panel, in: .capsule)
+        }
     }
 
     @ViewBuilder private var undoBanner: some View {

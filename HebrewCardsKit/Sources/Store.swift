@@ -245,9 +245,9 @@ public final class Store {
         Set(try context.fetch(FetchDescriptor<Word>()).compactMap(\.lemmaRef))
     }
 
-    /// Своих новых слов не хватает: добрать из учебника, потом из частотного словаря.
-    private func refill(_ count: Int, now: Date) throws {
-        guard let dictionary, count > 0 else { return }
+    /// Добавить одно слово: из учебника, а когда он кончится, из частотного словаря.
+    private func addFromDictionary(now: Date) throws {
+        guard let dictionary else { return }
         let words = try context.fetch(FetchDescriptor<Word>())
         var taken = Set(words.compactMap(\.lemmaRef))
         taken.formUnion(try context.fetch(FetchDescriptor<RemovedLemma>()).map(\.ref))
@@ -255,30 +255,44 @@ public final class Store {
         let unlinked = Set(words.filter { $0.lemmaRef == nil }.map(\.plain))
         func isFree(_ lemma: Lemma) -> Bool { !taken.contains(lemma.ref) && !unlinked.contains(lemma.plain) }
 
-        var picked: [(Lemma, WordSource)] = textbookLemmas.lazy.filter(isFree).prefix(count).map { ($0, .textbook) }
-        if picked.count < count {
-            taken.formUnion(picked.map(\.0.ref))
-            picked += dictionary.frequent(limit: 3000).lazy.filter(isFree).prefix(count - picked.count)
-                .map { ($0, .frequency) }
-        }
-        for (lemma, source) in picked {
-            let word = insert(WordDraft(lemma: lemma, dictionary: dictionary), source: source, now: now)
-            word.verifiedRaw = Verification.llm.rawValue
+        let fromTextbook = textbookLemmas.first(where: isFree)
+        guard let lemma = fromTextbook ?? dictionary.frequent(limit: 3000).first(where: isFree) else { return }
+        let word = insert(WordDraft(lemma: lemma, dictionary: dictionary), source: fromTextbook == nil ? .frequency : .textbook, now: now)
+        word.verifiedRaw = Verification.llm.rawValue
+        try save()
+    }
+
+    /// Убрать словарные слова, которые приложение добавило заранее, а учить их не начинали. Вызывается при запуске.
+    public func dropUnstartedDictionaryWords() throws {
+        for word in try context.fetch(FetchDescriptor<Word>())
+        where word.source.isDictionary && word.verified != .user && word.cards.allSatisfy({ $0.state.status == .new }) {
+            context.delete(word)
         }
         try save()
     }
 
+    /// Предел для `Extra.dictionary`: ещё одна порция к уже показанным сегодня.
+    public func nextDictionaryPortion(now: Date = .now) throws -> Int {
+        try progress(now: now).dictionaryWords + Config.newWordsPerDay
+    }
+
+    /// Остались ли в уроках и среди добавленных вручную слова, которых ещё не было.
+    public func hasOwnNewWords() throws -> Bool {
+        try queue().contains { $0.state.status == .new && $0.type == .recognize && !$0.source.isDictionary }
+    }
+
     // MARK: Повторение
 
-    /// `checksInRow`: сколько проверок спорных слов показано подряд. `extra`: сколько раз сегодня попросили ещё.
-    public func next(now: Date = .now, checksInRow: Int = 0, extra: Int = 0) throws -> Card? {
+    /// `checksInRow`: сколько проверок спорных слов показано подряд. `extra`: порции, которые сегодня попросили сверх лимита.
+    public func next(now: Date = .now, checksInRow: Int = 0, extra: Extra = Extra()) throws -> Card? {
         var progress = try progress(now: now)
         progress.extra = extra
         var items = try queue()
-        let waiting = items.count { $0.state.status == .new && $0.type == .recognize }
-        let missing = progress.newWordsLimit - progress.newWords - waiting
-        if missing > 0 {
-            try refill(missing, now: now)
+        let new = items.filter { $0.state.status == .new && $0.type == .recognize }
+        // Словарное слово появляется, только когда его пора показать, и по одному.
+        let hasOwn = progress.allowsOwn && new.contains { !$0.source.isDictionary && !$0.needsCheck }
+        if progress.allowsDictionary, !hasOwn, !new.contains(where: \.source.isDictionary) {
+            try addFromDictionary(now: now)
             items = try queue()
         }
         guard let id = Queue.next(items, progress: progress, now: now, day: day, checksInRow: checksInRow) else { return nil }
@@ -302,11 +316,16 @@ public final class Store {
     }
 
     func progress(now: Date) throws -> DayProgress {
-        let start = day.start(of: now), mark = ReviewLog.knownMark
-        let logs = try context.fetch(FetchDescriptor<ReviewLog>(predicate: #Predicate { $0.date >= start && $0.ratingRaw != mark }))
+        let start = day.start(of: now)
+        let logs = try context.fetch(FetchDescriptor<ReviewLog>(predicate: #Predicate { $0.date >= start }))
+        let rated = logs.filter { $0.ratingRaw != ReviewLog.knownMark }
+        let first = logs.filter { $0.previous.status == .new && $0.typeRaw == CardType.recognize.rawValue }
+        let dictionary = first.filter { $0.card?.word?.source.isDictionary == true }
         return DayProgress(
-            seen: Set(logs.compactMap { $0.card?.id }),
-            newWords: logs.count { $0.previous.status == .new && $0.typeRaw == CardType.recognize.rawValue })
+            seen: Set(rated.compactMap { $0.card?.id }),
+            newWords: first.count { $0.ratingRaw != ReviewLog.knownMark },
+            newDictionaryWords: dictionary.count { $0.ratingRaw != ReviewLog.knownMark },
+            dictionaryWords: dictionary.count)
     }
 
     /// `spread`: случайный множитель срока «Уже знаю», в тестах задаётся явно.

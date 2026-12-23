@@ -132,13 +132,91 @@ struct DictionaryTests {
     @Test func textbookThenFrequencyWithoutTyping() throws {
         let three = ["קיר:noun:קִיר", "ספר:noun:סֵפֶר", "תמונה:noun:תְּמוּנָה"]
         let store = try store(textbook: three)
-        #expect(try store.next(now: at(1))?.word?.source == .textbook)
-        let all = try words(store)
-        #expect(all.count == 6)
-        #expect(all.filter { $0.source == .textbook }.count == 3)
-        #expect(all.allSatisfy { !$0.ru.isEmpty && $0.verified == .llm })
-        _ = try store.next(now: at(1))
-        #expect(try words(store).count == 6)
+        // Два в день: на второй день учебник кончается, и дальше идёт частотный словарь.
+        for source in [[WordSource.textbook, .textbook], [.textbook, .frequency]].enumerated().flatMap({ day, s in s.map { (day + 1, $0) } }) {
+            let card = try #require(try store.next(now: at(source.0)))
+            #expect(card.word?.source == source.1)
+            try store.markKnown(card, now: at(source.0), spread: 1)
+        }
+        #expect(try store.next(now: at(2)) == nil)
+        #expect(try words(store).count == 4)
+        #expect(try words(store).allSatisfy { !$0.ru.isEmpty && $0.verified == .llm })
+    }
+
+    /// Начинает все слова, которые дают в этот момент, и возвращает, откуда они.
+    func learn(_ store: Store, now start: Date, extra: Extra = Extra()) throws -> [Bool] {
+        var now = start, new: [Bool] = []
+        while let card = try store.next(now: now, extra: extra), new.count < 50 {
+            if card.state.status == .new, card.type == .recognize { new.append(card.word!.source.isDictionary) }
+            try store.answer(card, .good, now: now)
+            now += 5
+        }
+        return new
+    }
+
+    func addOwn(_ count: Int, to store: Store) throws {
+        for i in 0..<count {
+            let word = Word(kind: .noun, plain: "מילה\(i)", vocalized: nil, ru: ["слово"], source: .course, date: at(1))
+            store.context.insert(word)
+            store.context.insert(Card(word: word, type: .recognize))
+        }
+        try store.context.save()
+    }
+
+    @Test func atMostTwoDictionaryWordsPerDay() throws {
+        let store = try store(textbook: textbook)
+        #expect(try learn(store, now: at(1)) == [true, true])
+        // Лишние слова в «Моих словах» не копятся.
+        #expect(try words(store).count == 2)
+        #expect(try learn(store, now: at(2)) == [true, true])
+    }
+
+    @Test func dictionaryFillsOnlyFreePlaces() throws {
+        for (own, dictionary) in [(3, 2), (5, 1), (6, 0), (9, 0)] {
+            let store = try store(textbook: textbook)
+            try addOwn(own, to: store)
+            #expect(try learn(store, now: at(1)) == Array(repeating: false, count: min(own, 6)) + Array(repeating: true, count: dictionary))
+            #expect(try store.hasOwnNewWords() == (own > 6))
+        }
+    }
+
+    @Test func dictionaryButtonGivesSixMore() throws {
+        // Своих нет, свои закончились, свои ещё остались: по кнопке всегда шесть словарных.
+        for own in [0, 6, 9] {
+            let store = try store(textbook: textbook)
+            try addOwn(own, to: store)
+            _ = try learn(store, now: at(1))
+            for press in 1...2 {
+                let extra = Extra(dictionary: try store.nextDictionaryPortion(now: at(1) + Double(press) * 1800))
+                #expect(try learn(store, now: at(1) + Double(press) * 1800, extra: extra) == Array(repeating: true, count: 6))
+                #expect(try learn(store, now: at(1) + Double(press) * 1800 + 900, extra: extra).isEmpty)
+            }
+        }
+    }
+
+    @Test func dictionaryButtonDoesNotSpendLessonLimit() throws {
+        let store = try store(textbook: textbook)
+        #expect(try learn(store, now: at(1), extra: Extra(dictionary: 8)).count == 8)
+        try addOwn(9, to: store)
+        #expect(try learn(store, now: at(1) + 1800, extra: Extra(dictionary: 8)) == Array(repeating: false, count: 4))
+    }
+
+    @Test func unstartedDictionaryWordsAreDropped() throws {
+        let store = try store(textbook: textbook)
+        let started = try #require(try store.next(now: at(1)))
+        try store.answer(started, .good, now: at(1))
+        let known = try #require(try store.next(now: at(1)))
+        try store.markKnown(known, now: at(1))
+        let own = try store.add(draft("בלהבלה", "ерунда"))
+        let waiting = store.insert(WordDraft(lemma: dictionary.frequent(limit: 3000)[2000], dictionary: dictionary), source: .frequency, now: at(1))
+        waiting.verifiedRaw = Verification.llm.rawValue
+        let edited = store.insert(WordDraft(lemma: dictionary.frequent(limit: 3000)[2001], dictionary: dictionary), source: .frequency, now: at(1))
+        edited.verifiedRaw = Verification.user.rawValue
+        try store.context.save()
+        try store.dropUnstartedDictionaryWords()
+        #expect(Set(try words(store).map(\.id)) == [started.word!.id, known.word!.id, own.id, edited.id])
+        // Убранное слово не считается удалённым человеком и может прийти снова.
+        #expect(try store.context.fetchCount(FetchDescriptor<RemovedLemma>()) == 0)
     }
 
     @Test func ownWordsComeFirst() throws {
@@ -160,7 +238,7 @@ struct DictionaryTests {
         try store.delete(word)
         _ = try store.next(now: at(1))
         #expect(!(try words(store).contains { $0.plain == "קיר" }))
-        #expect(try store.context.fetchCount(FetchDescriptor<Card>()) == 6)
+        #expect(try store.context.fetchCount(FetchDescriptor<Card>()) == 1)
     }
 
     @Test func editKeepsUserVersion() throws {
@@ -180,13 +258,14 @@ struct DictionaryTests {
 
     @Test func knownDoesNotSpendLimit() throws {
         let store = try store(textbook: textbook)
+        try addOwn(25, to: store)
         for _ in 0..<20 {
             let card = try #require(try store.next(now: at(1)))
             try store.markKnown(card, now: at(1))
         }
         #expect(try store.progress(now: at(1)).newWords == 0)
         #expect(try store.next(now: at(1))?.state.status == .new)
-        #expect(try words(store).count == 26)
+        #expect(try words(store).count == 25)
     }
 
     @Test func knownLadderGrowsReturnsAndUndoes() throws {
@@ -256,9 +335,10 @@ struct DictionaryTests {
     /// «Ещё 6 слов»: новая порция сверх лимита, а на следующий день снова шесть.
     @Test func extraPortionGoesOverDailyLimit() throws {
         let store = try store()
+        try addOwn(30, to: store)
         func learn(from start: Date, extra: Int) throws -> Int {
             var now = start, new = 0
-            while let card = try store.next(now: now, extra: extra), new < 50 {
+            while let card = try store.next(now: now, extra: Extra(words: extra)), new < 50 {
                 if card.state.status == .new, card.type == .recognize { new += 1 }
                 try store.answer(card, .good, now: now)
                 now += 60
@@ -277,13 +357,14 @@ struct DictionaryTests {
         let new = QueueItem(id: UUID(), type: .recognize, state: CardState(), source: .course, lessonDate: now, rank: nil, createdAt: now)
         var progress = DayProgress(seen: Set((0..<Config.cardsPerDay).map { _ in UUID() }))
         #expect(Queue.next([new], progress: progress, now: now, day: day) == nil)
-        progress.extra = 1
+        progress.extra.words = 1
         #expect(Queue.next([new], progress: progress, now: now, day: day) == new.id)
     }
 
     /// Шесть новых слов, и на сегодня всё: после «Помню» слово ждёт 10 минут, после «Не помню» возвращается сразу.
     @Test func rememberedWordWaitsForgottenReturns() throws {
         let store = try store()
+        try addOwn(6, to: store)
         var now = Date(timeIntervalSince1970: 1_800_000_000), shown: [UUID] = []
         while let card = try store.next(now: now), shown.count < 30 {
             let first = shown.isEmpty

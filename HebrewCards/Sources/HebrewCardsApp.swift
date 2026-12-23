@@ -15,6 +15,7 @@ struct HebrewCardsApp: App {
         let dictionary = Bundle.main.url(forResource: "dictionary", withExtension: "sqlite").flatMap(WordDictionary.init)
         let store = Store(container: container, dictionary: dictionary, textbook: Self.textbook(),
                           lessonsFolder: Store.appFolder?.appending(path: "Lessons"))
+        try? store.dropUnstartedDictionaryWords()
         try? store.linkWords()
         session = Session(store: store)
     }

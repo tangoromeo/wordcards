@@ -7,7 +7,12 @@ public enum WordKind: String, Codable, CaseIterable, Sendable {
 
 public enum Gender: String, Codable, Sendable { case masculine, feminine }
 
-public enum WordSource: String, Codable, Sendable { case course, textbook, frequency, manual }
+public enum WordSource: String, Codable, Sendable {
+    case course, textbook, frequency, manual
+
+    /// Слово добавило приложение, а не урок и не человек.
+    public var isDictionary: Bool { self == .textbook || self == .frequency }
+}
 
 public enum Verification: String, Codable, Sendable { case dictionary, user, llm }
 

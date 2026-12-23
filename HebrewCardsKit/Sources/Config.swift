@@ -6,6 +6,8 @@ public enum Config {
 
     public static let newWordsPerDay = 6
     public static let cardsPerDay = 40
+    /// Сколько слов из учебника и частотного словаря приложение добавляет само, в пределах новых за день.
+    public static let dictionaryWordsPerDay = 2
 
     /// Пороги стабильности карточки `recognize`, дни.
     public static let recallAppears = 21.0

@@ -39,6 +39,14 @@ struct WidgetTests {
         #expect(Set(try store.widgetWords(now: now).items.map(\.text)) == Set(letters.prefix(8).map { "\($0)ר" }))
     }
 
+    @Test func lessonWordsBeforeDictionary() throws {
+        for i in 0..<8 { try add("\(Array("אבגדהוזח")[i])ר", stability: 1).sourceRaw = WordSource.frequency.rawValue }
+        for word in ["קיר", "עץ", "בית"] { try add(word, stability: 50) }
+        let shown = Set(try store.widgetWords(now: now).items.map(\.text))
+        #expect(shown.count == 8)
+        #expect(shown.isSuperset(of: ["קיר", "עץ", "בית"]))
+    }
+
     @Test func onlyWordsInWork() throws {
         try add("ידוע", status: .known)
         try add("חדש", status: .new)

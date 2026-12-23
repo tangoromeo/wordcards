@@ -52,18 +52,21 @@ public struct WidgetWords: Codable, Equatable, Sendable {
 }
 
 extension Store {
-    /// Слова в работе, которые ближе всего к забыванию.
+    /// Слова в работе, которые ближе всего к забыванию. Словарные только если своих не хватает.
     public func widgetWords(now: Date = .now) throws -> WidgetWords {
         let type = CardType.recognize.rawValue
         let active = try context.fetch(FetchDescriptor<Card>(predicate: #Predicate { $0.typeRaw == type }))
             .map { ($0, $0.state) }
             .filter { $0.1.status == .active && $0.1.memory != nil }
-            .map { card, state in
-                (card: card, due: state.due ?? .distantPast, recall: FSRS.retrievability(
-                    stability: state.memory!.stability, elapsedDays: state.lastReview.map { day.days(from: $0, to: now) } ?? 0))
+            .map { card, state -> (card: Card, due: Date, recall: Double) in
+                let elapsed = state.lastReview.map { day.days(from: $0, to: now) } ?? 0
+                let recall = FSRS.retrievability(stability: state.memory!.stability, elapsedDays: elapsed)
+                return (card, state.due ?? .distantPast, recall)
             }
             .sorted { ($0.recall, $0.due) < ($1.recall, $1.due) }
-        let items = active.lazy.compactMap { item -> WidgetWords.Item? in
+        let own = active.filter { $0.card.word?.source.isDictionary == false }
+        let rest = active.filter { $0.card.word?.source.isDictionary == true }
+        let items = (own + rest).lazy.compactMap { item -> WidgetWords.Item? in
             guard let word = item.card.word, word.needsCheck == nil else { return nil }
             return WidgetWords.Item(card: item.card.id, text: word.front)
         }
