@@ -36,9 +36,10 @@ struct WordView: View {
         Group {
             if let item {
                 Text(hebrew(item.text))
-                    .font(.system(size: 38, weight: .semibold))
-                    .minimumScaleFactor(0.4)
+                    .font(.system(size: 60, weight: .semibold))
+                    .minimumScaleFactor(0.3)
                     .lineLimit(1)
+                    .multilineTextAlignment(.center)
                     .environment(\.layoutDirection, .rightToLeft)
             } else {
                 Text("Сфотографируй страницу")
@@ -47,7 +48,7 @@ struct WordView: View {
                     .minimumScaleFactor(0.7)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         .containerBackground(.clear, for: .widget)
         .widgetURL(item?.url)
     }
