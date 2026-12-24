@@ -34,7 +34,7 @@ struct SettingsView: View {
                     }
                     if isChecking { ProgressView() } else if let result { Text(result) }
                 } header: { Text("API-ключ OpenRouter") } footer: {
-                    Text("Каждая страница оплачивается с вашего счёта OpenRouter. Ключ хранится в Keychain этого телефона. Фото уроков идут через OpenRouter в Anthropic, там они могут храниться до 30 дней.")
+                    Text("Каждая страница и каждое слово, найденное через нейросеть, оплачиваются с вашего счёта OpenRouter. Ключ хранится в Keychain этого телефона. Фото уроков идут через OpenRouter в Anthropic, там они могут храниться до 30 дней. При поиске слова уходит только само слово.")
                 }
                 Section("Модель") {
                     Picker("Модель", selection: $model) {

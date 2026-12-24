@@ -127,6 +127,55 @@ struct DictionaryTests {
         #expect(dictionary.search("' or 1=1").isEmpty)
     }
 
+    @Test func searchTreatsYoAsYe() {
+        #expect(dictionary.search("пес").contains { $0.plain == "כלב" })
+        #expect(dictionary.search("пёс").contains { $0.plain == "כלב" })
+    }
+
+    // MARK: Русское слово через нейросеть
+
+    func option(_ hebrew: String, _ vocalized: String, _ ru: String, en: [String], kind: WordKind = .noun) -> WordLookup.Option {
+        WordLookup.Option(hebrew: hebrew, vocalized: vocalized, kind: kind, ru: ru, en: en)
+    }
+
+    @Test func lookupTakesHebrewFromDictionary() throws {
+        let store = try store()
+        let drafts = dictionary.drafts(WordLookup(options: [
+            option("מקרר", "מְקָרֵר", "холодильник", en: ["fridge", "refrigerator"]),
+            option("מקרר", "מְקָרֵר", "холодильник", en: ["refrigerator"]),
+            option("טירה", "טִירָה", "замок (крепость)", en: ["castle"]),
+            // Такого слова в справочнике нет.
+            option("קרקרקר", "קַרְקַרְקָר", "холодильник", en: ["fridge"]),
+        ]))
+        #expect(drafts.map(\.ru) == ["холодильник", "замок (крепость)"])
+        #expect(drafts.first?.hebrew == "מְקָרֵר")
+        #expect(drafts.allSatisfy { $0.lemmaRef != nil && !$0.translit.isEmpty })
+        let word = try store.add(try #require(drafts.first))
+        #expect(word.plain == "מקרר" && word.lemmaRef == drafts.first?.lemmaRef)
+        #expect(throws: StoreError.duplicate) { try store.add(drafts[0]) }
+    }
+
+    /// ספר это и книга, и парикмахер: выбирают огласовка и значение.
+    @Test func lookupTellsHomographsApart() {
+        let drafts = dictionary.drafts(WordLookup(options: [
+            option("ספר", "סַפָּר", "парикмахер", en: ["barber", "hairdresser"]), option("ספר", "סֵפֶר", "книга", en: ["book"]),
+            option("כותב", "כּוֹתֵב", "писать", en: ["to write"], kind: .verb),
+        ]))
+        #expect(drafts.map(\.hebrew) == ["סַפָּר", "סֵפֶר", "כּוֹתֵב"])
+    }
+
+    @Test func lookupRequest() throws {
+        #expect(WordLookup.query(" холодильник ") == "холодильник")
+        for bad in ["", "я", "מקרר", "123", String(repeating: "слово ", count: 20)] { #expect(WordLookup.query(bad) == nil) }
+        let body = try LessonRequest.body(model: .opus, word: "замок")
+        let json = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        #expect((json["provider"] as? [String: Any])?["only"] as? [String] == ["anthropic"])
+        let text = #"{"options":[{"hebrew":"טירה","vocalized":"טִירָה","kind":"noun","ru":"замок","en":["castle"]}]}"#
+        let data = try JSONSerialization.data(withJSONObject: ["stop_reason": "end_turn", "content": [["type": "text", "text": text]]])
+        #expect(try LessonRequest.parseLookup(data, status: 200).options.count == 1)
+        #expect(throws: LessonFailure.badKey) { try LessonRequest.parseLookup(Data(), status: 401) }
+    }
+
     // MARK: Слова сами попадают в очередь
 
     @Test func textbookThenFrequencyWithoutTyping() throws {

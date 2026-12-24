@@ -9,9 +9,15 @@ struct DictionaryView: View {
     @State private var words: [Word] = []
     @State private var query = ""
     @State private var found: [Lemma] = []
+    @State private var lookup = Lookup.idle
+    @State private var lookupTask: Task<Void, Never>?
     @State private var form: WordFormView.Mode?
     @State private var error: String?
     @Environment(\.dismiss) private var dismiss
+
+    private enum Lookup {
+        case idle, loading, found([WordDraft]), failed(LessonFailure)
+    }
 
     var body: some View {
         NavigationStack {
@@ -42,6 +48,7 @@ struct DictionaryView: View {
                         }
                     }
                 }
+                if let word = WordLookup.query(query) { neural(word) }
                 Section {
                     Button("Ввести слово вручную") { form = .new(typed) }
                 } footer: {
@@ -62,21 +69,76 @@ struct DictionaryView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() } }
             }
             .sheet(isPresented: $showsSettings) { SettingsView(importer: importer) }
-            .onChange(of: query) { found = store.dictionary?.search(query) ?? [] }
+            .onChange(of: query) {
+                found = store.dictionary?.search(query) ?? []
+                stopLookup()
+            }
+            .onDisappear(perform: stopLookup)
             .onAppear(perform: load)
             .sheet(item: $form, onDismiss: load) { WordFormView(store: store, mode: $0) }
             .alert(error ?? "", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {}
         }
     }
 
+    /// Запрос платный, поэтому только по кнопке.
+    private func neural(_ word: String) -> some View {
+        Section {
+            switch lookup {
+            case .idle:
+                Button("Найти через нейросеть", systemImage: "sparkle.magnifyingglass") { ask(word) }
+            case .loading:
+                HStack(spacing: 12) {
+                    ProgressView()
+                    Text("Ищу «\(word)»").foregroundStyle(Color.muted)
+                }
+            case .found(let drafts) where drafts.isEmpty:
+                Text("В справочнике такого слова нет. Его можно ввести вручную.")
+            case .found(let drafts):
+                ForEach(drafts, id: \.lemmaRef) { draft in
+                    let isMine = words.contains { $0.lemmaRef == draft.lemmaRef }
+                    Button { add(draft) } label: {
+                        HStack {
+                            WordRow(hebrew: draft.hebrew, reading: draft.translit.isEmpty ? nil : draft.translit, ru: draft.ru)
+                            Image(systemName: isMine ? "checkmark" : "plus.circle").foregroundStyle(isMine ? Color.muted : Color.link)
+                        }
+                    }
+                    .disabled(isMine)
+                    .accessibilityHint(isMine ? "Уже в моих словах" : "Добавить")
+                }
+            case .failed(let failure):
+                Text(failure == .network ? "Нет связи с сервисом" : failure == .unreadable ? "Не удалось разобрать ответ" : failure.text)
+                if failure.needsSettings { Button("Открыть настройки") { showsSettings = true } }
+                Button("Повторить") { ask(word) }
+            }
+        } footer: {
+            if case .found(let drafts) = lookup, !drafts.isEmpty {
+                Text("Перевод подобрала нейросеть, иврит и огласовки из справочника.")
+            }
+        }
+    }
+
+    private func ask(_ word: String) {
+        lookup = .loading
+        lookupTask = Task {
+            let result: Lookup
+            do throws(LessonFailure) { result = .found(try await importer.lookUp(word)) } catch { result = .failed(error) }
+            if !Task.isCancelled { lookup = result }
+        }
+    }
+
+    private func stopLookup() {
+        lookupTask?.cancel()
+        lookup = .idle
+    }
+
     private var mine: [Word] {
-        let text = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let text = Self.fold(query.trimmingCharacters(in: .whitespacesAndNewlines))
         guard !text.isEmpty else { return words }
         let plain = Hebrew.plain(text)
         return words.filter { word in
             Hebrew.hasLetters(text)
                 ? word.plain.contains(plain) || word.forms.contains { $0.plain.contains(plain) }
-                : word.ru.contains { $0.lowercased().contains(text) } || Self.sound(word.translit ?? "").contains(Self.sound(text))
+                : word.ru.contains { Self.fold($0).contains(text) } || Self.sound(word.translit ?? "").contains(Self.sound(text))
         }
     }
 
@@ -92,6 +154,8 @@ struct DictionaryView: View {
         return draft
     }
 
+    private static func fold(_ text: String) -> String { text.lowercased().replacingOccurrences(of: "ё", with: "е") }
+
     private static func sound(_ text: String) -> String {
         text.lowercased().replacingOccurrences(of: "\u{301}", with: "").replacingOccurrences(of: "э", with: "е")
     }
@@ -102,7 +166,10 @@ struct DictionaryView: View {
 
     private func add(_ lemma: Lemma) {
         guard let dictionary = store.dictionary else { return }
-        let draft = WordDraft(lemma: lemma, dictionary: dictionary)
+        add(WordDraft(lemma: lemma, dictionary: dictionary))
+    }
+
+    private func add(_ draft: WordDraft) {
         guard draft.isValid else {
             form = .new(draft)
             return

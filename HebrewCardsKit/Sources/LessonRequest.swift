@@ -42,33 +42,49 @@ public enum LessonRequest {
         }
         let sizes = pages.enumerated().map { "Image \($0 + 1): \($1.width)x\($1.height) pixels." }
         content.append(["type": "text", "text": text.map { "Pasted text:\n\n" + $0 } ?? sizes.joined(separator: "\n")])
-        return try JSONSerialization.data(withJSONObject: [
+        return try body(model: model, system: LessonReply.prompt, content: content, schema: LessonReply.schema, effort: "medium", maxTokens: 32000)
+    }
+
+    /// Одно русское слово. Уходит только оно само.
+    public static func body(model: LessonModel, word: String) throws -> Data {
+        try body(model: model, system: WordLookup.prompt, content: [["type": "text", "text": word]],
+                 schema: WordLookup.schema, effort: "low", maxTokens: 8000)
+    }
+
+    private static func body(
+        model: LessonModel, system: String, content: [[String: Any]], schema: [String: Any], effort: String, maxTokens: Int
+    ) throws -> Data {
+        try JSONSerialization.data(withJSONObject: [
             "model": model.rawValue,
-            "max_tokens": 32000,
+            "max_tokens": maxTokens,
             // Только сам Anthropic: иначе фото может уйти к другому хостингу той же модели.
             "provider": ["only": ["anthropic"], "require_parameters": true],
-            "system": LessonReply.prompt,
+            "system": system,
             "messages": [["role": "user", "content": content]],
-            "output_config": ["effort": "medium", "format": ["type": "json_schema", "schema": LessonReply.schema]],
+            "output_config": ["effort": effort, "format": ["type": "json_schema", "schema": schema]],
         ])
     }
 
     public static func parse(_ data: Data, status: Int) throws(LessonFailure) -> LessonReply {
-        guard status == 200 else { throw failure(data, status: status) }
-        // OpenRouter может вернуть ошибку и с кодом 200.
-        if let code = problem(data)?.status { throw failure(data, status: code) }
-        struct Message: Decodable {
-            struct Block: Decodable { var type: String; var text: String? }
-            var stop_reason: String?
-            var content: [Block]
-        }
-        guard let message = try? JSONDecoder().decode(Message.self, from: data), message.stop_reason == "end_turn",
-              let text = message.content.last(where: { $0.type == "text" })?.text,
-              var reply = try? JSONDecoder().decode(LessonReply.self, from: Data(text.utf8))
-        else { throw .unreadable }
+        var reply: LessonReply = try answer(data, status: status)
         reply.items.removeAll { !Hebrew.hasLetters($0.hebrew) }
         reply.sentences.removeAll { !Hebrew.hasLetters($0.hebrew) }
         if reply.items.isEmpty && reply.sentences.isEmpty { throw .empty }
+        return reply
+    }
+
+    public static func parseLookup(_ data: Data, status: Int) throws(LessonFailure) -> WordLookup {
+        try answer(data, status: status)
+    }
+
+    private static func answer<T: Decodable>(_ data: Data, status: Int) throws(LessonFailure) -> T {
+        guard status == 200 else { throw failure(data, status: status) }
+        // OpenRouter может вернуть ошибку и с кодом 200.
+        if let code = problem(data)?.status { throw failure(data, status: code) }
+        guard let message = try? JSONDecoder().decode(Message.self, from: data), message.stop_reason == "end_turn",
+              let text = message.content.last(where: { $0.type == "text" })?.text,
+              let reply = try? JSONDecoder().decode(T.self, from: Data(text.utf8))
+        else { throw .unreadable }
         return reply
     }
 
@@ -80,6 +96,12 @@ public enum LessonRequest {
         case 429, 500...599: .busy
         default: .other
         }
+    }
+
+    private struct Message: Decodable {
+        struct Block: Decodable { var type: String; var text: String? }
+        var stop_reason: String?
+        var content: [Block]
     }
 
     private struct Problem: Decodable {

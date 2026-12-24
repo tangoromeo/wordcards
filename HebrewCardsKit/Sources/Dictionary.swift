@@ -72,12 +72,13 @@ public final class WordDictionary {
                 """, [plain])
         }
         guard query.count > 1 else { return [] }
+        let ru = query.replacingOccurrences(of: "ё", with: "е")
         let sound = query.replacingOccurrences(of: "э", with: "е")
         return lemmas("""
-            where l.ru is not null and (l.ru like ?1 || '%' or l.ru like '% ' || ?1 || '%'
+            where l.ru is not null and (replace(l.ru, 'ё', 'е') like ?1 || '%' or replace(l.ru, 'ё', 'е') like '% ' || ?1 || '%'
                or replace(replace(l.reading, char(769), ''), 'э', 'е') like ?2 || '%')
-            order by not (l.ru = ?1 or l.ru like ?1 || ',%' or l.ru like ?1 || ';%'), l.rank is null, l.rank limit \(limit)
-            """, [query, sound])
+            order by not (replace(l.ru, 'ё', 'е') = ?1 or replace(l.ru, 'ё', 'е') like ?1 || ',%' or replace(l.ru, 'ё', 'е') like ?1 || ';%'), l.rank is null, l.rank limit \(limit)
+            """, [ru, sound])
     }
 
     /// Частые слова с переводом. Служебные отдельно не показываются (ТЗ, раздел 4).

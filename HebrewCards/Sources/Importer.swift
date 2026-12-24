@@ -63,6 +63,18 @@ final class Importer {
         do { try send(lesson, pages: pages) } catch { notice = Notice(text: "Не удалось отправить") }
     }
 
+    /// Варианты перевода русского слова, найденные в справочнике. Пусто: таких слов в нём нет.
+    func lookUp(_ word: String) async throws(LessonFailure) -> [WordDraft] {
+        guard let dictionary = store.dictionary else { throw .other }
+        guard let key = Keychain.apiKey else { throw .noKey }
+        var request = LessonRequest.upload(key: key)
+        guard let body = try? LessonRequest.body(model: Self.model, word: word) else { throw .other }
+        request.httpBody = body
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              let status = (response as? HTTPURLResponse)?.statusCode else { throw .network }
+        return dictionary.drafts(try LessonRequest.parseLookup(data, status: status))
+    }
+
     /// Ключ появился или сменился: разобрать всё, что его ждало.
     func settingsChanged() {
         guard Keychain.apiKey != nil else { return }
