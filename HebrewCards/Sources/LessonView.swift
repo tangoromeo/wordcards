@@ -46,6 +46,8 @@ struct LessonView: View {
     @State private var showsSettings = false
     @State private var error: String?
     @State private var isRemoved = false
+    /// Ответа нет дольше обычного.
+    @State private var isSlow = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -68,14 +70,28 @@ struct LessonView: View {
         }
     }
 
+    private var resend: some View { Button("Повторить") { Task { await importer.resend(lesson) } } }
+
     @ViewBuilder private var content: some View {
         if lesson.status != .done {
             Section {
                 Text(lesson.state)
+                if let sent = importer.sentAt(lesson) {
+                    LabeledContent("Отправлено", value: sent.formatted(date: .omitted, time: .shortened))
+                        .task(id: sent) {
+                            isSlow = false
+                            try? await Task.sleep(for: .seconds(max(0, sent.addingTimeInterval(Importer.slow).timeIntervalSinceNow)))
+                            if !Task.isCancelled { isSlow = true }
+                        }
+                    if lesson.attempts > 1 { Text("Первый ответ не разобрался, фото отправлено ещё раз") }
+                    if isSlow { resend }
+                }
                 if lesson.status == .failed {
                     if lesson.failure?.needsSettings == true { Button("Открыть настройки") { showsSettings = true } }
-                    Button("Повторить") { importer.retry(lesson) }
+                    resend
                 }
+            } footer: {
+                Text("После «Повторить» не закрывайте приложение, пока урок не разберётся.")
             }
         }
         ForEach(lesson.waiting) { word in

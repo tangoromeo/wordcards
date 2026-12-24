@@ -107,9 +107,12 @@ struct StudyView: View {
                 if !Task.isCancelled, importer.notice?.id == notice.id { importer.notice = nil }
             }
         } else if importer.active > 0 {
-            HStack(spacing: 8) {
-                ProgressView()
-                Text("Разбираю урок").font(.callout).foregroundStyle(Color.muted)
+            Button { lesson = importer.sending } label: {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("Разбираю урок").font(.callout).foregroundStyle(Color.muted)
+                }
+                .frame(minHeight: 48)
             }
             .accessibilityElement(children: .combine)
         }

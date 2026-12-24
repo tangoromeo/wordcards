@@ -22,6 +22,12 @@ final class Importer {
     @ObservationIgnored private let uploader = Uploader()
     @ObservationIgnored private let monitor = NWPathMonitor()
     @ObservationIgnored private var isOnline = true
+    @ObservationIgnored private var watcher: Task<Void, Never>?
+
+    /// Сколько ждать ответа на отправленное фото. Обычно хватает двух-трёх минут.
+    nonisolated static let patience: TimeInterval = 10 * 60
+    /// Когда урок уже предлагает повторить самому.
+    static let slow: TimeInterval = 3 * 60
 
     static var model: LessonModel {
         get { UserDefaults.standard.string(forKey: "model").flatMap(LessonModel.init) ?? .opus }
@@ -57,10 +63,49 @@ final class Importer {
         }
     }
 
-    func retry(_ lesson: Lesson) {
+    /// Повтор по кнопке, в том числе вместо зависшей отправки. Идёт обычным соединением, а не фоновым.
+    func resend(_ lesson: Lesson) async {
+        // Метка новой отправки та же, поэтому старую сначала снимаем.
+        await uploader.cancel(label(lesson))
+        guard lesson.modelContext != nil, lesson.status != .done else { return }
+        retry(lesson, isDirect: true)
+    }
+
+    /// Когда ушла текущая отправка: тело запроса хранится до ответа.
+    func sentAt(_ lesson: Lesson) -> Date? {
+        guard lesson.status == .sending, let body = store.folder(lesson)?.appending(path: "body.json") else { return nil }
+        return try? FileManager.default.attributesOfItem(atPath: body.path)[.modificationDate] as? Date
+    }
+
+    var sending: Lesson? { ((try? store.lessons()) ?? []).first { $0.status == .sending } }
+
+    /// Сервер принял фото и молчит: сама система такой запрос не закончит никогда.
+    private func watch() {
+        guard active > 0, watcher == nil else { return }
+        watcher = Task {
+            // Со второго раза: после пробуждения готовый ответ должен успеть прийти.
+            var overdue: Set<String> = []
+            while active > 0 {
+                try? await Task.sleep(for: .seconds(15))
+                var late: Set<String> = []
+                for lesson in (try? store.lessons()) ?? [] where lesson.status == .sending {
+                    let label = label(lesson)
+                    guard let sent = sentAt(lesson), Date.now.timeIntervalSince(sent) > Self.patience, await uploader.isSent(label) else { continue }
+                    late.insert(label)
+                    guard overdue.contains(label) else { continue }
+                    await uploader.cancel(label)
+                    if lesson.modelContext != nil, lesson.status == .sending, self.label(lesson) == label { fail(lesson, .silent) }
+                }
+                overdue = late
+            }
+            watcher = nil
+        }
+    }
+
+    func retry(_ lesson: Lesson, isDirect: Bool = false) {
         lesson.attempts = 0
         let pages = (1...max(1, lesson.pages)).compactMap { store.photo(lesson, page: $0) }.compactMap(LessonPage.init(photo:))
-        do { try send(lesson, pages: pages) } catch { notice = Notice(text: "Не удалось отправить") }
+        do { try send(lesson, pages: pages, isDirect: isDirect) } catch { notice = Notice(text: "Не удалось отправить") }
     }
 
     /// Варианты перевода русского слова, найденные в справочнике. Пусто: таких слов в нём нет.
@@ -91,7 +136,7 @@ final class Importer {
 
     func drain() async { await uploader.drain() }
 
-    private func send(_ lesson: Lesson, pages: [LessonPage]) throws {
+    private func send(_ lesson: Lesson, pages: [LessonPage], isDirect: Bool = false) throws {
         notice = nil
         guard let key = Keychain.apiKey else { return fail(lesson, .noKey) }
         guard let body = store.folder(lesson)?.appending(path: "body.json") else { return fail(lesson, .other) }
@@ -101,7 +146,7 @@ final class Importer {
             .write(to: body, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         lesson.attempts += 1
         try store.setStatus(lesson, .sending)
-        uploader.send(LessonRequest.upload(key: key), body: body, label: label(lesson))
+        uploader.send(LessonRequest.upload(key: key), body: body, label: label(lesson), isDirect: isDirect)
         count()
         if !isOnline { notice = Notice(text: "Сохранено, разберу, когда появится сеть") }
     }
@@ -116,10 +161,12 @@ final class Importer {
         do {
             let reply = try LessonRequest.parse(data, status: status)
             let added = try store.apply(reply, to: lesson)
+            RequestLog.add("\(RequestLog.short(label)) разобрано, слов \(reply.items.count)")
             notice = Notice(text: added > 0 ? "Добавлено \(added)" : "Новых слов нет", lesson: lesson.id)
             count()
             onApplied()
         } catch LessonFailure.unreadable where lesson.attempts < 2 {
+            RequestLog.add("\(RequestLog.short(label)) ответ не разобрался, отправляю ещё раз")
             let pages = (1...max(1, lesson.pages)).compactMap { store.photo(lesson, page: $0) }.compactMap(LessonPage.init(photo:))
             do { try send(lesson, pages: pages) } catch { fail(lesson, .other) }
         } catch {
@@ -128,6 +175,8 @@ final class Importer {
     }
 
     private func fail(_ lesson: Lesson, _ failure: LessonFailure) {
+        RequestLog.add("\(RequestLog.short(label(lesson))) отказ: \(failure.rawValue)")
+        if let body = store.folder(lesson)?.appending(path: "body.json") { try? FileManager.default.removeItem(at: body) }
         try? store.setStatus(lesson, .failed, failure: failure)
         notice = Notice(text: failure.text, lesson: lesson.id, failure: failure)
         count()
@@ -140,10 +189,15 @@ final class Importer {
         let pending = await uploader.pending()
         // Ответы, пришедшие без нас, система отдаёт сразу после подключения.
         try? await Task.sleep(for: .seconds(5))
-        for lesson in (try? store.lessons()) ?? [] where lesson.status == .sending && !pending.contains(label(lesson)) {
+        // За эти секунды человек мог отправить новый урок.
+        let known = pending.union(await uploader.pending())
+        for lesson in (try? store.lessons()) ?? [] where lesson.status == .sending && !known.contains(label(lesson)) {
             fail(lesson, .network)
         }
     }
 
-    private func count() { active = ((try? store.lessons()) ?? []).count { $0.status == .sending } }
+    private func count() {
+        active = ((try? store.lessons()) ?? []).count { $0.status == .sending }
+        watch()
+    }
 }

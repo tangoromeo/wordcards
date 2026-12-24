@@ -72,7 +72,7 @@ public final class Lesson {
 }
 
 public enum LessonFailure: String, Error, Sendable {
-    case noKey, badKey, noMoney, noModel, busy, empty, unreadable, network, other
+    case noKey, badKey, noMoney, noModel, busy, empty, unreadable, network, silent, other
 
     /// Чинится в настройках, а не повтором.
     public var needsSettings: Bool { self == .noKey || self == .badKey || self == .noModel }
@@ -87,6 +87,7 @@ public enum LessonFailure: String, Error, Sendable {
         case .empty: "Не нашёл слов"
         case .unreadable: "Не удалось разобрать страницу"
         case .network: "Не удалось отправить фото"
+        case .silent: "Сервис не ответил"
         case .other: "Сервис ответил ошибкой"
         }
     }
