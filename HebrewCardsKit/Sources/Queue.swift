@@ -94,7 +94,8 @@ public enum Queue {
 
             // 4. Новая сторона знакомого слова (русский → иврит), лимит новых слов не тратит.
             let sides = items.filter { $0.state.status == .new && $0.type != .recognize && due($0) <= now }
-            if let card = sides.min(by: { due($0) < due($1) }) { return card.id }
+            // В один день сначала само слово, потом фраза с ним.
+            if let card = sides.min(by: { (due($0), $0.type == .recall ? 0 : 1) < (due($1), $1.type == .recall ? 0 : 1) }) { return card.id }
 
             // 5. Новые слова: свои, потом учебник, потом частотный словарь.
             // Среди своих последний урок первым, внутри урока частые раньше.

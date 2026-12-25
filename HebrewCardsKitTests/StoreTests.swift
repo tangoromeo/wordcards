@@ -187,6 +187,18 @@ struct StoreTests {
         #expect(word.card(.recall) == nil)
     }
 
+    /// Порог 7 дней (решение пользователя 2026-12-25).
+    @Test func recallThresholdIsSevenDays() throws {
+        #expect(Config.recallAppears == 7)
+        let word = try add("קיר")
+        setReview(word, stability: 5, last: at(1, 10), due: at(6, 4))
+        let log = try store.answer(word.card(.recognize)!, .good, now: at(6, 10))
+        #expect((7..<21).contains(word.card(.recognize)!.state.memory!.stability))
+        #expect(word.card(.recall)?.state.due == store.day.start(of: at(6, 10), plusDays: 1))
+        _ = try store.undo(log)
+        #expect(word.card(.recall) == nil)
+    }
+
     @Test func undoRestoresEverything() throws {
         let word = try add("קיר")
         let card = word.card(.recognize)!

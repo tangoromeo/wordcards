@@ -113,7 +113,12 @@ struct PhraseTests {
         let card = try #require(wall.card(.phrase))
         #expect(card.state.due == store.day.start(of: at(7), plusDays: 1))
         #expect(try store.next(now: at(7, 13))?.id != card.id)
+        // В тот же день приходит и русская сторона: сначала она, потом фраза.
+        let recall = try #require(try store.next(now: at(8)))
+        #expect(recall.type == .recall)
+        let answer = try store.answer(recall, .good, now: at(8))
         #expect(try store.next(now: at(8))?.id == card.id)
+        _ = try store.undo(answer)
         _ = try store.undo(log)
         #expect(wall.card(.phrase) == nil)
     }

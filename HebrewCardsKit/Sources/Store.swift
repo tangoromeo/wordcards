@@ -398,8 +398,9 @@ public final class Store {
         card.state = log.previous
         if card.type == .recognize, let word = card.word { dropPhrase(createdBy: log, of: word) }
         context.delete(log)
-        if card.type == .recognize, (card.state.memory?.stability ?? 0) < Config.recallAppears,
-           let recall = card.word?.card(.recall), recall.state.status == .new {
+        // Русская сторона заводится на день позже ответа: по сроку видно, что её завёл именно он.
+        if card.type == .recognize, let recall = card.word?.card(.recall), recall.state.status == .new,
+           recall.state.due == day.start(of: log.date, plusDays: 1) {
             context.delete(recall)
         }
         try save()
