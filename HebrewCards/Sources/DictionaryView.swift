@@ -1,7 +1,7 @@
 import HebrewCardsKit
 import SwiftUI
 
-/// Свои слова, поиск по справочнику, правка и удаление.
+/// Поиск по своим словам и справочнику, правка и удаление.
 struct DictionaryView: View {
     let importer: Importer
     private var store: Store { importer.store }
@@ -133,7 +133,8 @@ struct DictionaryView: View {
 
     private var mine: [Word] {
         let text = Self.fold(query.trimmingCharacters(in: .whitespacesAndNewlines))
-        guard !text.isEmpty else { return words }
+        // Без запроса весь список не показываем: он длинный, а нужное слово быстрее найти.
+        guard !text.isEmpty else { return [] }
         let plain = Hebrew.plain(text)
         return words.filter { word in
             Hebrew.hasLetters(text)
