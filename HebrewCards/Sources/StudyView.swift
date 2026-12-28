@@ -50,7 +50,10 @@ struct StudyView: View {
         }
         .onChange(of: scenePhase) {
             if scenePhase == .active { session.resume() }
-            if scenePhase == .background { session.updateWidget() }
+            if scenePhase == .background {
+                session.updateWidget()
+                session.importer.cloud.save(session.store)
+            }
         }
         .onOpenURL { url in
             guard let id = WidgetWords.card(from: url) else { return }
@@ -61,6 +64,11 @@ struct StudyView: View {
         }
         .alert(session.error ?? "", isPresented: Binding(
             get: { session.error != nil }, set: { if !$0 { session.error = nil } })) {}
+        .alert("Вернуть карточки из iCloud?", isPresented: Binding(
+            get: { session.offered != nil }, set: { if !$0 { session.offered = nil } }), presenting: session.offered) { copy in
+            Button("Вернуть") { session.restore(copy) }
+            Button("Не сейчас", role: .cancel) {}
+        } message: { Text("Копия от \($0.date.formatted(date: .long, time: .shortened)). Вернуть её можно и позже, в настройках.") }
     }
 
     private var toolbar: some View {

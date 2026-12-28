@@ -20,6 +20,8 @@ final class Session {
     /// Вопрос фразой на карточке `phrase`.
     private(set) var phrase: Phrase?
     var error: String?
+    /// Приложение только что установлено, а в iCloud есть копия.
+    var offered: CloudCopy?
     private var undoReveals = false
     private var checksInRow = 0
     /// Карточка с виджета: держится на экране, пока на неё не ответят.
@@ -32,6 +34,21 @@ final class Session {
         load()
         importer.onApplied = { [weak self] in self?.refresh() }
         importer.onRestore = { [weak self] archive in Task { await self?.restore(archive) } }
+        if (try? store.isUntouched()) == true { Task { await offerCopy() } }
+    }
+
+    private func offerCopy() async {
+        // Пока список копий шёл из сети, человек мог начать учиться.
+        guard let copy = await importer.cloud.latest(), (try? store.isUntouched()) == true else { return }
+        offered = copy
+    }
+
+    func restore(_ copy: CloudCopy) {
+        Task {
+            do { await restore(try await Task.detached { try copy.archive() }.value) } catch Archive.Failure.newer {
+                error = "Копия сделана в более новой версии приложения"
+            } catch { self.error = "Не удалось прочитать копию из iCloud. Попробуйте ещё раз в настройках." }
+        }
     }
 
     /// Заменить карточки содержимым файла.

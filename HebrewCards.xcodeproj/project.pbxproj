@@ -28,6 +28,8 @@
 		4472F194F6BB485125C8A89A /* Lesson.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E7337E6BB9465F835B74A3 /* Lesson.swift */; };
 		4A4CC8A617E14EDC9406DCF6 /* LessonPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E04FAB2A0176139A211FDF0 /* LessonPage.swift */; };
 		50DC475D8EC01EEE98BFF63F /* WordLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCBA28DF5576E31C455062FA /* WordLookup.swift */; };
+		50FD374D9F7D11B89DBFD6F7 /* CloudCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C42DBD5B9AF8D801B5052CB /* CloudCopy.swift */; };
+		53B828AAA3F108A873545F1F /* Cloud.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4CC9F8E4089246437039E3 /* Cloud.swift */; };
 		580CB76FDF53C9DF079B52E5 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = 779FB4186CF6D37DBA5189D2 /* Config.swift */; };
 		5C09B837E4A2852282176854 /* WordFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85C72919414697825E3945A5 /* WordFormView.swift */; };
 		5D39E4C58AB8D396F730A71B /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C7DDFD5E45F316313C55C84 /* Store.swift */; };
@@ -147,6 +149,7 @@
 		1D95054004641734FC0B7788 /* Similar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Similar.swift; sourceTree = "<group>"; };
 		2253D1BEC41F856B9819C0AD /* Uploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Uploader.swift; sourceTree = "<group>"; };
 		2AB5437B066F6A483EB078F0 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
+		2C42DBD5B9AF8D801B5052CB /* CloudCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudCopy.swift; sourceTree = "<group>"; };
 		2E88D58CEBD74D64ADD14260 /* StudyDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyDay.swift; sourceTree = "<group>"; };
 		388A8CA13F260624F2FA1E72 /* HebrewCards.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HebrewCards.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3DD8B55AD9C75F005E887DF0 /* FormsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormsView.swift; sourceTree = "<group>"; };
@@ -192,6 +195,7 @@
 		E9FF36A942092666A3F2A0CF /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		ED1C49AD02EB9ECF9B38906D /* StoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreTests.swift; sourceTree = "<group>"; };
 		F58AB0ADE226C347FE04FF25 /* Hebrew.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hebrew.swift; sourceTree = "<group>"; };
+		FE4CC9F8E4089246437039E3 /* Cloud.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cloud.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -237,6 +241,7 @@
 			isa = PBXGroup;
 			children = (
 				040A35339E95240D74052F6A /* Archive.swift */,
+				2C42DBD5B9AF8D801B5052CB /* CloudCopy.swift */,
 				779FB4186CF6D37DBA5189D2 /* Config.swift */,
 				45AE29BB05DAF94760640C6D /* Dictionary.swift */,
 				89473F020A44A3061870D440 /* FSRS.swift */,
@@ -320,6 +325,7 @@
 			children = (
 				0CB691078AC875F9235E5792 /* CaptureButton.swift */,
 				8AA04493B3CF5F988420DAEC /* CheckView.swift */,
+				FE4CC9F8E4089246437039E3 /* Cloud.swift */,
 				01DD8C0A2D58644BD856B64B /* DictionaryView.swift */,
 				3DD8B55AD9C75F005E887DF0 /* FormsView.swift */,
 				645793695F93FA9918D373DD /* HebrewCardsApp.swift */,
@@ -517,6 +523,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C3D7E6BB9D1717F8C184437C /* Archive.swift in Sources */,
+				50FD374D9F7D11B89DBFD6F7 /* CloudCopy.swift in Sources */,
 				580CB76FDF53C9DF079B52E5 /* Config.swift in Sources */,
 				662BF237D878A32982E30F64 /* Dictionary.swift in Sources */,
 				CF9B03AA092D9BB9307C32FB /* FSRS.swift in Sources */,
@@ -553,6 +560,7 @@
 			files = (
 				D0115D9DD4801654D3EB8715 /* CaptureButton.swift in Sources */,
 				82523F8416D86C6C20E07A07 /* CheckView.swift in Sources */,
+				53B828AAA3F108A873545F1F /* Cloud.swift in Sources */,
 				049A645757B0C56681DCD463 /* DictionaryView.swift in Sources */,
 				815FE75261E066B057D15CA3 /* FormsView.swift in Sources */,
 				C8B6FB9890E11DA7123552D3 /* HebrewCardsApp.swift in Sources */,

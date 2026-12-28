@@ -165,4 +165,50 @@ struct SafetyTests {
         #expect(throws: Archive.Failure.notArchive) { try Archive(data: Data(#"{"version":1}"#.utf8)) }
         #expect(throws: Archive.Failure.newer) { try Archive(data: Data(#"{"version":99}"#.utf8)) }
     }
+
+    // MARK: Копии в iCloud
+
+    @Test func cloudKeepsSevenOwnCopiesAndAllOthers() throws {
+        let cloud = folder.appending(path: "Cloud"), start = Date(timeIntervalSince1970: 1_800_000_000), day = 86400.0
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = try store(folder).archive().data()
+        #expect(CloudCopy.isNeeded(in: cloud, install: "OLD111", now: start))
+        for i in 0..<3 { try CloudCopy.save(file, in: cloud, install: "OLD111", now: start + Double(i) * day) }
+        for i in 3..<13 {
+            let now = start + Double(i) * day
+            #expect(CloudCopy.isNeeded(in: cloud, install: "NEW222", now: now))
+            try CloudCopy.save(file, in: cloud, install: "NEW222", now: now)
+            #expect(!CloudCopy.isNeeded(in: cloud, install: "NEW222", now: now + 60))
+        }
+        try Data("заметка".utf8).write(to: cloud.appending(path: "чужое.json"))
+        let copies = CloudCopy.all(in: cloud)
+        #expect(copies.count { $0.install == "OLD111" } == 3)
+        #expect(copies.filter { $0.install == "NEW222" }.map(\.date) == (6..<13).reversed().map { start + Double($0) * day })
+        #expect(try copies[0].archive().wordCount == 4)
+    }
+
+    @Test func cloudNamesAreRead() {
+        let folder = URL(filePath: "/tmp/x")
+        let waiting = CloudCopy(folder.appending(path: ".Карточки 2026-12-28 14-05-09 1F3A9C.json.icloud"))
+        #expect(waiting?.url.lastPathComponent == "Карточки 2026-12-28 14-05-09 1F3A9C.json")
+        #expect(waiting?.install == "1F3A9C")
+        #expect(CloudCopy(folder.appending(path: "Карточки 2026-12-28.json")) == nil)
+    }
+
+    /// Копию предлагать, только пока терять нечего.
+    @Test func untouchedUntilFirstAnswerOrOwnWord() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        #expect(try !store(folder).isUntouched())
+        let empty = Store(container: try Store.container(inMemory: true))
+        #expect(try empty.isUntouched())
+        var draft = WordDraft()
+        draft.hebrew = "קיר"
+        draft.ru = "стена"
+        let word = try empty.add(draft)
+        #expect(try !empty.isUntouched())
+        word.sourceRaw = WordSource.frequency.rawValue
+        #expect(try empty.isUntouched())
+        try empty.answer(word.card(.recognize)!, .good)
+        #expect(try !empty.isUntouched())
+    }
 }

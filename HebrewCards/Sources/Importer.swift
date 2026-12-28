@@ -18,6 +18,7 @@ final class Importer {
     /// Сколько уроков сейчас разбирается.
     private(set) var active = 0
     @ObservationIgnored var onApplied: () -> Void = {}
+    let cloud = Cloud()
     @ObservationIgnored var onRestore: (Archive) -> Void = { _ in }
     @ObservationIgnored private let uploader = Uploader()
     @ObservationIgnored private let monitor = NWPathMonitor()

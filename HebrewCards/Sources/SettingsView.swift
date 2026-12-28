@@ -13,6 +13,8 @@ struct SettingsView: View {
     @State private var showsImport = false
     @State private var archive: Archive?
     @State private var fileMessage: String?
+    @State private var isDownloading = false
+    @State private var cloudMessage: String?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -48,7 +50,22 @@ struct SettingsView: View {
                 } header: { Text("Копия карточек") } footer: {
                     Text("В файле все слова, прогресс и вырезки с фото. Ключа в нём нет. Храните его не только в этом телефоне.")
                 }
+                Section {
+                    if let last = importer.cloud.copies.first {
+                        LabeledContent("Последняя копия", value: name(last))
+                        Menu("Восстановить из iCloud") {
+                            ForEach(importer.cloud.copies) { copy in Button(name(copy)) { download(copy) } }
+                        }
+                        .disabled(isDownloading)
+                    } else {
+                        Text(importer.cloud.isAvailable == false ? "iCloud Drive выключен" : "Копий пока нет")
+                    }
+                    if isDownloading { ProgressView() } else if let cloudMessage { Text(cloudMessage) }
+                } header: { Text("Копии в iCloud") } footer: {
+                    Text("Раз в день, когда вы выходите из приложения, слова, прогресс и вырезки с фото сохраняются в ваш iCloud Drive, в папку «Карточки». Хранятся 7 последних копий. Ключа в них нет.")
+                }
             }
+            .task { await importer.cloud.start() }
             .fileExporter(
                 isPresented: Binding(get: { export != nil }, set: { if !$0 { export = nil } }),
                 document: export, contentType: .json, defaultFilename: "Карточки \(Date.now.formatted(.iso8601.year().month().day()))"
@@ -64,7 +81,7 @@ struct SettingsView: View {
             .alert("Заменить все карточки?", isPresented: Binding(get: { archive != nil }, set: { if !$0 { archive = nil } }), presenting: archive) { archive in
                 Button("Заменить", role: .destructive) { importer.onRestore(archive) }
                 Button("Отмена", role: .cancel) {}
-            } message: { Text("Слов в файле: \($0.wordCount). Всё, что сейчас в приложении, будет заменено.") }
+            } message: { Text("Слов в копии: \($0.wordCount). Всё, что сейчас в приложении, будет заменено.") }
             .navigationTitle("Настройки")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() } } }
@@ -82,6 +99,19 @@ struct SettingsView: View {
         do { archive = try Archive(data: Data(contentsOf: url)) } catch Archive.Failure.newer {
             fileMessage = "Файл сделан в более новой версии приложения"
         } catch { fileMessage = "Это не копия карточек или файл повреждён" }
+    }
+
+    private func name(_ copy: CloudCopy) -> String { copy.date.formatted(date: .abbreviated, time: .shortened) }
+
+    private func download(_ copy: CloudCopy) {
+        isDownloading = true
+        cloudMessage = nil
+        Task {
+            defer { isDownloading = false }
+            do { archive = try await Task.detached { try copy.archive() }.value } catch Archive.Failure.newer {
+                cloudMessage = "Копия сделана в более новой версии приложения"
+            } catch { cloudMessage = "Не удалось прочитать копию. Проверьте сеть и попробуйте ещё раз." }
+        }
     }
 
     private func borrow() {

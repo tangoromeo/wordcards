@@ -36,12 +36,20 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.tyrex.hebrewcards
             CFBundleURLSchemes: [hebrewcards]
+        NSUbiquitousContainers:
+          iCloud.com.tyrex.hebrewcards:
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerName: Карточки
+            NSUbiquitousContainerSupportedFolderLevels: None
         NSCameraUsageDescription: Чтобы снять страницу тетради или учебника и добавить слова в карточки
     entitlements:
       path: HebrewCards/Resources/HebrewCards.entitlements
       properties:
         com.apple.security.application-groups:
           - group.com.tyrex.hebrewcards
+        com.apple.developer.icloud-services: [CloudDocuments]
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.tyrex.hebrewcards]
+        com.apple.developer.ubiquity-container-identifiers: [iCloud.com.tyrex.hebrewcards]
         # Первая группа своя: в неё пишется ключ. Вторая для чтения ключа OpenRouter из переводчика.
         keychain-access-groups:
           - $(AppIdentifierPrefix)com.tyrex.hebrewcards

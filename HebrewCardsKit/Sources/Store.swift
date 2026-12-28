@@ -81,12 +81,13 @@ public final class Store {
     public static func container(inMemory: Bool = false, folder: URL? = nil) throws -> ModelContainer {
         let schema = Schema([Word.self, Card.self, ReviewLog.self, RemovedLemma.self, Lesson.self])
         if inMemory {
-            let config = ModelConfiguration(UUID().uuidString, schema: schema, isStoredInMemoryOnly: true, groupContainer: .none)
+            let config = ModelConfiguration(UUID().uuidString, schema: schema, isStoredInMemoryOnly: true, groupContainer: .none, cloudKitDatabase: .none)
             return try ModelContainer(for: schema, configurations: config)
         }
         guard let folder = folder ?? appFolder
         else { throw CocoaError(.fileNoSuchFile) }
-        let config = ModelConfiguration(schema: schema, url: folder.appending(path: "HebrewCards.store"))
+        // Без .none SwiftData при праве на iCloud сам включает CloudKit и не открывает базу: в ней уникальные поля.
+        let config = ModelConfiguration(schema: schema, url: folder.appending(path: "HebrewCards.store"), cloudKitDatabase: .none)
         return try ModelContainer(for: schema, configurations: config)
     }
 
@@ -334,7 +335,7 @@ public final class Store {
             lastSession: DayProgress.lastSession(try answers(200), now: now))
     }
 
-    private func answers(_ limit: Int) throws -> [Date] {
+    func answers(_ limit: Int) throws -> [Date] {
         var last = FetchDescriptor<ReviewLog>(sortBy: [SortDescriptor(\.date, order: .reverse)])
         last.fetchLimit = limit
         return try context.fetch(last).map(\.date)
