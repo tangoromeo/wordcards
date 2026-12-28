@@ -35,7 +35,7 @@ struct WordView: View {
         // Без подложки: любую, даже чёрную, экран блокировки рисует светлее обоев, и слово читается хуже.
         Group {
             if let item {
-                VStack(alignment: .leading, spacing: -4) {
+                VStack(alignment: .trailing, spacing: -4) {
                     Text(hebrew(item.text))
                         .font(.system(size: 60, weight: .semibold))
                         .minimumScaleFactor(0.3)
@@ -45,7 +45,6 @@ struct WordView: View {
                         .padding(.top, -9)
                         // Нижние огласовки не должны касаться чтения.
                         .padding(.bottom, 3)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
                     if let translit = item.translit {
                         Text(translit)
                             .font(.system(size: 13))
@@ -64,11 +63,11 @@ struct WordView: View {
             } else {
                 Text("Сфотографируй страницу")
                     .font(.headline)
-                    .multilineTextAlignment(.leading)
+                    .multilineTextAlignment(.trailing)
                     .minimumScaleFactor(0.7)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
         .containerBackground(.clear, for: .widget)
         .widgetURL(item?.url)
     }
