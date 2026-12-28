@@ -14,6 +14,7 @@
 		19E57B041AFB7FDD5AC0DA2D /* WordWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FB288D4F2043D017B75309 /* WordWidget.swift */; };
 		1A340BBB44B147D2A3495685 /* dictionary.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = 02D631C33419D7F8EEEAB95B /* dictionary.sqlite */; };
 		1B7935720D28D4C29DC5FCE0 /* Speaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D53B3DB680856114CF9907E /* Speaker.swift */; };
+		24DFD3D493E6CA9DDD3485B1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 617CFD268239B6DAE73A2A0D /* PrivacyInfo.xcprivacy */; };
 		263963D0B0C08E61AA752138 /* HebrewCardsKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */; };
 		33444122CCE4983A04B6166C /* PhraseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 524DC203914339FE3A67F4A9 /* PhraseView.swift */; };
 		363A3A4C2B7599DCF5826CA7 /* Importer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 914B493312A4F3AB80A3F1BC /* Importer.swift */; };
@@ -36,6 +37,7 @@
 		7D1719EB7D45E5545A9B8A7D /* Uploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2253D1BEC41F856B9819C0AD /* Uploader.swift */; };
 		815FE75261E066B057D15CA3 /* FormsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD8B55AD9C75F005E887DF0 /* FormsView.swift */; };
 		82523F8416D86C6C20E07A07 /* CheckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AA04493B3CF5F988420DAEC /* CheckView.swift */; };
+		85B7FD986A774131FFAE4B00 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6EE7DD36C3C5594143B31681 /* Assets.xcassets */; };
 		936F1C8B0C22DEC4B50C40CA /* HebrewCardsKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */; };
 		9BF5672BDA46F942DCB14CF0 /* HebrewCardsKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */; };
 		A39DAC761093AD569CF5CABF /* textbook.json in Resources */ = {isa = PBXBuildFile; fileRef = 8045C86B2EA273F9DC5D860F /* textbook.json */; };
@@ -155,8 +157,10 @@
 		524DC203914339FE3A67F4A9 /* PhraseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhraseView.swift; sourceTree = "<group>"; };
 		5C19BB3436B158960C16E541 /* LessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonView.swift; sourceTree = "<group>"; };
 		610D786EFF2CCEBF9ABFE56F /* PhraseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhraseTests.swift; sourceTree = "<group>"; };
+		617CFD268239B6DAE73A2A0D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		645793695F93FA9918D373DD /* HebrewCardsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HebrewCardsApp.swift; sourceTree = "<group>"; };
 		6B5C68105424B283AEEB5F2F /* WidgetWords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetWords.swift; sourceTree = "<group>"; };
+		6EE7DD36C3C5594143B31681 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		779FB4186CF6D37DBA5189D2 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
 		7C0012C6943DB4CFC959866D /* base-2026-12-23.store */ = {isa = PBXFileReference; path = "base-2026-12-23.store"; sourceTree = "<group>"; };
 		8045C86B2EA273F9DC5D860F /* textbook.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = textbook.json; sourceTree = "<group>"; };
@@ -218,6 +222,17 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		3CCB7DCE55380443D1288186 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				7C0012C6943DB4CFC959866D /* base-2026-12-23.store */,
+				BDD0960A0446A07696A0B45C /* C752A183-ED2E-4B12-B829-F7CB0B4CE80F */,
+				3E677ECF326D036BF8CD5601 /* fsrs.json */,
+			);
+			name = Resources;
+			path = HebrewCardsKitTests/Resources;
+			sourceTree = "<group>";
+		};
 		8A51A1E7FEF1173B3AFF69EB /* Sources */ = {
 			isa = PBXGroup;
 			children = (
@@ -284,12 +299,11 @@
 		DF29A907554313009EE83FCF /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				7C0012C6943DB4CFC959866D /* base-2026-12-23.store */,
-				BDD0960A0446A07696A0B45C /* C752A183-ED2E-4B12-B829-F7CB0B4CE80F */,
-				3E677ECF326D036BF8CD5601 /* fsrs.json */,
+				6EE7DD36C3C5594143B31681 /* Assets.xcassets */,
+				617CFD268239B6DAE73A2A0D /* PrivacyInfo.xcprivacy */,
 			);
 			name = Resources;
-			path = HebrewCardsKitTests/Resources;
+			path = HebrewCards/Resources;
 			sourceTree = "<group>";
 		};
 		ED97765F7DFCE58C1831E8D8 /* Sources */ = {
@@ -332,6 +346,7 @@
 				92345DE663A57D75953105EA /* HebrewCardsKitTests */,
 				D3CF3AA6F19D732E9FB59B04 /* out */,
 				DF29A907554313009EE83FCF /* Resources */,
+				3CCB7DCE55380443D1288186 /* Resources */,
 				F689A686623BFAD5EBAF7BF2 /* Sources */,
 				8A51A1E7FEF1173B3AFF69EB /* Sources */,
 				ED97765F7DFCE58C1831E8D8 /* Sources */,
@@ -476,6 +491,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				85B7FD986A774131FFAE4B00 /* Assets.xcassets in Resources */,
+				24DFD3D493E6CA9DDD3485B1 /* PrivacyInfo.xcprivacy in Resources */,
 				06A03D5809544DC021A76DB8 /* dictionary.sqlite in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
