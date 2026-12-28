@@ -14,7 +14,7 @@ struct CaptureButton: View {
     var body: some View {
         Menu {
             if VNDocumentCameraViewController.isSupported {
-                Button("Снять страницу", systemImage: "camera") { showsCamera = true }
+                Button("Снять", systemImage: "camera") { showsCamera = true }
             }
             Button("Выбрать из Фото", systemImage: "photo.on.rectangle") { showsPhotos = true }
             Button("Вставить текст", systemImage: "doc.on.clipboard") { showsText = true }
@@ -24,7 +24,7 @@ struct CaptureButton: View {
                 .frame(width: 48, height: 48)
                 .background(Color.panel, in: .circle)
         }
-        .accessibilityLabel("Добавить урок")
+        .accessibilityLabel("Добавить слова")
         .fullScreenCover(isPresented: $showsCamera) {
             PageCamera { photos in
                 showsCamera = false
@@ -58,8 +58,8 @@ private struct PasteTextView: View {
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .padding(.horizontal, 16)
-                .accessibilityLabel("Текст урока")
-                .navigationTitle("Текст урока")
+                .accessibilityLabel("Текст")
+                .navigationTitle("Текст")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }

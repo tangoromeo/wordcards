@@ -53,10 +53,20 @@ struct WidgetTests {
         #expect(try store.widgetWords(now: now).items.isEmpty)
     }
 
-    @Test func nikudFollowsCardRule() throws {
+    /// На карточке огласовки через 30 дней скрываются, в виджете остаются.
+    @Test func nikudAndTranslationAlwaysShown() throws {
         try add("קִיר", stability: 5)
-        try add("בַּיִת", stability: Config.nikudHides)
-        #expect(Set(try store.widgetWords(now: now).items.map(\.text)) == ["קִיר", "בית"])
+        let old = try add("בַּיִת", stability: Config.nikudHides)
+        old.ru = ["дом", "жилище"]
+        let items = try store.widgetWords(now: now).items
+        #expect(Set(items.map(\.text)) == ["קִיר", "בַּיִת"])
+        #expect(Set(items.map(\.ru)) == ["слово", "дом"])
+    }
+
+    /// Файл прежней сборки читается: виджет может проснуться раньше приложения.
+    @Test func readsFileWithoutTranslation() throws {
+        let old = Data(#"{"items":[{"card":"\#(UUID().uuidString)","text":"קיר"}]}"#.utf8)
+        #expect(try JSONDecoder().decode(WidgetWords.self, from: old).items.first?.ru == nil)
     }
 
     @Test func dayAheadWithNewWordEveryHour() {

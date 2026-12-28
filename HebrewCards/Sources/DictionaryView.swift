@@ -22,7 +22,7 @@ struct DictionaryView: View {
     var body: some View {
         NavigationStack {
             List {
-                if query.isEmpty { NavigationLink("Уроки") { LessonsView(importer: importer) } }
+                if query.isEmpty { NavigationLink("Фото") { LessonsView(importer: importer) } }
                 if !mine.isEmpty {
                     Section("Мои слова") {
                         ForEach(mine) { word in

@@ -14,8 +14,8 @@ struct LessonsView: View {
                 }
             }
         }
-        .overlay { if lessons.isEmpty { ContentUnavailableView("Уроков пока нет", systemImage: "camera") } }
-        .navigationTitle("Уроки")
+        .overlay { if lessons.isEmpty { ContentUnavailableView("Фото пока нет", systemImage: "camera") } }
+        .navigationTitle("Фото")
         .onAppear(perform: load)
         .onChange(of: importer.active, load)
     }
@@ -26,7 +26,7 @@ struct LessonsView: View {
 extension Lesson {
     var name: String {
         let day = date.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "ru")))
-        return title.isEmpty ? "Урок, \(day)" : "\(title), \(day)"
+        return title.isEmpty ? "\(text == nil ? "Фото" : "Текст"), \(day)" : "\(title), \(day)"
     }
 
     var state: String {
@@ -55,12 +55,12 @@ struct LessonView: View {
             // Удалённый объект читать нельзя: экран закрывается не мгновенно.
             if !isRemoved { content }
         }
-        .navigationTitle("Урок")
+        .navigationTitle(lesson.text == nil ? "Фото" : "Текст")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showsSettings) { SettingsView(importer: importer) }
         .alert(error ?? "", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {}
-        .confirmationDialog("Убрать урок и все слова, которые он добавил?", isPresented: $asksRemove, titleVisibility: .visible) {
-            Button("Убрать весь урок", role: .destructive) {
+        .confirmationDialog("Убрать вместе со всеми словами, которые отсюда добавились?", isPresented: $asksRemove, titleVisibility: .visible) {
+            Button("Убрать вместе со словами", role: .destructive) {
                 attempt {
                     isRemoved = true
                     try importer.remove(lesson)
@@ -91,7 +91,7 @@ struct LessonView: View {
                     resend
                 }
             } footer: {
-                Text("После «Повторить» не закрывайте приложение, пока урок не разберётся.")
+                Text("После «Повторить» не закрывайте приложение, пока слова не появятся.")
             }
         }
         ForEach(lesson.waiting) { word in
@@ -101,6 +101,7 @@ struct LessonView: View {
                         CropView(store: importer.store, word: word)
                         WrittenForms(word: word).frame(maxWidth: .infinity, alignment: .leading)
                         CheckOptions(check: check) { option in attempt { try importer.store.resolve(word, with: option) } }
+                            discard: { attempt { try importer.store.discard(word) } }
                     }
                     .padding(.vertical, 6)
                     .swipeActions { remove(word) }
@@ -126,7 +127,7 @@ struct LessonView: View {
                             HebrewText(sentence.best, size: 22, weight: .regular, relativeTo: .title3)
                             if !sentence.ru.isEmpty { Text(sentence.ru).foregroundStyle(Color.muted) }
                             if !sentence.corrected.isEmpty {
-                                Text("В тетради:").font(.subheadline).foregroundStyle(Color.exception)
+                                Text("На фото:").font(.subheadline).foregroundStyle(Color.exception)
                                 HebrewText(sentence.hebrew, size: 20, weight: .regular, relativeTo: .title3)
                             }
                         }
@@ -137,7 +138,7 @@ struct LessonView: View {
                 Section("Правила") { ForEach(reply.notes, id: \.self) { Text($0) } }
             }
         }
-        Section { Button("Убрать весь урок", role: .destructive) { asksRemove = true } }
+        Section { Button("Убрать вместе со словами", role: .destructive) { asksRemove = true } }
     }
 
     private func remove(_ word: Word) -> some View {
@@ -156,7 +157,7 @@ private struct WrittenForms: View {
     var body: some View {
         if let forms = word.writtenForms, !forms.isEmpty {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("В тетради также:").font(.subheadline).foregroundStyle(Color.muted)
+                Text("На фото также:").font(.subheadline).foregroundStyle(Color.muted)
                 HebrewText(forms.joined(separator: ", "), size: 18, weight: .regular, relativeTo: .body)
             }
             .accessibilityElement(children: .combine)

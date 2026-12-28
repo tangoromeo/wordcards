@@ -110,7 +110,7 @@ struct StudyView: View {
             Button { lesson = importer.sending } label: {
                 HStack(spacing: 8) {
                     ProgressView()
-                    Text("Разбираю урок").font(.callout).foregroundStyle(Color.muted)
+                    Text("Разбираю фото").font(.callout).foregroundStyle(Color.muted)
                 }
                 .frame(minHeight: 48)
             }

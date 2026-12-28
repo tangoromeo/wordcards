@@ -85,8 +85,8 @@ public enum LessonFailure: String, Error, Sendable {
         case .noModel: "Эта модель недоступна для вашего ключа"
         case .busy: "Сервис перегружен, попробуйте позже"
         case .empty: "Не нашёл слов"
-        case .unreadable: "Не удалось разобрать страницу"
-        case .network: "Не удалось отправить фото"
+        case .unreadable: "Не удалось разобрать"
+        case .network: "Не удалось отправить"
         case .silent: "Сервис не ответил"
         case .other: "Сервис ответил ошибкой"
         }

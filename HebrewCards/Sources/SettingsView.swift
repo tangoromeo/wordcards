@@ -34,7 +34,7 @@ struct SettingsView: View {
                     }
                     if isChecking { ProgressView() } else if let result { Text(result) }
                 } header: { Text("API-ключ OpenRouter") } footer: {
-                    Text("Каждая страница и каждое слово, найденное через нейросеть, оплачиваются с вашего счёта OpenRouter. Ключ хранится в Keychain этого телефона. Фото уроков идут через OpenRouter в Anthropic, там они могут храниться до 30 дней. При поиске слова уходит только само слово.")
+                    Text("Каждое фото и каждое слово, найденное через нейросеть, оплачиваются с вашего счёта OpenRouter. Ключ хранится в Keychain этого телефона. Фото идут через OpenRouter в Anthropic, там они могут храниться до 30 дней. При поиске слова уходит только само слово.")
                 }
                 Section("Модель") {
                     Picker("Модель", selection: $model) {
@@ -46,7 +46,7 @@ struct SettingsView: View {
                     Button("Восстановить из файла") { showsImport = true }
                     if let fileMessage { Text(fileMessage) }
                 } header: { Text("Копия карточек") } footer: {
-                    Text("В файле все слова, прогресс и уроки с вырезками из тетради. Ключа в нём нет. Храните его не только в этом телефоне.")
+                    Text("В файле все слова, прогресс и вырезки с фото. Ключа в нём нет. Храните его не только в этом телефоне.")
                 }
             }
             .fileExporter(

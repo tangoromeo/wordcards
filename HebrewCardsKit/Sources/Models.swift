@@ -39,7 +39,7 @@ public struct NeedsCheck: Codable, Hashable, Sendable {
 
     /// У строк, импортированных до появления пометок, источник огласовки виден по ссылке на статью.
     public func origin(_ option: WordDraft) -> String? {
-        option.origin ?? (reason == Self.nikud ? option.lemmaRef == nil ? "Из урока" : "Из словаря" : nil)
+        option.origin ?? (reason == Self.nikud ? option.lemmaRef == nil ? "С фото" : "Из словаря" : nil)
     }
 }
 

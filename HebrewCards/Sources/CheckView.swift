@@ -18,11 +18,7 @@ struct CheckView: View {
                         .font(.title3.weight(.semibold))
                         .multilineTextAlignment(.center)
                         .accessibilityAddTraits(.isHeader)
-                    CheckOptions(check: check, choose: choose)
-                    Button("Убрать", action: discard)
-                        .foregroundStyle(Color.muted)
-                        .frame(minWidth: 88, minHeight: 48)
-                        .accessibilityHint("Не учить это слово")
+                    CheckOptions(check: check, choose: choose, discard: discard)
                 }
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
@@ -34,6 +30,8 @@ struct CheckView: View {
 struct CheckOptions: View {
     let check: NeedsCheck
     let choose: (WordDraft) -> Void
+    /// Ни один вариант не нужен: слово не учить.
+    let discard: () -> Void
 
     var body: some View {
         VStack(spacing: 12) {
@@ -64,6 +62,16 @@ struct CheckOptions: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
             }
+            Button(action: discard) {
+                Label("Не добавлять", systemImage: "xmark")
+                    .font(.body.weight(.medium))
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .foregroundStyle(Color.exception)
+                    .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(Color.exception.opacity(0.4)) }
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Слово не попадёт в карточки")
         }
     }
 }
@@ -87,7 +95,7 @@ struct CropView: View {
             }
             .buttonStyle(.plain)
             .disabled(page == nil)
-            .accessibilityLabel("Строка из урока")
+            .accessibilityLabel("Строка с фото")
             .accessibilityHint("Показать всю страницу")
             .fullScreenCover(isPresented: $showsPage) { if let page { PageView(image: page) } }
         }

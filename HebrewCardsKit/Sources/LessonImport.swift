@@ -179,7 +179,7 @@ extension Store {
         let own = WordDraft(item: item), plain = Hebrew.plain(item.hebrew)
         if item.kind == .pattern {
             if let old = words.first(where: { $0.kind == .pattern && $0.plain == own.plainHebrew }) { return .exists(old) }
-            return check("Конструкция из урока", [own])
+            return check("Конструкция с фото", [own])
         }
         let candidates = candidates(item, plain: plain)
         let agreed = candidates.filter { agrees($0, item) }
@@ -189,7 +189,7 @@ extension Store {
             return .exists(old)
         }
         let others = item.alternatives.map { option($0).from("Другое прочтение") }
-        let translation = item.userRu.isEmpty ? "Перевод от модели" : "Перевод из урока"
+        let translation = item.userRu.isEmpty ? "Перевод от модели" : "Перевод с фото"
         guard let lemma = lemmas.first else {
             return check(item.uncertain ? "Неразборчиво, и в словаре нет" : "Нет в словаре", [own.from("Прочитано моделью")] + others)
         }
@@ -207,13 +207,13 @@ extension Store {
             var written = mine
             written.hebrew = item.hebrewAsWritten
             written.lemmaRef = nil
-            return check(NeedsCheck.nikud, [mine.from("Из словаря"), written.from("Из урока")])
+            return check(NeedsCheck.nikud, [mine.from("Из словаря"), written.from("С фото")])
         }
         if agreed.isEmpty { return check("Перевод расходится со словарём", [
             draft(lemma, ru: own.translations, item).from(item.userCorrect ? translation : "Перевод от модели"), full.from(known),
         ]) }
-        if !item.userCorrect, !item.userRu.isEmpty { return check("Перевод в тетради неточный", [
-            draft(lemma, ru: item.ru, item).from("Перевод поправила модель"), mine.from("Перевод из урока"),
+        if !item.userCorrect, !item.userRu.isEmpty { return check("Перевод на фото неточный", [
+            draft(lemma, ru: item.ru, item).from("Перевод поправила модель"), mine.from("Перевод с фото"),
         ]) }
         if item.userDoubt { return check("Ты сомневался", [full.from(known), mine.from(translation)]) }
         return .add(mine)

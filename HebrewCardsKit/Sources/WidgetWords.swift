@@ -5,12 +5,15 @@ import SwiftData
 public struct WidgetWords: Codable, Equatable, Sendable {
     public struct Item: Codable, Equatable, Sendable {
         public var card: UUID
-        /// С огласовками или без, по тому же правилу, что на карточке.
+        /// Всегда с огласовками, если они известны.
         public var text: String
+        /// Первый перевод. nil: файл записан прежней сборкой.
+        public var ru: String?
 
-        public init(card: UUID, text: String) {
+        public init(card: UUID, text: String, ru: String? = nil) {
             self.card = card
             self.text = text
+            self.ru = ru
         }
 
         /// Тап по виджету.
@@ -68,7 +71,7 @@ extension Store {
         let rest = active.filter { $0.card.word?.source.isDictionary == true }
         let items = (own + rest).lazy.compactMap { item -> WidgetWords.Item? in
             guard let word = item.card.word, word.needsCheck == nil else { return nil }
-            return WidgetWords.Item(card: item.card.id, text: word.front)
+            return WidgetWords.Item(card: item.card.id, text: word.vocalized ?? word.plain, ru: word.ru.first)
         }
         // Постоянный порядок: набор меняется, а оставшиеся слова не перетасовываются.
         return WidgetWords(items: items.prefix(Config.widgetWords).sorted { $0.card.uuidString < $1.card.uuidString })

@@ -8,7 +8,7 @@ struct WordEntry: TimelineEntry {
 }
 
 struct WordProvider: TimelineProvider {
-    private static let sample = WordEntry(date: .now, item: .init(card: UUID(), text: "קִיר"))
+    private static let sample = WordEntry(date: .now, item: .init(card: UUID(), text: "קִיר", ru: "стена"))
 
     func placeholder(in context: Context) -> WordEntry { Self.sample }
 
@@ -35,12 +35,20 @@ struct WordView: View {
         // Без подложки: любую, даже чёрную, экран блокировки рисует светлее обоев, и слово читается хуже.
         Group {
             if let item {
-                Text(hebrew(item.text))
-                    .font(.system(size: 60, weight: .semibold))
-                    .minimumScaleFactor(0.3)
-                    .lineLimit(1)
-                    .multilineTextAlignment(.center)
-                    .environment(\.layoutDirection, .rightToLeft)
+                VStack(spacing: 0) {
+                    Text(hebrew(item.text))
+                        .font(.system(size: 60, weight: .semibold))
+                        .minimumScaleFactor(0.3)
+                        .lineLimit(1)
+                        .environment(\.layoutDirection, .rightToLeft)
+                    if let ru = item.ru {
+                        Text(ru)
+                            .font(.system(size: 16, weight: .medium))
+                            .minimumScaleFactor(0.6)
+                            .lineLimit(1)
+                            .layoutPriority(1)
+                    }
+                }
             } else {
                 Text("Сфотографируй страницу")
                     .font(.headline)
@@ -65,7 +73,7 @@ struct WordWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "word", provider: WordProvider()) { WordView(item: $0.item) }
             .configurationDisplayName("Слово")
-            .description("Слово, которое скоро забудется. Меняется раз в час.")
+            .description("Слово, которое скоро забудется, с переводом. Меняется раз в час.")
             .supportedFamilies([.accessoryRectangular])
     }
 }

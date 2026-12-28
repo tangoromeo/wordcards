@@ -104,10 +104,10 @@ struct LessonTests {
     @Test func disputes() throws {
         #expect(try only(item("קיר", ["окно"], ru: ["окно"])).needsCheck?.reason == "Перевод расходится со словарём")
         #expect(try only(item("אולי", ["возможный"], ru: ["может быть"], kind: .other, correct: false)).needsCheck?.reason
-            == "Перевод в тетради неточный")
+            == "Перевод на фото неточный")
         #expect(try only(item("שולחן", ["стол"], ru: ["стол"], doubt: true)).needsCheck?.reason == "Ты сомневался")
         #expect(try only(item("קקקקק", ["нечто"], ru: ["нечто"])).needsCheck?.reason == "Нет в словаре")
-        #expect(try only(item("בין... ל...", ["между"], ru: ["между"], kind: .pattern)).needsCheck?.reason == "Конструкция из урока")
+        #expect(try only(item("בין... ל...", ["между"], ru: ["между"], kind: .pattern)).needsCheck?.reason == "Конструкция с фото")
         let unclear = try only(item("עץ", ["дерево"], ru: ["дерево"], uncertain: true,
                                     alternatives: [.init(hebrew: "עט", ru: "ручка")]))
         #expect(unclear.needsCheck?.options.map(\.ru) == ["дерево", "ручка"])
@@ -117,11 +117,11 @@ struct LessonTests {
         let word = try only(item("דלת", ["дверь"], ru: ["дверь"], written: "דַלֶת"))
         let check = try #require(word.needsCheck)
         #expect(check.reason == "В словаре другая огласовка")
-        #expect(check.options.map(check.origin) == ["Из словаря", "Из урока"])
+        #expect(check.options.map(check.origin) == ["Из словаря", "С фото"])
         // Строки, импортированные до пометок.
         var old = check
         for i in old.options.indices { old.options[i].origin = nil }
-        #expect(old.options.map(old.origin) == ["Из словаря", "Из урока"])
+        #expect(old.options.map(old.origin) == ["Из словаря", "С фото"])
         #expect(Hebrew.conflicts("עַל יָד", "עַל יַד"))
         #expect(!Hebrew.conflicts("על יַד", "עַל יַד"))
         #expect(!Hebrew.conflicts("שֻׁלְחָן", "שׁוּלְחָן"))
@@ -135,7 +135,7 @@ struct LessonTests {
 
     @Test func originIsHonestWithoutRussianInDictionary() throws {
         let check = try #require(only(item("על יד", ["рядом"], ru: ["рядом с"], kind: .other)).needsCheck)
-        #expect(check.options.map(check.origin) == ["Перевод из урока", "Перевод от модели"])
+        #expect(check.options.map(check.origin) == ["Перевод с фото", "Перевод от модели"])
     }
 
     @Test(arguments: [
