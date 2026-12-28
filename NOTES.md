@@ -118,3 +118,4 @@
 ## Иконка и TestFlight (2026-12-28)
 - Иконка лежит в `HebrewCards/Resources/Assets.xcassets`.
 - `PrivacyInfo.xcprivacy` нужен для загрузки в App Store Connect: UserDefaults (CA92.1) и даты файлов (C617.1).
+- Перед каждой загрузкой в TestFlight увеличивать `CURRENT_PROJECT_VERSION` в `project.yml`: второй раз тот же номер Apple не примет.
