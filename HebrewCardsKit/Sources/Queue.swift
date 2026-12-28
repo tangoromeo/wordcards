@@ -48,13 +48,30 @@ public struct DayProgress: Sendable {
     public var dictionaryWords: Int
     /// Сколько порций сверх лимита попросили за день.
     public var extra: Extra
+    /// Прошлый сеанс, от первого ответа до последнего: его недоученные слова пропускают текущий.
+    public var lastSession: ClosedRange<Date>?
 
-    public init(seen: Set<UUID> = [], newWords: Int = 0, newDictionaryWords: Int = 0, dictionaryWords: Int = 0, extra: Extra = Extra()) {
+    public init(seen: Set<UUID> = [], newWords: Int = 0, newDictionaryWords: Int = 0, dictionaryWords: Int = 0, extra: Extra = Extra(),
+                lastSession: ClosedRange<Date>? = nil) {
         self.seen = seen
         self.newWords = newWords
         self.newDictionaryWords = newDictionaryWords
         self.dictionaryWords = dictionaryWords
         self.extra = extra
+        self.lastSession = lastSession
+    }
+
+    /// `answers`: время ответов, последние первыми.
+    static func lastSession(_ answers: [Date], now: Date) -> ClosedRange<Date>? {
+        var later = now, end: Date?
+        for date in answers {
+            if later.timeIntervalSince(date) > Config.sessionPause {
+                if let end { return later...end }
+                end = date
+            }
+            later = date
+        }
+        return end.map { min(later, $0)...$0 }
     }
 
     var cardsLimit: Int { Config.cardsPerDay * (1 + extra.words + extra.dictionary / Config.newWordsPerDay) }
@@ -77,8 +94,9 @@ public enum Queue {
         let steps = items
             .filter { $0.state.status == .active && $0.state.memory?.phase != .review }
             .sorted { due($0) < due($1) }
+        let fresh = steps.filter { !rests($0, progress) }
         // 1. Короткие шаги, у которых подошло время: слово уже в работе, лимит на него не действует.
-        if let ready = steps.first(where: { due($0) <= now && allowed($0, progress) }) { return ready.id }
+        if let ready = fresh.first(where: { due($0) <= now && allowed($0, progress) }) { return ready.id }
 
         if progress.seen.count < progress.cardsLimit {
             // 2. Подошёл срок: сначала то, что ближе всего к забыванию.
@@ -107,11 +125,22 @@ public enum Queue {
             let calm = checksInRow < Config.checksInRow ? [] : new.filter { !$0.needsCheck }
             if let card = (calm.isEmpty ? new : calm).min(by: { newer($0, $1, day) }) { return card.id }
         }
-        // 6. Больше нечего: слово с «Не помню» можно показать чуть раньше срока. После «Помню» (шаг больше нуля) оно ждёт.
-        return steps.first { $0.state.memory?.step == 0 && due($0) <= now + Config.learnAhead && allowed($0, progress) }?.id
+        // 6. Больше нечего: слово прошлого сеанса. После «Помню» оно ждёт до завтра.
+        let today = day.start(of: now)
+        if let ready = steps.first(where: {
+            rests($0, progress) && due($0) <= now && allowed($0, progress)
+                && ($0.state.memory?.step == 0 || ($0.state.lastReview ?? .distantPast) < today)
+        }) { return ready.id }
+        // 7. Слово с «Не помню» можно показать чуть раньше срока. После «Помню» (шаг больше нуля) оно ждёт.
+        return fresh.first { $0.state.memory?.step == 0 && due($0) <= now + Config.learnAhead && allowed($0, progress) }?.id
     }
 
     private static func due(_ item: QueueItem) -> Date { item.state.due ?? .distantPast }
+
+    private static func rests(_ item: QueueItem, _ progress: DayProgress) -> Bool {
+        guard let last = item.state.lastReview else { return false }
+        return progress.lastSession?.contains(last) == true
+    }
 
     private static func allowed(_ item: QueueItem, _ progress: DayProgress) -> Bool {
         progress.seen.contains(item.id) || progress.seen.count < progress.cardsLimit

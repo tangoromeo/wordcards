@@ -526,7 +526,7 @@ struct DictionaryTests {
         #expect(Queue.next([new], progress: progress, now: now, day: day) == new.id)
     }
 
-    /// Шесть новых слов, и на сегодня всё: после «Помню» слово ждёт 10 минут, после «Не помню» возвращается сразу.
+    /// Шесть новых слов, и на сегодня всё: после «Помню» слово ждёт до завтра, после «Не помню» возвращается сразу.
     @Test func rememberedWordWaitsForgottenReturns() throws {
         let store = try store()
         try addOwn(6, to: store)
@@ -539,7 +539,8 @@ struct DictionaryTests {
         }
         #expect(shown.count == Config.newWordsPerDay + 1)
         #expect(shown.count { $0 == shown[0] } == 2)
-        #expect(try store.next(now: now + 600) != nil)
+        #expect(try store.next(now: now + 600) == nil)
+        #expect(try store.next(now: now + 86400) != nil)
     }
 
     @Test func forgottenOldWordReturnsInSameSession() {

@@ -31,6 +31,9 @@ public enum Config {
     /// Когда больше показывать нечего, карточку с ответом «Не помню» можно показать раньше срока.
     public static let learnAhead: TimeInterval = 20 * 60
 
+    /// Пауза между ответами, после которой начинается новый сеанс.
+    public static let sessionPause: TimeInterval = 5 * 60
+
     /// Сколько спорных слов можно спросить подряд.
     public static let checksInRow = 2
 

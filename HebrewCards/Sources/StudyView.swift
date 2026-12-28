@@ -49,7 +49,7 @@ struct StudyView: View {
             }
         }
         .onChange(of: scenePhase) {
-            if scenePhase == .active { session.refresh() }
+            if scenePhase == .active { session.resume() }
             if scenePhase == .background { session.updateWidget() }
         }
         .onOpenURL { url in

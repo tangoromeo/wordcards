@@ -113,6 +113,12 @@ final class Session {
     /// Пока приложение было в фоне, мог подойти срок. Открытую карточку не меняем.
     func refresh() { if card == nil { load() } }
 
+    /// Возвращение в приложение. Карточка осталась с прошлого сеанса, а у нового своя очередь.
+    func resume() {
+        let untouched = !isRevealed && result == nil && requested == nil && card?.word?.needsCheck == nil
+        if untouched, (try? store.startsSession()) == true { load() } else { refresh() }
+    }
+
     /// Спорное слово проверено (или убрано, если `option` нет).
     func resolve(_ option: WordDraft?) {
         guard let word = card?.word, word.needsCheck != nil else { return }

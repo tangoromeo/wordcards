@@ -44,7 +44,7 @@ struct StoreTests {
         word.card(.recognize)!.state = state
     }
 
-    /// Пройти весь день, отвечая «Помню» и возвращаясь через 10 минут за вторым показом новых слов. Возвращает показанные карточки по порядку.
+    /// Пройти весь день, отвечая «Помню», и заглянуть ещё раз через 10 минут. Возвращает показанные карточки по порядку.
     func finishDay(from start: Date) throws -> [Card] {
         var now = start, shown: [Card] = []
         while true {
@@ -151,10 +151,53 @@ struct StoreTests {
 
     @Test func dueAllDayNotOnlyAtExactHour() throws {
         let word = try add("ערב")
-        _ = try finishDay(from: at(1, 21))
+        // Два ответа в одном сеансе: слово выучено на сегодня, следующий срок по дням.
+        try store.answer(word.card(.recognize)!, .good, now: at(1, 21))
+        try store.answer(word.card(.recognize)!, .good, now: at(1, 21, 4))
         let due = try #require(word.card(.recognize)?.state.due)
         #expect(calendar.component(.hour, from: due) == 4)
         #expect(try store.next(now: due + 60)?.word?.id == word.id)
+    }
+
+    // MARK: Ротация между сеансами
+
+    @Test func unfinishedWordSkipsOneSession() throws {
+        let a = try add("אבא"), b = try add("אמא"), c = try add("בית")
+        let first = at(1, 9), second = at(1, 13), third = at(1, 19)
+        try store.answer(a.card(.recognize)!, .again, now: first)
+        #expect(try store.next(now: first + 61)?.word?.id == a.id)  // внутри сеанса всё как раньше
+        // Следующий сеанс: сначала другие слова.
+        #expect(try store.next(now: second)?.word?.id == b.id)
+        try store.answer(b.card(.recognize)!, .again, now: second)
+        #expect(try store.next(now: second + 5)?.word?.id == c.id)
+        // Через один сеанс слово снова первое, а отдыхает уже второе.
+        #expect(try store.next(now: third)?.word?.id == a.id)
+    }
+
+    @Test func nothingElseBringsBackOnlyForgotten() throws {
+        let known = try add("אבא"), forgotten = try add("אמא")
+        try store.answer(known.card(.recognize)!, .good, now: at(1, 9))
+        try store.answer(forgotten.card(.recognize)!, .again, now: at(1, 9) + 10)
+        #expect(try store.next(now: at(1, 13))?.word?.id == forgotten.id)
+        try store.delete(forgotten)
+        #expect(try store.next(now: at(1, 13)) == nil)
+        #expect(try store.next(now: at(2, 9))?.word?.id == known.id)
+    }
+
+    @Test func sessionEndsAfterPause() throws {
+        let now = at(1, 12)
+        func last(_ minutes: Double...) -> ClosedRange<Date>? {
+            DayProgress.lastSession(minutes.map { now - $0 * 60 }, now: now)
+        }
+        #expect(last() == nil)
+        #expect(last(1, 3, 6) == nil)  // всё это текущий сеанс
+        #expect(last(1, 3, 20, 22, 60) == (now - 22 * 60)...(now - 20 * 60))
+        #expect(last(20, 22, 60) == (now - 22 * 60)...(now - 20 * 60))
+        #expect(last(20) == (now - 20 * 60)...(now - 20 * 60))
+        #expect(try !store.startsSession(now: now))
+        try store.answer(try add("אבא").card(.recognize)!, .good, now: now)
+        #expect(try !store.startsSession(now: now + 299))
+        #expect(try store.startsSession(now: now + 301))
     }
 
     @Test func eveningToMorningIsOneDay() {

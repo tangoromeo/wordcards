@@ -330,7 +330,19 @@ public final class Store {
             seen: Set(rated.compactMap { $0.card?.id }),
             newWords: first.count { $0.ratingRaw != ReviewLog.knownMark },
             newDictionaryWords: dictionary.count { $0.ratingRaw != ReviewLog.knownMark },
-            dictionaryWords: dictionary.count)
+            dictionaryWords: dictionary.count,
+            lastSession: DayProgress.lastSession(try answers(200), now: now))
+    }
+
+    private func answers(_ limit: Int) throws -> [Date] {
+        var last = FetchDescriptor<ReviewLog>(sortBy: [SortDescriptor(\.date, order: .reverse)])
+        last.fetchLimit = limit
+        return try context.fetch(last).map(\.date)
+    }
+
+    /// После паузы начинается новый сеанс, и ждавшую на экране карточку пора выбрать заново.
+    public func startsSession(now: Date = .now) throws -> Bool {
+        try answers(1).first.map { now.timeIntervalSince($0) > Config.sessionPause } ?? false
     }
 
     /// `spread`: случайный множитель срока «Уже знаю», в тестах задаётся явно.
