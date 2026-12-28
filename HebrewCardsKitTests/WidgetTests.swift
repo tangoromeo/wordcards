@@ -58,9 +58,11 @@ struct WidgetTests {
         try add("קִיר", stability: 5)
         let old = try add("בַּיִת", stability: Config.nikudHides)
         old.ru = ["дом", "жилище"]
+        old.translit = "ба́ит"
         let items = try store.widgetWords(now: now).items
         #expect(Set(items.map(\.text)) == ["קִיר", "בַּיִת"])
         #expect(Set(items.map(\.ru)) == ["слово", "дом"])
+        #expect(Set(items.map(\.translit)) == [nil, "ба́ит"])
     }
 
     /// Файл прежней сборки читается: виджет может проснуться раньше приложения.

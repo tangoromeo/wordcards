@@ -9,11 +9,14 @@ public struct WidgetWords: Codable, Equatable, Sendable {
         public var text: String
         /// Первый перевод. nil: файл записан прежней сборкой.
         public var ru: String?
+        /// Чтение русскими буквами, если известно.
+        public var translit: String?
 
-        public init(card: UUID, text: String, ru: String? = nil) {
+        public init(card: UUID, text: String, ru: String? = nil, translit: String? = nil) {
             self.card = card
             self.text = text
             self.ru = ru
+            self.translit = translit
         }
 
         /// Тап по виджету.
@@ -71,7 +74,7 @@ extension Store {
         let rest = active.filter { $0.card.word?.source.isDictionary == true }
         let items = (own + rest).lazy.compactMap { item -> WidgetWords.Item? in
             guard let word = item.card.word, word.needsCheck == nil else { return nil }
-            return WidgetWords.Item(card: item.card.id, text: word.vocalized ?? word.plain, ru: word.ru.first)
+            return WidgetWords.Item(card: item.card.id, text: word.vocalized ?? word.plain, ru: word.ru.first, translit: word.translit)
         }
         // Постоянный порядок: набор меняется, а оставшиеся слова не перетасовываются.
         return WidgetWords(items: items.prefix(Config.widgetWords).sorted { $0.card.uuidString < $1.card.uuidString })

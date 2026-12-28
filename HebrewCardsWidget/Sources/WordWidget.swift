@@ -8,7 +8,7 @@ struct WordEntry: TimelineEntry {
 }
 
 struct WordProvider: TimelineProvider {
-    private static let sample = WordEntry(date: .now, item: .init(card: UUID(), text: "קִיר", ru: "стена"))
+    private static let sample = WordEntry(date: .now, item: .init(card: UUID(), text: "קִיר", ru: "стена", translit: "кир"))
 
     func placeholder(in context: Context) -> WordEntry { Self.sample }
 
@@ -35,15 +35,22 @@ struct WordView: View {
         // Без подложки: любую, даже чёрную, экран блокировки рисует светлее обоев, и слово читается хуже.
         Group {
             if let item {
-                VStack(spacing: 0) {
+                VStack(spacing: -3) {
                     Text(hebrew(item.text))
                         .font(.system(size: 60, weight: .semibold))
                         .minimumScaleFactor(0.3)
                         .lineLimit(1)
                         .environment(\.layoutDirection, .rightToLeft)
+                    if let translit = item.translit {
+                        Text(translit)
+                            .font(.system(size: 11))
+                            .minimumScaleFactor(0.7)
+                            .lineLimit(1)
+                            .layoutPriority(1)
+                    }
                     if let ru = item.ru {
                         Text(ru)
-                            .font(.system(size: 16, weight: .medium))
+                            .font(.system(size: 13, weight: .medium))
                             .minimumScaleFactor(0.6)
                             .lineLimit(1)
                             .layoutPriority(1)
