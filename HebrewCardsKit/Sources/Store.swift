@@ -177,12 +177,14 @@ public final class Store {
         return word
     }
 
-    /// Справочник поправили: дописать в карточки огласовки и чтение форм, которых там не было. Вызывается при запуске.
+    /// Справочник поправили: дописать в карточки огласовки и чтение, которых там не было. Вызывается при запуске.
     /// Введённое пользователем не меняется: заменяется только пустое и то, что совпадает с прежней ошибкой справочника.
-    public func refreshForms() throws {
+    public func refresh() throws {
         guard let dictionary else { return }
         for word in try context.fetch(FetchDescriptor<Word>()) {
-            guard word.needsCheck == nil, let ref = word.lemmaRef, !word.forms.isEmpty else { continue }
+            guard word.needsCheck == nil, let ref = word.lemmaRef else { continue }
+            if let lemma = dictionary.lemma(ref) { refresh(word, from: lemma) }
+            guard !word.forms.isEmpty else { continue }
             let known = dictionary.forms(ref)
             let forms = word.forms.map { form in
                 guard let right = known.first(where: { $0.tag == form.tag && $0.plain == form.plain }) else { return form }
@@ -200,12 +202,22 @@ public final class Store {
         try save()
     }
 
+    private func refresh(_ word: Word, from lemma: Lemma) {
+        if word.vocalized == nil, word.plain == lemma.plain, let vocalized = lemma.vocalized { word.vocalized = vocalized }
+        guard word.vocalized == lemma.vocalized, let reading = lemma.reading, word.translit != reading else { return }
+        // Чтение модели уступает справочнику, только если тот знает ударение.
+        let isModels = word.verified == .llm && reading.decomposedStringWithCanonicalMapping.unicodeScalars.contains("\u{301}")
+        if word.translit == nil || word.translit == lemma.wasReading || isModels { word.translit = reading }
+    }
+
     func fill(_ word: Word, from draft: WordDraft) {
         func clean(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines) }
         let hebrew = clean(draft.hebrew), plural = clean(draft.plural), translit = clean(draft.translit)
         let lemma = draft.lemmaRef.flatMap { dictionary?.lemma($0) }
         // С огласовками пишут короче: שֻׁלְחָן, но שולחן. Обычное написание знает справочник.
-        word.plain = lemma?.vocalized == hebrew ? lemma!.plain : Hebrew.plain(hebrew)
+        // Если в справочнике огласовок нет (תיירת), они от модели, а написание всё равно его.
+        let isLemma = lemma.map { $0.vocalized == hebrew || $0.vocalized == nil && Hebrew.sameLetters($0.plain, hebrew) } ?? false
+        word.plain = isLemma ? lemma!.plain : Hebrew.plain(hebrew)
         word.vocalized = Hebrew.hasNikud(hebrew) ? hebrew : nil
         word.ru = draft.translations
         word.kindRaw = draft.kind.rawValue

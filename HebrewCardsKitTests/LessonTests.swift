@@ -175,6 +175,68 @@ struct LessonTests {
         #expect(lesson.words.allSatisfy { $0.writtenForms == nil })
     }
 
+    @Test func feminineNounIsNotTakenForVerb() throws {
+        try learn([
+            item("סופרת", ru: ["писательница"], vocalized: "סוֹפֶרֶת", en: ["writer"]),
+            item("תיירת", ru: ["туристка"], vocalized: "תַּיֶּרֶת", en: ["female tourist"]),
+            item("מנהלת", ru: ["директор (женщина)", "управляющая"], vocalized: "מְנַהֶלֶת", en: ["manager"]),
+        ])
+        let words = try store.words().sorted { $0.createdAt < $1.createdAt }
+        #expect(words.map(\.plain) == ["סופרת", "תיירת", "מנהלת"])
+        #expect(words.map(\.vocalized) == ["סוֹפֶרֶת", "תַּיֶּרֶת", "מְנַהֶלֶת"])
+        #expect(words.map(\.kind) == [.noun, .noun, .noun])
+        #expect(words[0].translit == "софэ́рэт")
+        // Повтор на другом уроке не заводит вторую карточку.
+        try learn([item("תיירת", ru: ["туристка"], vocalized: "תַּיֶּרֶת", en: ["female tourist"])], day: 2)
+        #expect(try store.words().count == 3)
+    }
+
+    @Test func nameIsNotTakenForPronoun() throws {
+        try learn([
+            item("שלו", ru: ["его"], vocalized: "שֶׁלּוֹ", kind: .other), item("שלה", ru: ["её"], vocalized: "שֶׁלָּהּ", kind: .other),
+        ])
+        let words = try store.words().sorted { $0.createdAt < $1.createdAt }
+        #expect(words.map(\.vocalized) == ["שֶׁלּוֹ", "שֶׁלָּהּ"])
+        #expect(words.allSatisfy { $0.needsCheck == nil })
+    }
+
+    /// Ни перевод, ни огласовки не сошлись: показать прочитанное целиком, а не чужое слово из словаря.
+    @Test func otherWordWithSameLettersIsNotOffered() throws {
+        try learn([item("שלו", ru: ["безмятежность"], vocalized: "שֶׁלּוּ", kind: .noun)])
+        let check = try #require(try store.words().first?.needsCheck)
+        #expect(check.reason == "Нет в словаре")
+        #expect(check.options.map(\.hebrew) == ["שֶׁלּוּ"])
+    }
+
+    @Test func wrongCardReturnsToCheck() throws {
+        let lesson = try learn([item("עיתונאית", ru: ["журналистка"], vocalized: "עִתּוֹנָאִית", en: ["journalist"]), item("ספר", ["книга"], ru: ["книга"])])
+        // Так карточку заводила прежняя сверка.
+        let word = try #require(lesson.words.first { $0.plain == "עיתונאית" }), dictionary = try #require(store.dictionary)
+        let wrong = try #require(dictionary.lemmas(plain: "עיתונאי").first { $0.kind == .adjective })
+        var draft = WordDraft(lemma: wrong, dictionary: dictionary)
+        draft.ru = "журналистка"
+        func spoil() throws {
+            try store.resolve(word, with: draft)
+            word.writtenForms = ["עיתונאית"]
+        }
+        try spoil()
+        let state = try #require(word.card(.recognize)).state
+        #expect(try store.recheck().map(\.id) == [word.id])
+        let check = try #require(word.needsCheck)
+        #expect(check.options.map(\.hebrew) == ["עִתּוֹנָאִית", "עִתּוֹנָאִי"])
+        #expect(word.card(.recognize)?.state == state)
+        #expect(try store.recheck().isEmpty)
+        try store.resolve(word, with: check.options[0])
+        #expect(word.plain == "עיתונאית" && word.translit == "итонаи́т" && word.kind == .noun)
+        #expect(try store.recheck().isEmpty)
+        // Оставленное пользователем больше не спрашивается.
+        try spoil()
+        try store.recheck()
+        try store.resolve(word, with: try #require(word.needsCheck?.options.last))
+        word.writtenForms = ["עיתונאית"]
+        #expect(try store.recheck().isEmpty)
+    }
+
     /// Уроки, сохранённые до появления поля, должны открываться.
     @Test func oldReplyIsReadable() throws {
         let data = try JSONEncoder().encode(reply([item("קיר", ru: ["стена"])]))

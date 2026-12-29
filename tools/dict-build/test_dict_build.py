@@ -157,6 +157,38 @@ class Reading(unittest.TestCase):
         self.assertEqual([d.form_reading(f) for f in lem.forms if f.tag == "present_fs"], ["шомэ́рэт"])
 
 
+class Extra(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.con = sqlite3.connect(d.OUT / "dictionary.sqlite")
+
+    def rows(self, plain):
+        return self.con.execute("select vocalized, reading, kind from lemma where plain = ?", (plain,)).fetchall()
+
+    def test_shuruk_is_nikud(self):
+        self.assertTrue(d.has_nikud("חוּץ"))
+        self.assertFalse(d.has_nikud("חוץ"))
+        self.assertIn(("חוּץ", "хуц", "noun"), self.rows("חוץ"))
+
+    def test_refs_of_shuruk_words_did_not_change(self):
+        refs = {x.ref for x in LEMMAS}
+        for ref in ("חוץ:noun:", "סוס:noun:", "הוא:pron:"):
+            self.assertIn(ref, refs)
+
+    def test_feminine_nouns(self):
+        self.assertIn(("סוֹפֶרֶת", "софэ́рэт", "noun"), self.rows("סופרת"))
+        self.assertIn((None, None, "noun"), self.rows("תיירת"))
+        self.assertIn(("אַדְרִיכָלִית", "адрихали́т", "noun"), self.rows("אדריכלית"))
+
+    def test_pronouns(self):
+        for p, voc, says, ru in d.read_pronouns():
+            self.assertIn((voc, says, "other"), self.rows(p))
+            self.assertEqual(d.vowels(voc) and d.has_nikud(voc), True, p)
+
+    def test_fixed_reading_keeps_old_one(self):
+        self.assertEqual(self.con.execute("select reading, was_reading from lemma where ref = 'איפה:adv:אֵיפֹה'").fetchone(), ("э́йфо", "эфо́"))
+
+
 class Output(unittest.TestCase):
     def test_textbook_words_have_translation(self):
         refs = set(json.loads((d.OUT / "textbook.json").read_text(encoding="utf-8")))

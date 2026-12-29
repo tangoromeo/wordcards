@@ -145,7 +145,7 @@ extension Store {
         fill(word, from: option)
         word.lemmaRef = option.lemmaRef
         word.rank = option.lemmaRef.flatMap { dictionary?.lemma($0)?.rank }
-        word.verifiedRaw = (option.lemmaRef == nil ? Verification.llm : .dictionary).rawValue
+        word.verifiedRaw = (option.origin == Self.kept ? Verification.user : option.lemmaRef == nil ? .llm : .dictionary).rawValue
         updateException(word)
         let words = try context.fetch(FetchDescriptor<Word>())
         if let old = words.first(where: { $0.id != word.id && $0.needsCheck == nil && $0.uniqueKey == word.uniqueKey }) {
@@ -178,6 +178,38 @@ extension Store {
         try? FileManager.default.removeItem(at: folder)
     }
 
+    private static let kept = "Сейчас на карточке"
+
+    /// Прежняя сверка иногда заводила карточку на чужое слово. Ответ модели хранится, поэтому такие карточки видно:
+    /// они возвращаются на проверку с прочитанным словом, прогресс остаётся. Вызывается при запуске.
+    @discardableResult
+    public func recheck() throws -> [Word] {
+        guard dictionary != nil else { return [] }
+        var found: [Word] = []
+        let words = try context.fetch(FetchDescriptor<Word>())
+        for lesson in try lessons() where lesson.status == .done {
+            guard let items = lesson.reply?.items.filter({ $0.kind != .pattern }) else { continue }
+            let known = items.map { item in Set(candidates(item, plain: Hebrew.plain(item.hebrew)).map(\.ref)) }
+            for word in lesson.words where word.needsCheck == nil && word.verified != .user {
+                guard let ref = word.lemmaRef, !known.contains(where: { $0.contains(ref) }) else { continue }
+                let written = Set((word.writtenForms ?? []).map(Hebrew.plain))
+                guard let item = items.first(where: { written.contains(Hebrew.plain($0.hebrew)) })
+                    ?? items.first(where: { Hebrew.plain($0.hebrew) == word.plain && Hebrew.soundsDifferent($0.vocalized, word.vocalized ?? "") })
+                else { continue }
+                let options: [WordDraft] = switch decide(item, words: words.filter { $0 !== word }) {
+                case .exists(let right): [WordDraft(word: right).from("Уже есть в карточках")]
+                case .add(let draft): [draft.from("Прочитано с фото")]
+                case .check(let check): Array(check.options.prefix(2))
+                }
+                word.needsCheck = NeedsCheck(reason: "Карточка заведена на другое слово", options: distinct(options + [WordDraft(word: word).from(Self.kept)]))
+                word.writtenForms = word.writtenForms?.filter { Hebrew.plain($0) != Hebrew.plain(item.hebrew) }
+                found.append(word)
+            }
+        }
+        try save()
+        return found
+    }
+
     // MARK: Решение
 
     func decide(_ item: LessonReply.Item, words: [Word]) -> Decision {
@@ -190,7 +222,7 @@ extension Store {
         let agreed = candidates.filter { agrees($0, item) }
         let lemmas = agreed.isEmpty ? candidates : agreed
 
-        if let old = existing(item, plain: plain, lemmas: agreed.isEmpty && lemmas.count > 1 ? [] : lemmas, words: words) {
+        if let old = existing(item, plain: plain, agreed: agreed, lemmas: lemmas, words: words) {
             return .exists(old)
         }
         let others = item.alternatives.map { option($0).from("Другое прочтение") }
@@ -203,7 +235,7 @@ extension Store {
             let options = distinct(lemmas.map { draft($0, ru: agreed.isEmpty ? [] : item.userRu, item) })
             if agreed.isEmpty || options.count > 1 { return check("Так пишутся разные слова", options) }
         }
-        let full = draft(lemma, ru: [], item), mine = draft(lemma, ru: isBase(lemma, of: plain) ? [] : item.userRu, item)
+        let full = draft(lemma, ru: [], item), mine = draft(lemma, ru: isBase(lemma, of: plain) ? item.userRu : [], item)
         // Не у всех статей есть русский перевод, тогда он от модели.
         let known = lemma.ru == nil ? "Перевод от модели" : "Перевод из словаря"
         if item.uncertain { return check("Неразборчиво", [mine.from("Прочитано моделью")] + others) }
@@ -239,7 +271,7 @@ extension Store {
         var list = dictionary.lemmas(plain: plain)
         if list.isEmpty { list = dictionary.lemmas(form: plain) }
         else if item.kind == .noun {
-            let bases = plurals(list.filter { agrees($0, item) }, of: dictionary.lemmas(form: plain).filter { agrees($0, item) })
+            let bases = plurals(list.filter { agrees($0, item) }, of: dictionary.lemmas(form: plain).filter { $0.kind == .noun && agrees($0, item) })
             if !bases.isEmpty { list = bases }
         }
         func narrow(_ keep: (Lemma) -> Bool) {
@@ -251,7 +283,17 @@ extension Store {
         if Hebrew.hasNikud(item.hebrewAsWritten) { narrow { $0.vocalized.map { !Hebrew.conflicts(item.hebrewAsWritten, $0) } ?? false } }
         narrow { $0.vocalized.map { !Hebrew.conflicts(item.vocalized, $0) } ?? false }
         narrow { $0.ru != nil }
-        return list
+        return list.filter { isSame($0, item, plain: plain) }
+    }
+
+    /// Похожее написание ещё не то же слово. Без этой проверки писательнице (סופרת) доставались огласовки глагола «считает»,
+    /// а שלו «его» превращалось в имя Шалев.
+    private func isSame(_ lemma: Lemma, _ item: LessonReply.Item, plain: String) -> Bool {
+        let isAgreed = agrees(lemma, item)
+        // Модель назвала начальной форму другого слова: это оно, только если сошлись и перевод, и часть речи.
+        guard isBase(lemma, of: plain) else { return isAgreed && lemma.kind == item.kind }
+        if isAgreed { return true }
+        return lemma.kind == item.kind && !(lemma.vocalized.map { Hebrew.soundsDifferent(item.vocalized, $0) } ?? false)
     }
 
     /// У נשים в Викисловаре своя статья «женщины», но учить надо אישה. Отдельным слово остаётся,
@@ -272,10 +314,13 @@ extension Store {
         return Meaning.overlap(item.userRu + item.ru, ru) || Meaning.overlap(item.en, lemma.en)
     }
 
-    private func existing(_ item: LessonReply.Item, plain: String, lemmas: [Lemma], words: [Word]) -> Word? {
-        let refs = Set(lemmas.map(\.ref))
-        if let old = words.first(where: { $0.lemmaRef.map(refs.contains) ?? false }) { return old }
-        return words.first { $0.lemmaRef == nil && $0.plain == plain && Meaning.overlap(item.userRu + item.ru, $0.ru) }
+    private func existing(_ item: LessonReply.Item, plain: String, agreed: [Lemma], lemmas: [Lemma], words: [Word]) -> Word? {
+        func overlaps(_ word: Word) -> Bool { Meaning.overlap(item.userRu + item.ru, word.ru) }
+        let sure = Set(agreed.map(\.ref)), refs = Set(lemmas.map(\.ref))
+        if let old = words.first(where: { $0.lemmaRef.map(sure.contains) ?? false }) { return old }
+        // Со словарём перевод не сошёлся, но такой уже выбран на карточке.
+        if let old = words.first(where: { ($0.lemmaRef.map(refs.contains) ?? false) && overlaps($0) }) { return old }
+        return words.first { $0.lemmaRef == nil && $0.plain == plain && overlaps($0) }
     }
 
     private func draft(_ lemma: Lemma, ru: [String], _ item: LessonReply.Item) -> WordDraft {
@@ -283,12 +328,18 @@ extension Store {
         var draft = WordDraft(lemma: lemma, dictionary: dictionary)
         if !ru.isEmpty { draft.ru = ru.joined(separator: ", ") }
         if draft.ru.isEmpty { draft.ru = item.ru.joined(separator: ", ") }
+        if lemma.vocalized == nil, Hebrew.hasNikud(item.vocalized), Hebrew.sameLetters(lemma.plain, item.vocalized) {
+            draft.hebrew = item.vocalized
+            draft.translit = item.translit
+        }
+        // У женских форм (סופרת) в справочнике нет ни перевода, ни множественного.
+        if draft.plural.isEmpty, lemma.ru == nil, lemma.kind == .noun { draft.plural = item.plural }
         return draft
     }
 
-    /// Записана форма, а учится начальная: перевод «длинные» к ארוך уже не подходит.
+    /// Записана начальная форма, а не другая: к ארוך перевод «длинные» уже не подходит.
     private func isBase(_ lemma: Lemma, of plain: String) -> Bool {
-        !(dictionary?.lemmas(plain: plain).contains { $0.ref == lemma.ref } ?? true)
+        dictionary?.lemmas(plain: plain).contains { $0.ref == lemma.ref } ?? true
     }
 
     private func option(_ reading: LessonReply.Reading) -> WordDraft {

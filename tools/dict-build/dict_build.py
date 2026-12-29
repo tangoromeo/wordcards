@@ -8,7 +8,9 @@
        tools/dict-build/ru_llm.tsv (русские переводы от LLM, lemma_ref<TAB>перевод)
        tools/dict-build/ru_plural.tsv (для фраз: lemma_ref<TAB>множественное по-русски<TAB>подходящие прилагательные;
                  «по …» без прилагательных: подпись к форме вместо «Много»)
-       tools/dict-build/form_fixes.tsv (поправки к Викисловарю: lemma_ref<TAB>форма<TAB>написание<TAB>огласовки<TAB>чтение)
+       tools/dict-build/form_fixes.tsv (поправки к Викисловарю: lemma_ref<TAB>форма<TAB>написание<TAB>огласовки<TAB>чтение;
+                 форма «lemma»: поправка к самому слову)
+       tools/dict-build/pronouns.tsv (предлоги с местоимением, שלו: написание<TAB>огласовки<TAB>чтение<TAB>перевод)
        tools/dict-build/rare_llm.txt (слова, редкие рядом со своими омонимами, разметка LLM)
 Выход: data/out/dictionary.sqlite   справочник для приложения, данных колоды в нём нет
        data/out/deck.json           слова колоды со ссылками на справочник
@@ -41,6 +43,7 @@ REVIEW = DATA / "review"
 RU_FILE = Path(__file__).with_name("ru_llm.tsv")
 PLURAL_FILE = Path(__file__).with_name("ru_plural.tsv")
 FIXES_FILE = Path(__file__).with_name("form_fixes.tsv")
+PRONOUNS_FILE = Path(__file__).with_name("pronouns.tsv")
 RARE_FILE = Path(__file__).with_name("rare_llm.txt")
 RARE_WEIGHT = 0.001  # доля редкого слова рядом с обычным омонимом
 LETTERS = "ABCDEFGH"
@@ -62,8 +65,13 @@ MARKS = re.compile("[\u0591-\u05bd\u05bf\u05c1-\u05c7]")
 HEB = re.compile("[\u05d0-\u05ea]")
 
 
-def has_nikud(s):
+def has_vowel_points(s):
     return bool(re.search("[\u05b0-\u05bb\u05c7]", s))
+
+
+def has_nikud(s):
+    """Шурук тоже огласовка: у חוּץ и סוּס других знаков нет."""
+    return has_vowel_points(s) or "ו\u05bc" in unicodedata.normalize("NFD", s)
 
 
 def plain(s):
@@ -183,6 +191,7 @@ class Lemma:
     share: float = 0.0
     ambiguous: bool = False
     rank: object = None
+    reading: str = ""  # задано поправкой, иначе вычисляется
 
     def shown(self, tag):
         return [f for f in self.forms if f.tag == tag and f.role == "shown"]
@@ -268,7 +277,7 @@ def parse_entry(d):
     forms = paired_forms(raw)
     canon = [(p, v, t) for p, v, t, _ in forms if "canonical" in t]
     ctags = set().union(*(t for _, _, t in canon)) if canon else set()
-    voc = next((v for _, v, _ in canon if v), "").rstrip("\u05be")
+    voc = next((v for _, v, _ in canon if has_vowel_points(v)), next((v for _, v, _ in canon if v), "")).rstrip("\u05be")
     g = ("m" if "masculine" in ctags else "") + ("f" if "feminine" in ctags else "")
     word = plain(d["word"])
     senses = [s for s in d["senses"] if s.get("glosses")]
@@ -401,11 +410,42 @@ def load_lemmas(path):
             orphan(d)
     seen = collections.Counter()
     for lem in lemmas:
-        base = f"{lem.word}:{lem.pos}:{lem.vocalized}"
+        # На ссылках держатся карточки. Когда их давали, шурук за огласовку не считался, так и остаётся.
+        base = f"{lem.word}:{lem.pos}:{lem.vocalized if has_vowel_points(lem.vocalized) else ''}"
         seen[base] += 1
         lem.ref = base if seen[base] == 1 else f"{base}#{seen[base]}"
         finish(lem)
     return lemmas
+
+
+def extra_lemmas(path, lemmas):
+    """Слова, которые в Викисловаре только упомянуты в чужой статье: סופרת у סופר, שלו у של.
+
+    В частотах и колоде не участвуют, нужны для сверки прочитанного с фото."""
+    taken = {p for x in lemmas if x.pos == "noun" for p in [x.plain, x.word, *(f.plain for f in x.forms if f.role == "spelling")]}
+    refs, out = {x.ref for x in lemmas}, {}
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        for d in map(json.loads, fh):
+            glosses = [clean_gloss(s["glosses"][-1]) for s in d["senses"] if s.get("glosses")]
+            if d["pos"] != "noun" or not glosses:
+                continue
+            for p, voc, tags, _ in paired_forms([f for f in d.get("forms", []) if "class" not in f.get("tags", [])]):
+                if tags != {"feminine"} or p in taken:
+                    continue
+                voc = voc.rstrip("\u05be")
+                if voc and not form_reading(Form("", p, voc, "shown")):
+                    voc = ""  # огласовано не до конца
+                ref = f"{p}:noun:{voc}"
+                if ref not in refs and ref not in out:
+                    out[ref] = Lemma(ref, p, "noun", "noun", p, voc, "", "f", glosses, False, "")
+    for p, voc, says, _ in read_pronouns():
+        ref = f"{p}:prep:{voc}"
+        if ref in refs:  # уже есть отдельной статьёй, ей хватит перевода
+            continue
+        out[ref] = Lemma(ref, p, "prep", "other", p, voc, "", "", [], False, "", reading=says)
+    for lem in out.values():
+        finish(lem)
+    return list(out.values())
 
 
 # ---------- поиск и частоты ----------
@@ -621,7 +661,7 @@ SCHEMA = """
 create table lemma(id integer primary key, ref text unique not null, kind text not null, pos text not null,
   plain text not null, vocalized text, romanization text, gender text, en text not null, ru text,
   reading text, is_exception integer, vowel_change integer, rank integer, freq_ambiguous integer not null,
-  ru_plural text, adjectives text);
+  ru_plural text, adjectives text, was_reading text);
 create table form(lemma_id integer not null references lemma(id), tag text not null, plain text not null,
   vocalized text, reading text, role text not null check(role in ('shown','extra','spelling')), was text);
 create table meta(key text primary key, value text);
@@ -629,6 +669,12 @@ create table meta(key text primary key, value text);
 
 
 def lemma_reading(x):
+    return x.reading or computed_reading(x)
+
+
+def computed_reading(x):
+    if x.pos == "noun" and x.gender == "f" and not x.romanization:
+        return form_reading(Form("", x.plain, x.vocalized, "shown")) if " " not in x.vocalized else reading(x.vocalized)
     # У глагола латинское чтение относится к прошедшему времени.
     return reading(x.vocalized, rule="last") if x.kind == "verb" else reading(x.vocalized, x.romanization)
 
@@ -655,10 +701,11 @@ def write_sqlite(path, lemmas, ru, plurals):
     con.executescript(SCHEMA)
     b = lambda x: None if x is None else int(x)
     for i, x in enumerate(lemmas, 1):
-        con.execute("insert into lemma values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+        con.execute("insert into lemma values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
             i, x.ref, x.kind, x.pos, x.plain, x.vocalized or None, x.romanization or None, x.gender or None,
             json.dumps(x.glosses, ensure_ascii=False), ru.get(x.ref), lemma_reading(x), b(x.is_exception), b(x.vowel_change),
-            x.rank, int(x.ambiguous), *plurals.get(x.ref, (None, None))))
+            x.rank, int(x.ambiguous), *plurals.get(x.ref, (None, None)),
+            computed_reading(x) if x.reading and x.pos != "prep" else None))
         con.executemany("insert into form values(?,?,?,?,?,?,?)",
                         [(i, f.tag, f.plain, f.vocalized or None, form_reading(f), f.role, f.was or None) for f in x.forms])
     con.executemany("insert into meta values(?,?)", [
@@ -699,6 +746,10 @@ def read_ru():
     return dict(x.split("\t", 1) for x in lines if "\t" in x)
 
 
+def read_pronouns():
+    return [x.split("\t") for x in PRONOUNS_FILE.read_text(encoding="utf-8").splitlines() if x]
+
+
 def read_plurals():
     lines = PLURAL_FILE.read_text(encoding="utf-8").splitlines()
     return {ref: (plural, adjectives) for ref, plural, adjectives in (x.split("\t") for x in lines if x)}
@@ -708,6 +759,11 @@ def apply_fixes(lemmas):
     by_ref = {x.ref: x for x in lemmas}
     for line in FIXES_FILE.read_text(encoding="utf-8").splitlines():
         ref, tag, spelling, vocalized, says = line.split("\t")
+        if tag == "lemma":
+            if ref not in by_ref:
+                raise SystemExit(f"form_fixes.tsv: нет такого слова, {ref}")
+            by_ref[ref].vocalized, by_ref[ref].reading = vocalized, says
+            continue
         found = [f for f in by_ref[ref].shown(tag) if f.plain == spelling] if ref in by_ref else []
         if len(found) != 1:
             raise SystemExit(f"form_fixes.tsv: нет такой формы, {ref} {spelling}")
@@ -748,7 +804,8 @@ def build():
     OUT.mkdir(exist_ok=True)
     REVIEW.mkdir(exist_ok=True)
     lemmas = load_lemmas(DATA / "kaikki-hebrew.jsonl.gz")
-    apply_fixes(lemmas)
+    extra = extra_lemmas(DATA / "kaikki-hebrew.jsonl.gz", lemmas)
+    apply_fixes(lemmas + extra)
     index = Index(lemmas)
     saved, local = read_frequency_review(REVIEW / "frequency.csv")
     rare = set(RARE_FILE.read_text(encoding="utf-8").split("\n")) - {""}
@@ -758,7 +815,8 @@ def build():
     ranked, covered, contested = apply_frequency(lemmas, index, DATA / "he_50k.txt", rare, local)
     write_frequency_review(REVIEW / "frequency.csv", saved, contested)
     ru = read_ru()
-    write_sqlite(OUT / "dictionary.sqlite", lemmas, ru, read_plurals())
+    pronouns = {f"{p}:prep:{voc}": text for p, voc, _, text in read_pronouns()}
+    write_sqlite(OUT / "dictionary.sqlite", lemmas + extra, {**pronouns, **ru}, read_plurals())
 
     choices = read_choices(REVIEW / "homonyms.csv")
     by_ref = {x.ref: x for x in lemmas}

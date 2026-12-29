@@ -10,6 +10,12 @@ public enum Hebrew {
         return String(out).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Одно слово в полном и кратком написании: תיירת и תַּיֶּרֶת. Лишние י и ו не в счёт.
+    static func sameLetters(_ a: String, _ b: String) -> Bool {
+        func bare(_ text: String) -> String { plain(text).filter { $0 != "י" && $0 != "ו" } }
+        return bare(a) == bare(b)
+    }
+
     public static func hasNikud(_ text: String) -> Bool {
         text.decomposedStringWithCanonicalMapping.unicodeScalars.contains(where: isMark)
     }

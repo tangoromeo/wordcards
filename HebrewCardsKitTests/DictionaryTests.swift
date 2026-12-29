@@ -117,7 +117,7 @@ struct DictionaryTests {
         let wrong = try add("יום שישי", "יְמֵי שִׁשְּׁי", "емэ шишй")
         let own = try add("יום שני", "יְמֵי שֵׁנִי־", "по-своему")
         let state = try #require(empty.card(.recognize)).state
-        try store.refreshForms()
+        try store.refresh()
         #expect(empty.plural?.vocalized == "יְמֵי שְׁלִישִׁי" && empty.plural?.translit == "йемей шлиши")
         #expect(wrong.plural?.vocalized == "יְמֵי שִׁשִּׁי" && wrong.plural?.translit == "йемей шиши")
         #expect(own.plural?.vocalized == "יְמֵי שֵׁנִי־" && own.plural?.translit == "по-своему")
@@ -125,6 +125,20 @@ struct DictionaryTests {
         #expect(empty.lemmaRef.flatMap(dictionary.lemma)?.pluralLabel == "По вторникам")
         #expect(dictionary.lemmas(plain: "קיר").first?.pluralLabel == nil)
         #expect(store.phrases(for: empty, taught: []).isEmpty)
+    }
+
+    @Test func missingNikudAndOldReadingAreRefreshed() throws {
+        let store = try store()
+        let outside = try store.add(draft("חוץ", "кроме")), other = try store.add(draft("איפה", "где"))
+        let own = try store.add(draft("סוס", "лошадь"))
+        outside.vocalized = nil
+        outside.translit = nil
+        other.translit = "эфо́"
+        own.translit = "по-своему"
+        try store.refresh()
+        #expect(outside.vocalized == "חוּץ" && outside.translit == "хуц")
+        #expect(other.translit == "э́йфо")
+        #expect(own.translit == "по-своему")
     }
 
     @Test func fullSpellingComesFromDictionary() throws {
