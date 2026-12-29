@@ -3,14 +3,21 @@ import SwiftUI
 
 struct LessonsView: View {
     let importer: Importer
-    @State private var lessons: [Lesson] = []
+    @State private var lessons: [Row] = []
+
+    /// Копия того, что в строке: само фото могут убрать, пока список ещё на экране.
+    private struct Row: Identifiable {
+        let id: UUID
+        let name, state: String
+        let lesson: Lesson
+    }
 
     var body: some View {
-        List(lessons) { lesson in
-            NavigationLink { LessonView(importer: importer, lesson: lesson) } label: {
+        List(lessons) { row in
+            NavigationLink { LessonView(importer: importer, lesson: row.lesson) } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(lesson.name)
-                    Text(lesson.state).font(.subheadline).foregroundStyle(Color.muted)
+                    Text(row.name)
+                    Text(row.state).font(.subheadline).foregroundStyle(Color.muted)
                 }
             }
         }
@@ -20,7 +27,9 @@ struct LessonsView: View {
         .onChange(of: importer.active, load)
     }
 
-    private func load() { lessons = (try? importer.store.lessons()) ?? [] }
+    private func load() {
+        lessons = ((try? importer.store.lessons()) ?? []).map { Row(id: $0.id, name: $0.name, state: $0.state, lesson: $0) }
+    }
 }
 
 extension Lesson {
@@ -55,7 +64,7 @@ struct LessonView: View {
             // Удалённый объект читать нельзя: экран закрывается не мгновенно.
             if !isRemoved { content }
         }
-        .navigationTitle(lesson.text == nil ? "Фото" : "Текст")
+        .navigationTitle(isRemoved || lesson.text == nil ? "Фото" : "Текст")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showsSettings) { SettingsView(importer: importer) }
         .alert(error ?? "", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {}
@@ -94,12 +103,13 @@ struct LessonView: View {
                 Text("После «Повторить» не закрывайте приложение, пока слова не появятся.")
             }
         }
-        ForEach(lesson.waiting) { word in
-            if let check = word.needsCheck {
+        ForEach(lesson.waiting.map(WordItem.init)) { item in
+            let word = item.word
+            if let check = item.check {
                 Section {
                     VStack(spacing: 14) {
                         CropView(store: importer.store, word: word)
-                        WrittenForms(word: word).frame(maxWidth: .infinity, alignment: .leading)
+                        WrittenForms(forms: item.writtenForms).frame(maxWidth: .infinity, alignment: .leading)
                         CheckOptions(check: check) { option in attempt { try importer.store.resolve(word, with: option) } }
                             discard: { attempt { try importer.store.discard(word) } }
                     }
@@ -110,12 +120,12 @@ struct LessonView: View {
         }
         if !lesson.ready.isEmpty {
             Section("Сошлись со словарём или проверены") {
-                ForEach(lesson.ready) { word in
+                ForEach(lesson.ready.map(WordItem.init)) { item in
                     VStack(alignment: .leading, spacing: 6) {
-                        WordRow(hebrew: word.vocalized ?? word.plain, reading: word.translit, ru: word.ru.joined(separator: ", "))
-                        WrittenForms(word: word)
+                        WordRow(hebrew: item.hebrew, reading: item.reading, ru: item.ru)
+                        WrittenForms(forms: item.writtenForms)
                     }
-                        .swipeActions { remove(word) }
+                    .swipeActions { remove(item.word) }
                 }
             }
         }
@@ -152,10 +162,10 @@ struct LessonView: View {
 
 /// Формы из тетради, у которых нет своей карточки.
 private struct WrittenForms: View {
-    let word: Word
+    let forms: [String]
 
     var body: some View {
-        if let forms = word.writtenForms, !forms.isEmpty {
+        if !forms.isEmpty {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("На фото также:").font(.subheadline).foregroundStyle(Color.muted)
                 HebrewText(forms.joined(separator: ", "), size: 18, weight: .regular, relativeTo: .body)

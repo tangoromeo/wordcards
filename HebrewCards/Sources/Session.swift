@@ -33,6 +33,14 @@ final class Session {
         importer = Importer(store: store)
         load()
         importer.onApplied = { [weak self] in self?.refresh() }
+        // Слово убирают и с других экранов, а карточка под ними остаётся: отпустить её до удаления.
+        store.willRemove = { [weak self] word in
+            guard let self, card?.word === word else { return }
+            card = nil
+            quiz = nil
+            result = nil
+            phrase = nil
+        }
         importer.onRestore = { [weak self] archive in Task { await self?.restore(archive) } }
         if (try? store.isUntouched()) == true { Task { await offerCopy() } }
     }
@@ -146,6 +154,8 @@ final class Session {
             checksInRow += 1
             load()
         }
+        // Не сохранилось: слово на месте, а карточку уже отпустили.
+        if card == nil { load() }
     }
 
     func answer(_ rating: Rating) {

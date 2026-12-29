@@ -35,6 +35,20 @@
                ReferencedContainer = "container:HebrewCards.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "2853DD34405B403B7787F413"
+               BuildableName = "HebrewCardsUITests.xctest"
+               BlueprintName = "HebrewCardsUITests"
+               ReferencedContainer = "container:HebrewCards.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -61,6 +75,17 @@
                BlueprintIdentifier = "F85C08D6E0B5A5D6B1F429D0"
                BuildableName = "HebrewCardsKitTests.xctest"
                BlueprintName = "HebrewCardsKitTests"
+               ReferencedContainer = "container:HebrewCards.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "2853DD34405B403B7787F413"
+               BuildableName = "HebrewCardsUITests.xctest"
+               BlueprintName = "HebrewCardsUITests"
                ReferencedContainer = "container:HebrewCards.xcodeproj">
             </BuildableReference>
          </TestableReference>

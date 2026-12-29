@@ -44,6 +44,7 @@
 		9BF5672BDA46F942DCB14CF0 /* HebrewCardsKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */; };
 		A39DAC761093AD569CF5CABF /* textbook.json in Resources */ = {isa = PBXBuildFile; fileRef = 8045C86B2EA273F9DC5D860F /* textbook.json */; };
 		A8F3A994B0072629E1898F6C /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB5437B066F6A483EB078F0 /* Style.swift */; };
+		A99B31D4B3246D9BD4EFF1E6 /* ButtonsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EE7C620FFBE99F73BB3C280 /* ButtonsTests.swift */; };
 		A9A50689A55EF89929EC9900 /* WidgetWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B5C68105424B283AEEB5F2F /* WidgetWords.swift */; };
 		AEBA4189998A317FCD2F3C09 /* Phrase.swift in Sources */ = {isa = PBXBuildFile; fileRef = C37EB43340D44175E898E383 /* Phrase.swift */; };
 		B1633D0F9C68134C0A4181A8 /* HebrewCardsKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -99,6 +100,13 @@
 			remoteGlobalIDString = 304DDDE2B52886637C14B787;
 			remoteInfo = HebrewCardsKit;
 		};
+		FAFA98C27100BE9407F92AB4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 968FF46721D6C3C1A5E86017 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6C1F4D2FD6E0E361424200F6;
+			remoteInfo = HebrewCards;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -147,6 +155,7 @@
 		0CB691078AC875F9235E5792 /* CaptureButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureButton.swift; sourceTree = "<group>"; };
 		1433B779B58E76A1F2AF5A31 /* QuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizView.swift; sourceTree = "<group>"; };
 		1D95054004641734FC0B7788 /* Similar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Similar.swift; sourceTree = "<group>"; };
+		1EE7C620FFBE99F73BB3C280 /* ButtonsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ButtonsTests.swift; sourceTree = "<group>"; };
 		2253D1BEC41F856B9819C0AD /* Uploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Uploader.swift; sourceTree = "<group>"; };
 		2AB5437B066F6A483EB078F0 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
 		2C42DBD5B9AF8D801B5052CB /* CloudCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudCopy.swift; sourceTree = "<group>"; };
@@ -189,6 +198,7 @@
 		CAA2EE8D385A7E4216758666 /* LessonReply.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonReply.swift; sourceTree = "<group>"; };
 		CF4A1F167362A44F2EE34358 /* LessonImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonImport.swift; sourceTree = "<group>"; };
 		D5E7337E6BB9465F835B74A3 /* Lesson.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lesson.swift; sourceTree = "<group>"; };
+		DBBD3120C3A94675EFD905BC /* HebrewCardsUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HebrewCardsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E3C4B75A0660AE44743620DF /* HebrewCardsWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HebrewCardsWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E52DFA59D88785443465CA7D /* Queue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Queue.swift; sourceTree = "<group>"; };
 		E96C90C81C276144B5604E10 /* Safety.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Safety.swift; sourceTree = "<group>"; };
@@ -266,6 +276,14 @@
 			path = HebrewCardsKit/Sources;
 			sourceTree = "<group>";
 		};
+		8EACEDDF0DAFE6CAF6737A95 /* HebrewCardsUITests */ = {
+			isa = PBXGroup;
+			children = (
+				1EE7C620FFBE99F73BB3C280 /* ButtonsTests.swift */,
+			);
+			path = HebrewCardsUITests;
+			sourceTree = "<group>";
+		};
 		92345DE663A57D75953105EA /* HebrewCardsKitTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -286,6 +304,7 @@
 				388A8CA13F260624F2FA1E72 /* HebrewCards.app */,
 				934B0FC376AC4A47B753AA10 /* HebrewCardsKit.framework */,
 				93AF4731D42BBBE5C0BD3805 /* HebrewCardsKitTests.xctest */,
+				DBBD3120C3A94675EFD905BC /* HebrewCardsUITests.xctest */,
 				E3C4B75A0660AE44743620DF /* HebrewCardsWidget.appex */,
 			);
 			name = Products;
@@ -350,6 +369,7 @@
 			isa = PBXGroup;
 			children = (
 				92345DE663A57D75953105EA /* HebrewCardsKitTests */,
+				8EACEDDF0DAFE6CAF6737A95 /* HebrewCardsUITests */,
 				D3CF3AA6F19D732E9FB59B04 /* out */,
 				DF29A907554313009EE83FCF /* Resources */,
 				3CCB7DCE55380443D1288186 /* Resources */,
@@ -363,6 +383,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		2853DD34405B403B7787F413 /* HebrewCardsUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A105EC0CADB5A1FE517E7658 /* Build configuration list for PBXNativeTarget "HebrewCardsUITests" */;
+			buildPhases = (
+				C821F1E98E0EB963EA2825AC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				49F0D8DAE8287D6F2033CF85 /* PBXTargetDependency */,
+			);
+			name = HebrewCardsUITests;
+			packageProductDependencies = (
+			);
+			productName = HebrewCardsUITests;
+			productReference = DBBD3120C3A94675EFD905BC /* HebrewCardsUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		304DDDE2B52886637C14B787 /* HebrewCardsKit */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = F893FE6B1526569FC1DA6469 /* Build configuration list for PBXNativeTarget "HebrewCardsKit" */;
@@ -452,6 +490,11 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					2853DD34405B403B7787F413 = {
+						DevelopmentTeam = 6X8WWWZ5AU;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 6C1F4D2FD6E0E361424200F6;
+					};
 					304DDDE2B52886637C14B787 = {
 						DevelopmentTeam = 6X8WWWZ5AU;
 						ProvisioningStyle = Automatic;
@@ -488,6 +531,7 @@
 				3AF93EED3D5E048DC49A0DAA /* HebrewCardsWidget */,
 				304DDDE2B52886637C14B787 /* HebrewCardsKit */,
 				F85C08D6E0B5A5D6B1F429D0 /* HebrewCardsKitTests */,
+				2853DD34405B403B7787F413 /* HebrewCardsUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -579,6 +623,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C821F1E98E0EB963EA2825AC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A99B31D4B3246D9BD4EFF1E6 /* ButtonsTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FF9D7DAD837B281CAC0CE1E1 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -606,6 +658,11 @@
 			target = 304DDDE2B52886637C14B787 /* HebrewCardsKit */;
 			targetProxy = 494AAD72E9000FE2D0AF862E /* PBXContainerItemProxy */;
 		};
+		49F0D8DAE8287D6F2033CF85 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6C1F4D2FD6E0E361424200F6 /* HebrewCards */;
+			targetProxy = FAFA98C27100BE9407F92AB4 /* PBXContainerItemProxy */;
+		};
 		E1E06639AEA20AB0E24C25C7 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 304DDDE2B52886637C14B787 /* HebrewCardsKit */;
@@ -619,6 +676,23 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		079380361C4468404E2FAA1F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tyrex.hebrewcards.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = HebrewCards;
+			};
+			name = Release;
+		};
 		08B4498A04E8E3D762B1A0E9 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -766,6 +840,23 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.tyrex.hebrewcards.widget;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BEE81665E4F030B114A79C77 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.tyrex.hebrewcards.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = HebrewCards;
 			};
 			name = Debug;
 		};
@@ -920,6 +1011,15 @@
 			buildConfigurations = (
 				C4D2B1520E85FAD07F94060D /* Debug */,
 				08B4498A04E8E3D762B1A0E9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A105EC0CADB5A1FE517E7658 /* Build configuration list for PBXNativeTarget "HebrewCardsUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BEE81665E4F030B114A79C77 /* Debug */,
+				079380361C4468404E2FAA1F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

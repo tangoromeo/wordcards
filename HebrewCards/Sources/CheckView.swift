@@ -81,16 +81,28 @@ struct CropView: View {
     let store: Store
     let word: Word
     @State private var showsPage = false
+    // Картинки читаются один раз. В `body` слово не трогать: после «Не добавлять» экран может
+    // перерисоваться, когда слова уже нет, и на iOS 27 такое чтение роняет приложение.
+    @State private var crop: UIImage?
+    @State private var page: UIImage?
 
     var body: some View {
-        let page = word.lesson.flatMap { lesson in word.page.flatMap { store.photo(lesson, page: $0) } }.flatMap(UIImage.init)
-        if let image = word.crop.flatMap(UIImage.init) ?? page {
+        // Пустая группа не появляется на экране, и `onAppear` у неё не сработал бы.
+        VStack(spacing: 0) { picture }
+            .onAppear {
+                crop = word.crop.flatMap(UIImage.init)
+                page = word.lesson.flatMap { lesson in word.page.flatMap { store.photo(lesson, page: $0) } }.flatMap(UIImage.init)
+            }
+    }
+
+    @ViewBuilder private var picture: some View {
+        if let image = crop ?? page {
             Button { showsPage = true } label: {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
                     // Ограничена ширина, а не высота: иначе под узкой строкой остаётся пустое место.
-                    .frame(maxWidth: (word.crop == nil ? 320 : 160) * image.size.width / image.size.height)
+                    .frame(maxWidth: (crop == nil ? 320 : 160) * image.size.width / image.size.height)
                     .clipShape(.rect(cornerRadius: 14))
             }
             .buttonStyle(.plain)

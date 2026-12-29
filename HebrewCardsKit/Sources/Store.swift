@@ -63,6 +63,8 @@ public final class Store {
     private let textbook: [String]
     /// Папка со снимками уроков.
     let lessonsFolder: URL?
+    /// Слово сейчас будет удалено: кто держит его или его карточку на экране, должен отпустить.
+    public var willRemove: (Word) -> Void = { _ in }
     private lazy var textbookLemmas = textbook.compactMap { dictionary?.lemma($0) }
         .sorted { ($0.rank ?? .max, $0.ref) < ($1.rank ?? .max, $1.ref) }
 
@@ -92,7 +94,15 @@ public final class Store {
     }
 
     public nonisolated static var appFolder: URL? {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Config.appGroup)
+        #if DEBUG
+        // Тесты экрана: своя папка, настоящие карточки не трогаются.
+        if let name = ProcessInfo.processInfo.environment["CARDS_TEST_FOLDER"] {
+            let folder = FileManager.default.temporaryDirectory.appending(path: name)
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            return folder
+        }
+        #endif
+        return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Config.appGroup)
     }
 
     // MARK: Слова
@@ -134,6 +144,7 @@ public final class Store {
     }
 
     public func delete(_ word: Word) throws {
+        willRemove(word)
         if let ref = word.lemmaRef { context.insert(RemovedLemma(ref: ref)) }
         context.delete(word)
         try save()

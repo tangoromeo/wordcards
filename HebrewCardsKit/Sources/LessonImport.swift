@@ -123,7 +123,10 @@ extension Store {
     /// Снимок неудачный: убрать всё, что он принёс.
     public func remove(_ lesson: Lesson) throws {
         let examples = Set(lesson.reply?.sentences.map(\.example) ?? [])
-        for word in lesson.words { context.delete(word) }
+        for word in lesson.words {
+            willRemove(word)
+            context.delete(word)
+        }
         for word in try context.fetch(FetchDescriptor<Word>()) {
             if word.examples.contains(where: examples.contains) { word.examples.removeAll(where: examples.contains) }
             if lesson.cropped.contains(word.id) { word.crop = nil }
@@ -151,6 +154,7 @@ extension Store {
                 old.crop = crop
                 lesson?.cropped.append(old.id)
             }
+            willRemove(word)
             word.lesson = nil
             context.delete(word)
         }
@@ -160,6 +164,7 @@ extension Store {
 
     /// «Убрать» спорную или лишнюю строку. Слово не запрещается: плохо прочитано ещё не значит не нужно.
     public func discard(_ word: Word) throws {
+        willRemove(word)
         let lesson = word.lesson
         word.lesson = nil
         context.delete(word)

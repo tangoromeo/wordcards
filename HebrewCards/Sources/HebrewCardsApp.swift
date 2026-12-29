@@ -6,6 +6,9 @@ struct HebrewCardsApp: App {
     private let session: Session?
 
     init() {
+        #if DEBUG
+        Self.fillForTests()
+        #endif
         // Папка сборки меняется с каждой установкой, поэтому годится как её метка.
         guard let folder = Store.appFolder,
               let container = try? Store.open(folder: folder, build: Bundle.main.bundlePath) else {
@@ -20,6 +23,16 @@ struct HebrewCardsApp: App {
         try? store.addMissingPhrases()
         session = Session(store: store)
     }
+
+    #if DEBUG
+    /// Тест экрана передаёт карточки тем же файлом, что и экспорт.
+    private static func fillForTests() {
+        let values = ProcessInfo.processInfo.environment
+        guard values["CARDS_TEST_FOLDER"] != nil, let text = values["CARDS_TEST_ARCHIVE"], let folder = Store.appFolder,
+              let container = try? Store.container(folder: folder), let archive = try? Archive(data: Data(text.utf8)) else { return }
+        try? Store(container: container, lessonsFolder: folder.appending(path: "Lessons")).replaceAll(with: archive)
+    }
+    #endif
 
     /// Список слов учебника кладётся в Documents отдельно: в приложение он не входит (ТЗ, раздел 8).
     private static func textbook() -> [String] {

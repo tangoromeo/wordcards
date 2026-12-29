@@ -111,11 +111,22 @@ targets:
         GENERATE_INFOPLIST_FILE: true
     dependencies:
       - target: HebrewCardsKit
+  HebrewCardsUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [HebrewCardsUITests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tyrex.hebrewcards.uitests
+        GENERATE_INFOPLIST_FILE: true
+    dependencies:
+      - target: HebrewCards
 schemes:
   HebrewCards:
     build:
       targets:
         HebrewCards: all
         HebrewCardsKitTests: [test]
+        HebrewCardsUITests: [test]
     test:
-      targets: [HebrewCardsKitTests]
+      targets: [HebrewCardsKitTests, HebrewCardsUITests]

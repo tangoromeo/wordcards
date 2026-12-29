@@ -5,7 +5,18 @@ struct StudyView: View {
     @Bindable var session: Session
     @State private var showsDictionary = false
     @State private var showsSettings = false
-    @State private var lesson: Lesson?
+    @State private var lesson: OpenLesson?
+
+    /// Номер отдельно от фото: его спрашивают и тогда, когда фото уже убрали.
+    private struct OpenLesson: Identifiable {
+        let id: UUID
+        let lesson: Lesson
+
+        init(_ lesson: Lesson) {
+            id = lesson.id
+            self.lesson = lesson
+        }
+    }
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -42,9 +53,9 @@ struct StudyView: View {
         .animation(.default, value: session.undoable == nil)
         .sheet(isPresented: $showsDictionary, onDismiss: session.dictionaryClosed) { DictionaryView(importer: session.importer) }
         .sheet(isPresented: $showsSettings) { SettingsView(importer: session.importer) }
-        .sheet(item: $lesson, onDismiss: session.dictionaryClosed) { lesson in
+        .sheet(item: $lesson, onDismiss: session.dictionaryClosed) { open in
             NavigationStack {
-                LessonView(importer: session.importer, lesson: lesson)
+                LessonView(importer: session.importer, lesson: open.lesson)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { self.lesson = nil } } }
             }
         }
@@ -94,7 +105,7 @@ struct StudyView: View {
             Button {
                 importer.notice = nil
                 if notice.failure?.needsSettings == true { showsSettings = true } else {
-                    lesson = notice.lesson.flatMap { try? session.store.lesson($0) }
+                    lesson = notice.lesson.flatMap { try? session.store.lesson($0) }.map(OpenLesson.init)
                 }
             } label: {
                 Text(notice.text)
@@ -115,7 +126,7 @@ struct StudyView: View {
                 if !Task.isCancelled, importer.notice?.id == notice.id { importer.notice = nil }
             }
         } else if importer.active > 0 {
-            Button { lesson = importer.sending } label: {
+            Button { lesson = importer.sending.map(OpenLesson.init) } label: {
                 HStack(spacing: 8) {
                     ProgressView()
                     Text("Разбираю фото").font(.callout).foregroundStyle(Color.muted)

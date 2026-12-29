@@ -25,9 +25,9 @@ struct DictionaryView: View {
                 if query.isEmpty { NavigationLink("Фото") { LessonsView(importer: importer) } }
                 if !mine.isEmpty {
                     Section("Мои слова") {
-                        ForEach(mine) { word in
-                            Button { form = .edit(word) } label: {
-                                WordRow(hebrew: word.vocalized ?? word.plain, reading: word.translit, ru: word.ru.joined(separator: ", "))
+                        ForEach(mine.map(WordItem.init)) { item in
+                            Button { form = .edit(item.word) } label: {
+                                WordRow(hebrew: item.hebrew, reading: item.reading, ru: item.ru)
                             }
                             .accessibilityHint("Изменить")
                         }
@@ -192,6 +192,29 @@ struct DictionaryView: View {
             self.error = "Не удалось удалить. Попробуйте ещё раз."
         }
         load()
+    }
+}
+
+/// Копия того, что показано в строке. Само слово нужно только для действий: после удаления читать его нельзя,
+/// а строка ещё может перерисоваться.
+struct WordItem: Identifiable {
+    let id: UUID
+    let hebrew: String
+    let reading: String?
+    let ru: String
+    let check: NeedsCheck?
+    let writtenForms: [String]
+    let word: Word
+
+    @MainActor
+    init(_ word: Word) {
+        id = word.id
+        hebrew = word.vocalized ?? word.plain
+        reading = word.translit
+        ru = word.ru.joined(separator: ", ")
+        check = word.needsCheck
+        writtenForms = word.writtenForms ?? []
+        self.word = word
     }
 }
 
