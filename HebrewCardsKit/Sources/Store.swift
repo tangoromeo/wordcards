@@ -177,6 +177,29 @@ public final class Store {
         return word
     }
 
+    /// Справочник поправили: дописать в карточки огласовки и чтение форм, которых там не было. Вызывается при запуске.
+    /// Введённое пользователем не меняется: заменяется только пустое и то, что совпадает с прежней ошибкой справочника.
+    public func refreshForms() throws {
+        guard let dictionary else { return }
+        for word in try context.fetch(FetchDescriptor<Word>()) {
+            guard word.needsCheck == nil, let ref = word.lemmaRef, !word.forms.isEmpty else { continue }
+            let known = dictionary.forms(ref)
+            let forms = word.forms.map { form in
+                guard let right = known.first(where: { $0.tag == form.tag && $0.plain == form.plain }) else { return form }
+                var form = form
+                if let vocalized = right.vocalized, form.vocalized == nil || form.vocalized == dictionary.oldVocalized(ref, form) {
+                    form.vocalized = vocalized
+                    form.translit = right.translit
+                } else if form.translit == nil, form.vocalized == right.vocalized {
+                    form.translit = right.translit
+                }
+                return form
+            }
+            if forms != word.forms { word.forms = forms }
+        }
+        try save()
+    }
+
     func fill(_ word: Word, from draft: WordDraft) {
         func clean(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines) }
         let hebrew = clean(draft.hebrew), plural = clean(draft.plural), translit = clean(draft.translit)

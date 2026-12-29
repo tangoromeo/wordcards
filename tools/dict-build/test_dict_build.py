@@ -1,4 +1,5 @@
 import json
+import sqlite3
 import unittest
 
 import dict_build as d
@@ -132,7 +133,9 @@ class Frequency(unittest.TestCase):
 
     def test_plurals_are_for_exceptions_with_translation(self):
         by_ref, ru = {x.ref: x for x in LEMMAS}, d.read_ru()
-        for ref in d.read_plurals():
+        for ref, (_, adjectives) in d.read_plurals().items():
+            if not adjectives:  # подпись к форме, во фразы не идёт
+                continue
             self.assertIs(by_ref[ref].is_exception, True, ref)
             self.assertEqual(len(by_ref[ref].shown("plural")), 1, ref)
             self.assertIn(ref, ru)
@@ -164,6 +167,18 @@ class Output(unittest.TestCase):
         raw = (d.OUT / "dictionary.sqlite").read_bytes()
         self.assertNotIn("Milat kishur".encode(), raw)
         self.assertNotIn("שם אצם".encode(), raw)
+
+    def test_weekdays_are_fixed(self):
+        con = sqlite3.connect(d.OUT / "dictionary.sqlite")
+        rows = con.execute("""select l.ru_plural, l.adjectives, f.vocalized, f.reading, f.was from lemma l join form f on f.lemma_id = l.id
+                              where l.ru_plural like 'по %' and f.tag = 'plural'""").fetchall()
+        self.assertEqual(len(rows), 7)
+        for ru, adjectives, vocalized, reading, _ in rows:
+            self.assertFalse(adjectives, ru)
+            self.assertTrue(d.has_nikud(vocalized), ru)
+            self.assertTrue(reading.startswith("йемей "), ru)
+        # Ошибка Викисловаря была только у пятницы.
+        self.assertEqual([r[0] for r in rows if r[4]], ["по пятницам"])
 
     def test_deck_refs_exist(self):
         refs = {x.ref for x in LEMMAS}

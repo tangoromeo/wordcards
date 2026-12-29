@@ -19,6 +19,12 @@ public struct Lemma: Identifiable, Sendable {
     var adjectives: [String] = []
 
     public var id: String { ref }
+
+    /// «По вторникам»: так форма дней недели звучит по-русски. У остальных слов подпись общая.
+    public var pluralLabel: String? {
+        guard let ruPlural, ruPlural.hasPrefix("по ") else { return nil }
+        return ruPlural.prefix(1).uppercased() + ruPlural.dropFirst()
+    }
 }
 
 /// Справочник из `tools/dict-build`, только для чтения.
@@ -94,6 +100,12 @@ public final class WordDictionary {
         rows("select f.tag, f.plain, f.vocalized, f.reading from form f join lemma l on l.id = f.lemma_id where l.ref = ? and f.role = 'shown'", [ref]) {
             WordForm(tag: Self.text($0, 0)!, plain: Self.text($0, 1)!, vocalized: Self.text($0, 2), translit: Self.text($0, 3))
         }
+    }
+
+    /// Неверные огласовки, которые были у этой формы в прежнем справочнике.
+    func oldVocalized(_ ref: String, _ form: WordForm) -> String? {
+        rows("select f.was from form f join lemma l on l.id = f.lemma_id where l.ref = ? and f.role = 'shown' and f.tag = ? and f.plain = ?",
+             [ref, form.tag, form.plain]) { Self.text($0, 0) }.first ?? nil
     }
 
     private func lemmas(_ clause: String, _ values: [String]) -> [Lemma] {

@@ -104,6 +104,29 @@ struct DictionaryTests {
         #expect(same.ru == ["стена"])
     }
 
+    /// Поправка справочника доходит до заведённых карточек, но своё у пользователя не трогает.
+    @Test func correctedFormsReachOldCards() throws {
+        let store = try store()
+        func add(_ day: String, _ plural: String?, _ translit: String? = nil) throws -> Word {
+            let lemma = try #require(dictionary.lemmas(plain: day).first { $0.kind == .noun })
+            let word = try store.add(WordDraft(lemma: lemma, dictionary: dictionary))
+            word.forms = [WordForm(tag: "plural", plain: word.forms[0].plain, vocalized: plural, translit: translit)]
+            return word
+        }
+        let empty = try add("יום שלישי", nil)
+        let wrong = try add("יום שישי", "יְמֵי שִׁשְּׁי", "емэ шишй")
+        let own = try add("יום שני", "יְמֵי שֵׁנִי־", "по-своему")
+        let state = try #require(empty.card(.recognize)).state
+        try store.refreshForms()
+        #expect(empty.plural?.vocalized == "יְמֵי שְׁלִישִׁי" && empty.plural?.translit == "йемей шлиши")
+        #expect(wrong.plural?.vocalized == "יְמֵי שִׁשִּׁי" && wrong.plural?.translit == "йемей шиши")
+        #expect(own.plural?.vocalized == "יְמֵי שֵׁנִי־" && own.plural?.translit == "по-своему")
+        #expect(empty.card(.recognize)?.state == state)
+        #expect(empty.lemmaRef.flatMap(dictionary.lemma)?.pluralLabel == "По вторникам")
+        #expect(dictionary.lemmas(plain: "קיר").first?.pluralLabel == nil)
+        #expect(store.phrases(for: empty, taught: []).isEmpty)
+    }
+
     @Test func fullSpellingComesFromDictionary() throws {
         let store = try store()
         let word = try store.add(draft("שֻׁלְחָן", "стол"))

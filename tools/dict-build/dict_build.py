@@ -6,7 +6,9 @@
 
 Вход:  data/kaikki-hebrew.jsonl.gz, data/he_50k.txt, data/ulpan-deck.anki2,
        tools/dict-build/ru_llm.tsv (русские переводы от LLM, lemma_ref<TAB>перевод)
-       tools/dict-build/ru_plural.tsv (для фраз: lemma_ref<TAB>множественное по-русски<TAB>подходящие прилагательные)
+       tools/dict-build/ru_plural.tsv (для фраз: lemma_ref<TAB>множественное по-русски<TAB>подходящие прилагательные;
+                 «по …» без прилагательных: подпись к форме вместо «Много»)
+       tools/dict-build/form_fixes.tsv (поправки к Викисловарю: lemma_ref<TAB>форма<TAB>написание<TAB>огласовки<TAB>чтение)
        tools/dict-build/rare_llm.txt (слова, редкие рядом со своими омонимами, разметка LLM)
 Выход: data/out/dictionary.sqlite   справочник для приложения, данных колоды в нём нет
        data/out/deck.json           слова колоды со ссылками на справочник
@@ -38,6 +40,7 @@ OUT = DATA / "out"
 REVIEW = DATA / "review"
 RU_FILE = Path(__file__).with_name("ru_llm.tsv")
 PLURAL_FILE = Path(__file__).with_name("ru_plural.tsv")
+FIXES_FILE = Path(__file__).with_name("form_fixes.tsv")
 RARE_FILE = Path(__file__).with_name("rare_llm.txt")
 RARE_WEIGHT = 0.001  # доля редкого слова рядом с обычным омонимом
 LETTERS = "ABCDEFGH"
@@ -157,6 +160,8 @@ class Form:
     plain: str
     vocalized: str = ""
     role: str = "extra"  # shown: показывать; extra: только узнавать; spelling: другое написание
+    reading: str = ""  # задано поправкой, иначе вычисляется
+    was: str = ""  # неверные огласовки до поправки: по ним приложение узнаёт форму в заведённых карточках
 
 
 @dataclass
@@ -618,7 +623,7 @@ create table lemma(id integer primary key, ref text unique not null, kind text n
   reading text, is_exception integer, vowel_change integer, rank integer, freq_ambiguous integer not null,
   ru_plural text, adjectives text);
 create table form(lemma_id integer not null references lemma(id), tag text not null, plain text not null,
-  vocalized text, reading text, role text not null check(role in ('shown','extra','spelling')));
+  vocalized text, reading text, role text not null check(role in ('shown','extra','spelling')), was text);
 create table meta(key text primary key, value text);
 """
 
@@ -631,6 +636,8 @@ def lemma_reading(x):
 def form_reading(f):
     if f.role != "shown":
         return None
+    if f.reading:
+        return f.reading
     segol = re.search("[\u05b6\u05b7][\u05b0-\u05c7]*(ת|יִם)$", unicodedata.normalize("NFD", f.vocalized or ""))
     return reading(f.vocalized, rule="segol" if segol else "last")
 
@@ -652,8 +659,8 @@ def write_sqlite(path, lemmas, ru, plurals):
             i, x.ref, x.kind, x.pos, x.plain, x.vocalized or None, x.romanization or None, x.gender or None,
             json.dumps(x.glosses, ensure_ascii=False), ru.get(x.ref), lemma_reading(x), b(x.is_exception), b(x.vowel_change),
             x.rank, int(x.ambiguous), *plurals.get(x.ref, (None, None))))
-        con.executemany("insert into form values(?,?,?,?,?,?)",
-                        [(i, f.tag, f.plain, f.vocalized or None, form_reading(f), f.role) for f in x.forms])
+        con.executemany("insert into form values(?,?,?,?,?,?,?)",
+                        [(i, f.tag, f.plain, f.vocalized or None, form_reading(f), f.role, f.was or None) for f in x.forms])
     con.executemany("insert into meta values(?,?)", [
         ("sources", "Wiktionary via kaikki.org (CC BY-SA 4.0); hermitdave/FrequencyWords (CC BY-SA 4.0)")])
     con.executescript("create index lemma_plain on lemma(plain); create index lemma_rank on lemma(rank);"
@@ -697,6 +704,18 @@ def read_plurals():
     return {ref: (plural, adjectives) for ref, plural, adjectives in (x.split("\t") for x in lines if x)}
 
 
+def apply_fixes(lemmas):
+    by_ref = {x.ref: x for x in lemmas}
+    for line in FIXES_FILE.read_text(encoding="utf-8").splitlines():
+        ref, tag, spelling, vocalized, says = line.split("\t")
+        found = [f for f in by_ref[ref].shown(tag) if f.plain == spelling] if ref in by_ref else []
+        if len(found) != 1:
+            raise SystemExit(f"form_fixes.tsv: нет такой формы, {ref} {spelling}")
+        form = found[0]
+        form.was = form.vocalized if form.vocalized != vocalized else ""
+        form.vocalized, form.reading = vocalized, says
+
+
 def read_frequency_review(path):
     """→ (сохранённые строки по слову, пары (написание, слово) с малой долей)."""
     if not path.exists():
@@ -729,6 +748,7 @@ def build():
     OUT.mkdir(exist_ok=True)
     REVIEW.mkdir(exist_ok=True)
     lemmas = load_lemmas(DATA / "kaikki-hebrew.jsonl.gz")
+    apply_fixes(lemmas)
     index = Index(lemmas)
     saved, local = read_frequency_review(REVIEW / "frequency.csv")
     rare = set(RARE_FILE.read_text(encoding="utf-8").split("\n")) - {""}

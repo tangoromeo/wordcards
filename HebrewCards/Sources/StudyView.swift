@@ -332,7 +332,7 @@ struct BackView: View {
     private func pluralPanel(_ plural: WordForm) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Много").foregroundStyle(Color.muted)
+                Text(word.lemmaRef.flatMap { dictionary?.lemma($0) }?.pluralLabel ?? "Много").foregroundStyle(Color.muted)
                 Spacer()
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     if let translit = plural.translit { Text(translit) }

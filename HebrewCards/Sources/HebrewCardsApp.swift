@@ -20,6 +20,7 @@ struct HebrewCardsApp: App {
                           lessonsFolder: Store.appFolder?.appending(path: "Lessons"))
         try? store.dropUnstartedDictionaryWords()
         try? store.linkWords()
+        try? store.refreshForms()
         try? store.addMissingPhrases()
         session = Session(store: store)
     }
