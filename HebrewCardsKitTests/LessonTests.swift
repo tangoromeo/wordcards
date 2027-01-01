@@ -286,6 +286,33 @@ struct LessonTests {
         #expect(lesson.words.allSatisfy { $0.antonym != nil })
     }
 
+    @Test func oppositeIsNotTakenFromOtherWord() throws {
+        let lesson = try learn([
+            item("צפונה", ru: ["на север"], vocalized: "צָפוֹנָה", kind: .other, opposite: "דרומה"),
+            item("דרומה", ru: ["на юг"], vocalized: "דָּרוֹמָה", kind: .other, opposite: "צפונה"),
+        ])
+        let south = try #require(lesson.words.first { $0.plain == "דרומה" })
+        #expect(south.antonym == "צָפוֹנָה")
+        // Так её записала прежняя сборка.
+        south.antonym = "צָפוּן"
+        try store.repairAntonyms()
+        #expect(south.antonym == "צָפוֹנָה")
+        // Огласовки со своей карточки остаются, даже если модель написала иначе.
+        south.antonym = "צָפֹנָה"
+        try store.repairAntonyms()
+        #expect(south.antonym == "צָפֹנָה")
+    }
+
+    @Test(arguments: [
+        ("מָחֳרָתַיִם", "мохората́йим", "מוֹחוֹרָתַיִם"), ("צׇהֳרַיִם", "цоhора́йим", "צוֹהוֹרַיִם"), ("חָכְמָה", "хохма́", "חוֹכְמָה"),
+        ("מָאֳרָק", "маора́к", "מָאוֹרָק"), ("כָּל כָּךְ", "кол ках", "כּוֹל כָּךְ"), ("שָׁלוֹם", "шало́м", "שָׁלוֹם"),
+        ("חֳדָשִׁים גְּדוֹלִים", "ходаши́м гдоли́м", "חוֹדָשִׁים גְּדוֹלִים"), ("מְנוּחָה", "мэнуха́", "מְנוּחָה"),
+    ])
+    func voiceGetsPlainO(_ text: String, _ reading: String, _ spoken: String) {
+        #expect(Hebrew.spoken(text, reading: reading) == spoken.precomposedStringWithCanonicalMapping)
+        #expect(Hebrew.spoken("מָחֳרָתַיִם", reading: nil) == "מָחוֹרָתַיִם".precomposedStringWithCanonicalMapping)
+    }
+
     @Test func removeDeletesAddedWords() throws {
         let lesson = try learn([item("קיר", ["стена"], ru: ["стена"]), item("קקקקק", ["нечто"], ru: ["нечто"])])
         try store.remove(lesson)

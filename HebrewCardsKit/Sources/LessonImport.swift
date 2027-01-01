@@ -89,9 +89,8 @@ extension Store {
             found[key] = word
         }
         for item in reply.items where !item.opposite.isEmpty {
-            let other = Hebrew.plain(item.opposite)
             guard let word = found[Hebrew.plain(item.hebrew)], word.antonym == nil else { continue }
-            word.antonym = found[other].map { $0.vocalized ?? $0.plain } ?? item.opposite
+            word.antonym = opposite(of: item, in: reply, card: found[Hebrew.plain(item.opposite)])
         }
         for sentence in reply.sentences {
             for key in Set(sentence.words.map(Hebrew.plain)) {
@@ -176,6 +175,40 @@ extension Store {
     func dropPhotosIfDone(_ lesson: Lesson) {
         guard lesson.status == .done, !lesson.words.contains(where: { $0.needsCheck != nil }), let folder = folder(lesson) else { return }
         try? FileManager.default.removeItem(at: folder)
+    }
+
+    /// Огласовки с карточки противоположного слова, но только если она о нём: у צפונה «на север» ею была צָפוּן «скрытый».
+    private func opposite(of item: LessonReply.Item, in reply: LessonReply, card: Word?) -> String {
+        let plain = Hebrew.plain(item.opposite)
+        let read = reply.items.first { Hebrew.plain($0.hebrew) == plain }?.vocalized ?? ""
+        if let card, isOpposite(card.vocalized ?? card.plain, plain, read) { return card.vocalized ?? card.plain }
+        return Hebrew.hasNikud(read) ? read : item.opposite
+    }
+
+    private func isOpposite(_ text: String, _ plain: String, _ read: String) -> Bool {
+        Hebrew.sameLetters(text, plain) && !Hebrew.soundsDifferent(text, read)
+    }
+
+    /// Противоположное, взятое с чужого слова, заменить прочитанным в уроке. Вызывается при запуске.
+    public func repairAntonyms() throws {
+        var right: [UUID: [(plain: String, read: String, value: String)]] = [:]
+        let words = try context.fetch(FetchDescriptor<Word>()).filter { $0.antonym != nil }
+        for lesson in try lessons() where lesson.status == .done {
+            guard let reply = lesson.reply else { continue }
+            for item in reply.items where !item.opposite.isEmpty {
+                let plain = Hebrew.plain(item.opposite), own = Hebrew.plain(item.hebrew)
+                let read = reply.items.first { Hebrew.plain($0.hebrew) == plain }?.vocalized ?? ""
+                for word in words where Hebrew.sameLetters(word.plain, own) && Meaning.overlap(item.userRu + item.ru, word.ru) {
+                    right[word.id, default: []].append((plain, read, opposite(of: item, in: reply, card: nil)))
+                }
+            }
+        }
+        for word in words {
+            guard let antonym = word.antonym, let known = right[word.id], let first = known.first,
+                  !known.contains(where: { isOpposite(antonym, $0.plain, $0.read) }) else { continue }
+            word.antonym = first.value
+        }
+        try save()
     }
 
     private static let kept = "Сейчас на карточке"

@@ -18,7 +18,7 @@ struct PhraseBackView: View {
                     HStack(spacing: 4) {
                         if let translit = phrase.translit { Text(translit).foregroundStyle(Color.muted) }
                         if speaker.isAvailable {
-                            Button { speaker.say(phrase.hebrew) } label: {
+                            Button { speaker.say(phrase.hebrew, reading: phrase.translit) } label: {
                                 Image(systemName: "speaker.wave.1").foregroundStyle(Color.link).frame(width: 44, height: 44)
                             }
                             .accessibilityLabel("Послушать")

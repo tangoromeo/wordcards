@@ -313,7 +313,7 @@ struct BackView: View {
                     }
                 }
                 if speaker.isAvailable {
-                    Button { speaker.say(word.vocalized ?? word.plain) } label: {
+                    Button { speaker.say(word.vocalized ?? word.plain, reading: word.translit) } label: {
                         Image(systemName: "speaker.wave.1")
                             .foregroundStyle(Color.link)
                             .frame(width: 44, height: 44)

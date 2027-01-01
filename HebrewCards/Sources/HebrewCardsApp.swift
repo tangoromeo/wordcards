@@ -22,6 +22,7 @@ struct HebrewCardsApp: App {
         try? store.linkWords()
         try? store.refresh()
         try? store.recheck()
+        try? store.repairAntonyms()
         try? store.addMissingPhrases()
         session = Session(store: store)
     }

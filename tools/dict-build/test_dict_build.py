@@ -1,4 +1,5 @@
 import json
+import re
 import sqlite3
 import unittest
 
@@ -179,6 +180,11 @@ class Extra(unittest.TestCase):
         self.assertIn(("סוֹפֶרֶת", "софэ́рэт", "noun"), self.rows("סופרת"))
         self.assertIn((None, None, "noun"), self.rows("תיירת"))
         self.assertIn(("אַדְרִיכָלִית", "адрихали́т", "noun"), self.rows("אדריכלית"))
+
+    def test_known_words_have_stress(self):
+        vowel = "[аэиоуяеёюы]"
+        rows = self.con.execute("select ref, reading from lemma where ru is not null and reading is not null and vocalized not like '% %'")
+        self.assertEqual([r for r in rows if "\u0301" not in r[1] and len(re.findall(vowel, r[1])) > 1], [])
 
     def test_pronouns(self):
         for p, voc, says, ru in d.read_pronouns():
