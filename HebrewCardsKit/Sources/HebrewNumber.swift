@@ -5,17 +5,36 @@ public struct Said: Equatable, Sendable {
     public let hebrew: String
     public let reading: String
     /// Запись для голоса. Отличается там, где обычную он читает иначе: שְׁתֵּים у него «штэм».
+    /// Где он ошибается в ударении, за словом в скобках звучание: שְׁמוֹנֶה[ˈʃmo.ne]. Читает её `spoken`.
     public let voice: String
 
-    init(_ hebrew: String, _ reading: String, voice: String? = nil) {
+    init(_ hebrew: String, _ reading: String, voice: String? = nil, sound: String? = nil) {
         self.hebrew = hebrew
         self.reading = reading
-        self.voice = voice ?? hebrew
+        self.voice = (voice ?? hebrew) + (sound.map { "[\($0)]" } ?? "")
     }
+
+    /// Запись для голоса по кускам: текст и звучание, если оно задано.
+    public static func spoken(_ voice: String) -> [(text: String, sound: String?)] {
+        var out: [(text: String, sound: String?)] = []
+        for (i, word) in voice.split(separator: " ").enumerated() {
+            if i > 0 { out.append((" ", nil)) }
+            guard let open = word.firstIndex(of: "["), let close = word.firstIndex(of: "]") else { out.append((String(word), nil)); continue }
+            out.append((String(word[..<open]), String(word[word.index(after: open)..<close])))
+            let rest = word[word.index(after: close)...]
+            if !rest.isEmpty { out.append((String(rest), nil)) }
+        }
+        return out
+    }
+
+    private static let prefixSounds = ["у": "u", "ва": "va", "вэ": "ve", "ли": "li", "лэ": "le"]
 
     /// То же слово с приставкой.
     func prefixed(_ prefix: String, _ reading: String, soft: (String) -> String) -> Said {
-        Said(prefix + soft(hebrew), reading + self.reading, voice: prefix + soft(voice))
+        // Приставка относится к первому слову, звучание может быть и у следующих.
+        var words = (prefix + soft(voice)).components(separatedBy: " ")
+        words[0] = words[0].replacingOccurrences(of: "[", with: "[\(Self.prefixSounds[reading]!).")
+        return Said(prefix + soft(hebrew), reading + self.reading, voice: words.joined(separator: " "))
     }
 
     static func + (a: Said, b: Said) -> Said { Said("\(a.hebrew) \(b.hebrew)", "\(a.reading) \(b.reading)", voice: "\(a.voice) \(b.voice)") }
@@ -81,7 +100,7 @@ public enum HebrewNumber {
 
     private static let units = [
         Said("אַחַת", "аха́т"), Said("שְׁתַּיִם", "шта́йим"), Said("שָׁלוֹשׁ", "шало́ш"), Said("אַרְבַּע", "арба́"), Said("חָמֵשׁ", "хамэ́ш"),
-        Said("שֵׁשׁ", "шэш"), Said("שֶׁבַע", "шэ́ва"), Said("שְׁמוֹנֶה", "шмо́нэ"), Said("תֵּשַׁע", "тэ́ша"), Said("עֶשֶׂר", "э́сэр"),
+        Said("שֵׁשׁ", "шэш"), Said("שֶׁבַע", "шэ́ва"), Said("שְׁמוֹנֶה", "шмо́нэ", sound: "ˈʃmo.ne"), Said("תֵּשַׁע", "тэ́ша", sound: "ˈte.ʃa"), Said("עֶשֶׂר", "э́сэр"),
     ]
     private static let teens = [
         Said("אַחַת", "аха́т"), Said("שְׁתֵּים", "штэйм", voice: "שְׁתֵּיְם"), Said("שְׁלוֹשׁ", "шлош"), Said("אַרְבַּע", "арба́"), Said("חֲמֵשׁ", "хамэ́ш"),
@@ -97,7 +116,7 @@ public enum HebrewNumber {
         Said("עֶשְׂרִים", "эсри́м"), Said("שְׁלוֹשִׁים", "шлоши́м"), Said("אַרְבָּעִים", "арбаи́м"), Said("חֲמִשִּׁים", "хамиши́м"),
         Said("שִׁשִּׁים", "шиши́м"), Said("שִׁבְעִים", "шиви́м"), Said("שְׁמוֹנִים", "шмони́м"), Said("תִּשְׁעִים", "тиши́м"),
     ]
-    private static let hundreds = [Said("מֵאָה", "мэа́"), Said("מָאתַיִם", "мата́йим")] + [
+    private static let hundreds = [Said("מֵאָה", "мэа́"), Said("מָאתַיִם", "мата́йим", sound: "ma.ˈta.jim")] + [
         ("שְׁלוֹשׁ", "шлош"), ("אַרְבַּע", "арба́"), ("חֲמֵשׁ", "хамэ́ш"), ("שֵׁשׁ", "шэш"), ("שְׁבַע", "шва"), ("שְׁמוֹנֶה", "шмонэ́"), ("תְּשַׁע", "тша"),
     ].map { Said($0, $1) + Said("מֵאוֹת", "мэо́т") }
     private static let thousands = [Said("אֶלֶף", "э́лэф"), Said("אַלְפַּיִם", "алпа́йим")] + [
@@ -111,11 +130,11 @@ public enum LetterNumber {
     /// Названия букв для голоса, записаны по звуку: на экране вместо них сами буквы.
     private static let letters: [(value: Int, letter: String, name: Said)] = [
         (400, "ת", Said("תָּו", "тав")), (300, "ש", Said("שִׁין", "шин")), (200, "ר", Said("רֵיְשׁ", "рэйш")), (100, "ק", Said("קוּף", "куф")),
-        (90, "צ", Said("צָדִי", "ца́ди")), (80, "פ", Said("פֵּי", "пэй")), (70, "ע", Said("עַיִן", "а́йин")), (60, "ס", Said("סָמֶךְ", "са́мэх")),
-        (50, "נ", Said("נוּן", "нун")), (40, "מ", Said("מֵם", "мэм")), (30, "ל", Said("לָמֶד", "ла́мэд")), (20, "כ", Said("כַּף", "каф")),
-        (10, "י", Said("יוּד", "юд")), (9, "ט", Said("טֵית", "тэт")), (8, "ח", Said("חֵית", "хэт")), (7, "ז", Said("זַיִן", "за́йин")),
-        (6, "ו", Said("בַב", "вав")), (5, "ה", Said("הֵי", "hэй")), (4, "ד", Said("דָּלֶת", "да́лэт")), (3, "ג", Said("גִּימֶל", "ги́мэл")),
-        (2, "ב", Said("בֵּית", "бэт")), (1, "א", Said("אָלֶף", "а́лэф")),
+        (90, "צ", Said("צָדִי", "ца́ди", sound: "ˈtsa.di")), (80, "פ", Said("פֵּי", "пэй")), (70, "ע", Said("עַיִן", "а́йин", sound: "ˈa.jin")), (60, "ס", Said("סָמֶךְ", "са́мэх", sound: "ˈsa.meχ")),
+        (50, "נ", Said("נוּן", "нун")), (40, "מ", Said("מֵם", "мэм")), (30, "ל", Said("לָמֶד", "ла́мэд", sound: "ˈla.med")), (20, "כ", Said("כַּף", "каф")),
+        (10, "י", Said("יוּד", "юд")), (9, "ט", Said("טֵית", "тэт")), (8, "ח", Said("חֵית", "хэт")), (7, "ז", Said("זַיִן", "за́йин", sound: "ˈza.jin")),
+        (6, "ו", Said("בַב", "вав")), (5, "ה", Said("הֵי", "hэй")), (4, "ד", Said("דָּלֶת", "да́лэт", sound: "ˈda.let")), (3, "ג", Said("גִּימֶל", "ги́мэл", sound: "ˈɡi.mel")),
+        (2, "ב", Said("בֵּית", "бэт")), (1, "א", Said("אָלֶף", "а́лэф", sound: "ˈa.lef")),
     ]
 
     public static let singles = letters.map(\.value).sorted()
@@ -142,6 +161,7 @@ public enum LetterNumber {
     /// Названия букв. Запятые дают голосу паузы.
     public static func names(_ number: Int) -> Said {
         let all = parts(number).map { value in letters.first { $0.value == value }!.name }
-        return Said(all.map(\.hebrew).joined(separator: ", "), all.map(\.reading).joined(separator: ", "))
+        return Said(all.map(\.hebrew).joined(separator: ", "), all.map(\.reading).joined(separator: ", "),
+                    voice: all.map(\.voice).joined(separator: ", "))
     }
 }

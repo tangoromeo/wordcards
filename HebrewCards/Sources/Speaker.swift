@@ -13,7 +13,12 @@ final class Speaker {
         // Звучит и при выключенном звонке, музыку не останавливает.
         try? AVAudioSession.sharedInstance().setCategory(.playback, options: .mixWithOthers)
         synthesizer.stopSpeaking(at: .immediate)
-        let utterance = AVSpeechUtterance(string: Hebrew.spoken(text, reading: reading))
+        let speech = NSMutableAttributedString()
+        for piece in Said.spoken(Hebrew.spoken(text, reading: reading)) {
+            let key = NSAttributedString.Key(AVSpeechSynthesisIPANotationAttribute)
+            speech.append(NSAttributedString(string: piece.text, attributes: piece.sound.map { [key: $0] } ?? [:]))
+        }
+        let utterance = AVSpeechUtterance(attributedString: speech)
         utterance.voice = voice
         utterance.rate = 0.4
         synthesizer.speak(utterance)

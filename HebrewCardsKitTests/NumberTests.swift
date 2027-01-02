@@ -61,6 +61,32 @@ struct NumberTests {
         #expect(!HebrewNumber.feminine(112).hebrew.contains("שְׁתֵּיְם"))
     }
 
+    /// 8 и 9 голос читает с ударением на конце, поэтому им задано звучание. На экране его нет.
+    @Test func voiceStress() {
+        #expect(HebrewNumber.feminine(8).voice.hasSuffix("[ˈʃmo.ne]"))
+        #expect(HebrewNumber.feminine(28).voice.hasSuffix("[u.ˈʃmo.ne]"))
+        #expect(HebrewNumber.feminine(29).voice.hasSuffix("[ve.ˈte.ʃa]"))
+        #expect(HebrewNumber.to(HebrewNumber.feminine(8)).voice.hasSuffix("[li.ˈʃmo.ne]"))
+        #expect(HebrewNumber.to(HebrewNumber.feminine(9)).voice.hasSuffix("[le.ˈte.ʃa]"))
+        #expect(HebrewNumber.to(HebrewNumber.feminine(28)).voice.hasSuffix("[u.ˈʃmo.ne]"), "Приставка только к первому слову")
+        #expect(!HebrewNumber.feminine(18).voice.contains("["), "В 18 ударение и так верное")
+        for number in 0...9999 { #expect(!HebrewNumber.feminine(number).hebrew.contains("[")) }
+    }
+
+    @Test func voicePieces() {
+        let said = LetterNumber.names(31)
+        #expect(!said.hebrew.contains("["))
+        let pieces = Said.spoken(Hebrew.spoken(said.voice, reading: said.reading))
+        #expect(pieces.map(\.sound) == ["ˈla.med", nil, nil, "ˈa.lef"])
+        #expect(pieces.map(\.text).joined().precomposedStringWithCanonicalMapping == said.hebrew.precomposedStringWithCanonicalMapping)
+        for number in 0...9999 {
+            let said = HebrewNumber.feminine(number)
+            let text = Said.spoken(Hebrew.spoken(said.voice, reading: said.reading)).map(\.text).joined()
+            #expect(!text.contains("[") && !text.contains("]"))
+        }
+        #expect(Said.spoken("שָׁלוֹם").map(\.sound) == [nil])
+    }
+
     @Test func dividesByTwo() {
         #expect(HebrewNumber.to(HebrewNumber.feminine(2)).reading.precomposedStringWithCanonicalMapping == "лишта́йим".precomposedStringWithCanonicalMapping)
         #expect(HebrewNumber.to(HebrewNumber.feminine(10)).reading.precomposedStringWithCanonicalMapping == "лээ́сэр".precomposedStringWithCanonicalMapping)
