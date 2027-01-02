@@ -5,6 +5,7 @@ struct StudyView: View {
     @Bindable var session: Session
     @State private var showsDictionary = false
     @State private var showsSettings = false
+    @State private var showsNumbers = false
     @State private var lesson: OpenLesson?
 
     /// Номер отдельно от фото: его спрашивают и тогда, когда фото уже убрали.
@@ -52,6 +53,7 @@ struct StudyView: View {
         .overlay(alignment: .top) { undoBanner }
         .animation(.default, value: session.undoable == nil)
         .sheet(isPresented: $showsDictionary, onDismiss: session.dictionaryClosed) { DictionaryView(importer: session.importer) }
+        .sheet(isPresented: $showsNumbers) { NumbersView() }
         .sheet(isPresented: $showsSettings) { SettingsView(importer: session.importer) }
         .sheet(item: $lesson, onDismiss: session.dictionaryClosed) { open in
             NavigationStack {
@@ -70,6 +72,7 @@ struct StudyView: View {
             guard let id = WidgetWords.card(from: url) else { return }
             showsDictionary = false
             showsSettings = false
+            showsNumbers = false
             lesson = nil
             session.open(id)
         }
@@ -91,6 +94,13 @@ struct StudyView: View {
                     .background(Color.panel, in: .circle)
             }
             .accessibilityLabel("Словарь")
+            Button { showsNumbers = true } label: {
+                Image(systemName: "textformat.123")
+                    .font(.system(size: 18, weight: .medium))
+                    .frame(width: 48, height: 48)
+                    .background(Color.panel, in: .circle)
+            }
+            .accessibilityLabel("Числа")
             Spacer()
             status
             Spacer()
