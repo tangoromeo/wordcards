@@ -10,13 +10,28 @@ public enum NumberExercise: String, CaseIterable, Sendable {
     case sums
     /// 3 · книга → сказать с предметом.
     case items
+    /// 3-й · урок → сказать, который по счёту.
+    case ordinals
+    /// Сколько или который, вперемешку.
+    case mixed
+    /// 7:30 → сказать время.
+    case clock
+    /// Услышать время и набрать.
+    case hearClock
+    /// Понедельник → сказать.
+    case weekday
+    /// 5 марта → сказать.
+    case date
     /// כ״ג → набрать 23.
     case readLetters
     /// 23 → вспомнить כ״ג.
     case writeLetters
 
     /// Ответ набирают цифрами, и приложение проверяет его само.
-    public var isTyped: Bool { self == .hear || self == .readLetters }
+    public var isTyped: Bool { self == .hear || self == .hearClock || self == .readLetters }
+    public var isClock: Bool { self == .clock || self == .hearClock }
+    public var isHeard: Bool { self == .hear || self == .hearClock }
+    public var isAboutItems: Bool { self == .items || self == .ordinals || self == .mixed }
     public var isAboutLetters: Bool { self == .readLetters || self == .writeLetters }
 }
 
@@ -24,10 +39,12 @@ public enum NumberLevel: String, CaseIterable, Sendable { case ten, teens, tens,
 
 public enum ItemLevel: String, CaseIterable, Sendable { case ten, teens, tens }
 
+public enum ClockLevel: String, CaseIterable, Sendable { case quarters, fives }
+
 public enum LetterLevel: String, CaseIterable, Sendable { case singles, tens, hundreds }
 
 public struct NumberTask: Equatable, Sendable {
-    /// Число, о котором спрашивают. В примере это результат.
+    /// Число, о котором спрашивают. В примере это результат, во времени 730 это 7:30.
     public let number: Int
     /// Цифрами или знаками: «17», «7 + 5», «כ״ג».
     public let question: String
@@ -45,19 +62,23 @@ public struct NumberDrill {
     private let letters: LetterLevel
     private let items: [Countable]
     private let itemLevel: ItemLevel
+    private let clockLevel: ClockLevel
     private var recent: [String] = []
     /// Ошибки и через сколько заданий их повторить.
     private var missed: [(task: NumberTask, wait: Int)] = []
     static let repeatAfter = 3
     private static let recentCount = 5
 
-    public init(_ exercise: NumberExercise, level: NumberLevel, letters: LetterLevel, items: [Countable] = [], itemLevel: ItemLevel = .ten) {
-        precondition(exercise != .items || items.count >= Countable.needed)
+    public init(_ exercise: NumberExercise, level: NumberLevel, letters: LetterLevel, items: [Countable] = [], itemLevel: ItemLevel = .ten,
+                clockLevel: ClockLevel = .quarters) {
+        let items = exercise == .ordinals ? items.filter(\.hasOrdinal) : items
+        precondition(!exercise.isAboutItems || items.count >= Countable.needed)
         self.exercise = exercise
         self.level = level
         self.letters = letters
         self.items = items
         self.itemLevel = itemLevel
+        self.clockLevel = clockLevel
     }
 
     public mutating func next() -> NumberTask {
@@ -89,8 +110,23 @@ public struct NumberDrill {
         case .sums:
             return sum(using: &generator)
         case .items:
-            let number = itemNumber(using: &generator), item = items.randomElement(using: &generator)!
-            return NumberTask(number: number, question: "\(number) · \(item.ru)", said: item.counted(number), note: item.note(number), item: item)
+            return counted(items.randomElement(using: &generator)!, using: &generator)
+        case .ordinals:
+            return ordinal(items.randomElement(using: &generator)!, using: &generator)
+        case .mixed:
+            let item = items.randomElement(using: &generator)!
+            return item.hasOrdinal && Bool.random(using: &generator) ? ordinal(item, using: &generator) : counted(item, using: &generator)
+        case .clock, .hearClock:
+            let step = clockLevel == .quarters ? 15 : 5
+            let hour = Int.random(in: 1...12, using: &generator), minute = step * Int.random(in: 0..<60 / step, using: &generator)
+            let number = hour * 100 + minute
+            return NumberTask(number: number, question: HebrewClock.text(number), said: HebrewClock.say(hour, minute), note: HebrewClock.note(minute))
+        case .weekday:
+            let i = HebrewDate.weekdays.indices.randomElement(using: &generator)!, day = HebrewDate.weekdays[i]
+            return NumberTask(number: i + 1, question: day.ru, said: day.said, note: nil)
+        case .date:
+            let month = Int.random(in: 1...12, using: &generator), day = Int.random(in: 1...HebrewDate.days(in: month), using: &generator)
+            return NumberTask(number: day, question: HebrewDate.question(day, month), said: HebrewDate.say(day, month), note: "Число в дате мужского рода")
         case .readLetters, .writeLetters:
             let number = letterNumber(using: &generator), parts = LetterNumber.parts(number)
             var note = parts.count > 1 ? parts.map(String.init).joined(separator: " + ") : nil
@@ -98,6 +134,16 @@ public struct NumberDrill {
             return NumberTask(number: number, question: exercise == .readLetters ? LetterNumber.text(number) : String(number),
                               said: LetterNumber.names(number), note: note)
         }
+    }
+
+    private func counted(_ item: Countable, using generator: inout some RandomNumberGenerator) -> NumberTask {
+        let number = itemNumber(using: &generator)
+        return NumberTask(number: number, question: "\(number) · \(item.ru)", said: item.counted(number), note: item.note(number), item: item)
+    }
+
+    private func ordinal(_ item: Countable, using generator: inout some RandomNumberGenerator) -> NumberTask {
+        let number = itemNumber(using: &generator)
+        return NumberTask(number: number, question: item.ordinalQuestion(number)!, said: item.ordinal(number), note: item.ordinalNote(number), item: item)
     }
 
     private func number(using generator: inout some RandomNumberGenerator) -> Int {

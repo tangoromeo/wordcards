@@ -33,7 +33,7 @@ final class NumbersUITests: XCTestCase {
 
     func testRateAnswers() {
         open()
-        for title in ["Сказать число", "Примеры", "Число в буквы"] {
+        for title in ["Сказать число", "Примеры", "Который час", "День недели", "Дата", "Число в буквы"] {
             tap(title)
             for rating in ["Не помню", "Помню"] {
                 app.buttons.containing(NSPredicate(format: "label CONTAINS 'Вспомни и нажми'")).firstMatch.tap()
@@ -61,15 +61,74 @@ final class NumbersUITests: XCTestCase {
         }
     }
 
+    func testTypeTime() {
+        open(["-clockLevel", "fives"])
+        tap("Время на слух")
+        let field = app.textFields.firstMatch
+        // Минут 59 не бывает: время всегда кратно пяти.
+        field.typeText("1259")
+        XCTAssertEqual(field.value as? String, "12:59")
+        shoot("Время на слух")
+        tap("Проверить")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Это ' AND label ENDSWITH ', а не 12:59'")).firstMatch.waitForExistence(timeout: 5))
+        shoot("Время на слух")
+        tap("Дальше")
+        XCTAssertTrue(app.buttons["Проверить"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Проверить"].isEnabled, "прошлый ответ не стёрся")
+    }
+
+    /// Самое длинное объяснение: минуты до следующего часа.
+    func testClockToNextHour() {
+        open(["-clockLevel", "fives"])
+        tap("Который час")
+        for _ in 0..<30 {
+            app.buttons.containing(NSPredicate(format: "label CONTAINS 'Скажи время'")).firstMatch.tap()
+            let note = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'до следующего часа. Час в женском роде, минуты'")).firstMatch
+            XCTAssertTrue(app.buttons["Помню"].waitForExistence(timeout: 5))
+            if note.exists {
+                shoot("Который час, до следующего")
+                XCTAssertGreaterThan(note.frame.height, 38, "обрезано: \(note.label)")
+                return
+            }
+            tap("Помню")
+        }
+        XCTFail("за 30 заданий не было времени после половины")
+    }
+
+    func testOrdinals() {
+        fillItems()
+        open(["-itemLevel", "teens"])
+        for title in ["Который по счёту", "Вперемешку"] {
+            tap(title)
+            var hasOrdinal = false, hasNumber = title != "Вперемешку"
+            for turn in 0..<30 where turn < 3 || !hasOrdinal || !hasNumber {
+                let question = app.buttons.matching(NSPredicate(format: "label CONTAINS ' · '")).firstMatch
+                XCTAssertTrue(question.waitForExistence(timeout: 5))
+                let isOrdinal = question.label.contains("-й ·") || question.label.contains("-я ·")
+                hasOrdinal = hasOrdinal || isOrdinal
+                hasNumber = hasNumber || !isOrdinal
+                shoot(title)
+                question.tap()
+                let note = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'род'")).firstMatch
+                XCTAssertTrue(note.waitForExistence(timeout: 5))
+                XCTAssertEqual(note.label.contains("После десятого"), isOrdinal)
+                XCTAssertGreaterThan(note.frame.height, CGFloat((note.label.count - 1) / 45 + 1) * 19, "обрезано: \(note.label)")
+                shoot(title)
+                XCTAssertTrue(app.buttons["Помню"].isHittable)
+                tap(turn.isMultiple(of: 3) ? "Не помню" : "Помню")
+            }
+            XCTAssertTrue(hasOrdinal && hasNumber)
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+    }
+
     /// Слова, которые дают все виды ответа: обычное, исключение и длинный перевод.
     func testItemsToTen() { checkItems("ten") }
     func testItemsToNineteen() { checkItems("teens") }
     func testItemsToNinetyNine() { checkItems("tens") }
 
     private func checkItems(_ level: String) {
-        fill([("ספר", "סֵפֶר", "сэ́фэр", "книга", "masculine", "סְפָרִים", "сфари́м"),
-              ("שולחן", "שֻׁלְחָן", "шулха́н", "стол", "masculine", "שֻׁלְחָנוֹת", "шулхано́т"),
-              ("מנהלת", "מְנַהֶלֶת", "мэнаhэ́лэт", "директор (женщина)", "feminine", "מְנַהֲלוֹת", "мэнаhало́т")])
+        fillItems()
         open(["-itemLevel", level])
         tap("Число с предметом")
         var hasException = false
@@ -95,9 +154,17 @@ final class NumbersUITests: XCTestCase {
 
     func testNoItems() {
         open()
-        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Число с предметом'")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
-        XCTAssertFalse(row.isEnabled)
+        for title in ["Число с предметом", "Который по счёту", "Вперемешку"] {
+            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 5))
+            XCTAssertFalse(row.isEnabled)
+        }
+    }
+
+    private func fillItems() {
+        fill([("ספר", "סֵפֶר", "сэ́фэр", "книга", "masculine", "סְפָרִים", "сфари́м"),
+              ("שולחן", "שֻׁלְחָן", "шулха́н", "стол", "masculine", "שֻׁלְחָנוֹת", "шулхано́т"),
+              ("מנהלת", "מְנַהֶלֶת", "мэнаhэ́лэт", "директор (женщина)", "feminine", "מְנַהֲלוֹת", "мэнаhало́т")])
     }
 
     private func fill(_ words: [(plain: String, one: String, reading: String, ru: String, gender: String, many: String, manyReading: String)]) {
@@ -117,6 +184,11 @@ final class NumbersUITests: XCTestCase {
 
     private func tap(_ title: String) {
         let button = app.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", title, title)).firstMatch
+        // Раздел длиннее экрана, нижних строк до прокрутки нет.
+        if !button.waitForExistence(timeout: 3) {
+            for _ in 0..<3 where !button.exists || !button.isHittable { app.collectionViews.firstMatch.swipeUp() }
+            for _ in 0..<4 where !button.exists || !button.isHittable { app.collectionViews.firstMatch.swipeDown() }
+        }
         XCTAssertTrue(button.waitForExistence(timeout: 10), "нет кнопки «\(title)»")
         button.tap()
     }

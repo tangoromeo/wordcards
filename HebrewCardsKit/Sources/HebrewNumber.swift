@@ -27,7 +27,7 @@ public struct Said: Equatable, Sendable {
         return out
     }
 
-    private static let prefixSounds = ["у": "u", "ва": "va", "вэ": "ve", "ли": "li", "лэ": "le"]
+    private static let prefixSounds = ["у": "u", "ва": "va", "вэ": "ve", "ли": "li", "лэ": "le", "hа": "ha", "hэ": "he"]
 
     /// То же слово с приставкой.
     func prefixed(_ prefix: String, _ reading: String, soft: (String) -> String) -> Said {
@@ -81,6 +81,18 @@ public enum HebrewNumber {
             ? said.prefixed("לִ", "ли", soft: soft) : said.prefixed("לְ", "лэ", soft: soft)
     }
 
+    /// Какой по счёту, с артиклем, от 1 до 99. После десятого порядковых нет, берут обычное число: הָאַחַד עָשָׂר.
+    static func ordinal(_ gender: Gender, _ number: Int) -> Said {
+        precondition((1...99).contains(number))
+        let said = number <= 10 ? (gender == .masculine ? masculineOrdinals : ordinals)[number - 1] : of(gender, number)
+        let word = said.hebrew.components(separatedBy: " ")[0], sound = said.reading.components(separatedBy: " ")[0]
+        // Точка после артикля нужна и в записи для голоса, поэтому первое слово в ней заменяется целиком.
+        let (text, reading) = Hebrew.withArticle(word, reading: sound)
+        let rest = said.hebrew.dropFirst(word.count), voice = said.voice.components(separatedBy: " ")
+        let first = voice[0] == word ? text : Hebrew.withArticle(voice[0], reading: sound).text
+        return Said(text + rest, reading + said.reading.dropFirst(sound.count), voice: ([first] + voice.dropFirst()).joined(separator: " "))
+    }
+
     private static func first(_ text: String) -> (letter: Character, marks: Set<UInt32>) {
         let scalars = text.decomposedStringWithCanonicalMapping.unicodeScalars
         let marks = scalars.dropFirst().prefix { !(0x05D0...0x05EA).contains($0.value) }
@@ -112,6 +124,14 @@ public enum HebrewNumber {
     ]
     private static let masculineTeens = ([Said("אַחַד", "аха́д"), Said("שְׁנֵים", "шнэйм", voice: "שְׁנֵיְם")] + masculineUnits[2...8])
         .map { $0 + Said("עָשָׂר", "аса́р") }
+    private static let masculineOrdinals = [
+        Said("רִאשׁוֹן", "ришо́н"), Said("שֵׁנִי", "шэни́"), Said("שְׁלִישִׁי", "шлиши́"), Said("רְבִיעִי", "рэвии́"), Said("חֲמִישִׁי", "хамиши́"),
+        Said("שִׁשִּׁי", "шиши́"), Said("שְׁבִיעִי", "швии́"), Said("שְׁמִינִי", "шмини́"), Said("תְּשִׁיעִי", "тшии́"), Said("עֲשִׂירִי", "асири́"),
+    ]
+    private static let ordinals = [
+        Said("רִאשׁוֹנָה", "ришона́"), Said("שְׁנִיָּה", "шния́"), Said("שְׁלִישִׁית", "шлиши́т"), Said("רְבִיעִית", "рэвии́т"), Said("חֲמִישִׁית", "хамиши́т"),
+        Said("שִׁשִּׁית", "шиши́т"), Said("שְׁבִיעִית", "швии́т"), Said("שְׁמִינִית", "шмини́т"), Said("תְּשִׁיעִית", "тшии́т"), Said("עֲשִׂירִית", "асири́т"),
+    ]
     private static let tens = [
         Said("עֶשְׂרִים", "эсри́м"), Said("שְׁלוֹשִׁים", "шлоши́м"), Said("אַרְבָּעִים", "арбаи́м"), Said("חֲמִשִּׁים", "хамиши́м"),
         Said("שִׁשִּׁים", "шиши́м"), Said("שִׁבְעִים", "шиви́м"), Said("שְׁמוֹנִים", "шмони́м"), Said("תִּשְׁעִים", "тиши́м"),

@@ -83,6 +83,42 @@ public enum Hebrew {
         return out
     }
 
+    /// Слово с артиклем и его чтение: הַסֵּפֶר, הָעִיר, הֶחָתוּל.
+    public static func withArticle(_ text: String, reading: String) -> (text: String, reading: String) {
+        let text = text.precomposedStringWithCanonicalMapping, sounds = Array(reading.decomposedStringWithCanonicalMapping.unicodeScalars)
+        let vowelPlaces = sounds.indices.filter { "аэиоуеяюё".unicodeScalars.contains(sounds[$0]) }
+        let isStressed = vowelPlaces.count == 1 || vowelPlaces.first.map { $0 + 1 < sounds.count && sounds[$0 + 1].value == 0x301 } == true
+        // В одном слоге ударение не пишут, с артиклем слогов уже два.
+        var marked = String.UnicodeScalarView(sounds)
+        if vowelPlaces.count == 1, !sounds.contains(where: { $0.value == 0x301 }) {
+            marked.insert("\u{301}", at: marked.index(marked.startIndex, offsetBy: vowelPlaces[0] + 1))
+        }
+        let read = String(marked).precomposedStringWithCanonicalMapping
+        // С артиклем меняется гласная самого слова.
+        let changed = ["אֶרֶץ": ("הָאָרֶץ", "hаа́рэц"), "הַר": ("הָהָר", "hаhа́р"), "חַג": ("הֶחָג", "hэха́г"), "עַם": ("הָעָם", "hаа́м")]
+        if let known = changed.first(where: { $0.key.precomposedStringWithCanonicalMapping == text }) { return known.value }
+
+        var scalars = Array(text.decomposedStringWithCanonicalMapping.unicodeScalars)
+        let end = scalars.dropFirst().firstIndex { (0x05D0...0x05EA).contains($0.value) } ?? scalars.count
+        let marks = Set(scalars[..<end].dropFirst().map(\.value))
+        // Краткий ָ читается «о» и артикль не меняет.
+        let isLongA = marks.contains(0x05B8) && vowelSounds(reading).first == "а"
+        let article: (String, String)
+        switch scalars[0] {
+        case "א", "ר": article = ("הָ", "hа")
+        case "ע": article = isLongA && !isStressed ? ("הֶ", "hэ") : ("הָ", "hа")
+        case "ה": article = isLongA ? (isStressed ? ("הָ", "hа") : ("הֶ", "hэ")) : ("הַ", "hа")
+        case "ח": article = isLongA || marks.contains(0x05B3) ? ("הֶ", "hэ") : ("הַ", "hа")
+        default:
+            article = ("הַ", "hа")
+            // В остальных буквах после артикля точка, кроме יְ.
+            if !marks.contains(0x05BC), !(scalars[0] == "י" && marks.contains(0x05B0)) { scalars.insert("\u{5BC}", at: 1) }
+        }
+        var out = String.UnicodeScalarView()
+        out.append(contentsOf: scalars)
+        return ((article.0 + String(out)).precomposedStringWithCanonicalMapping, article.1 + read)
+    }
+
     /// Текст для голоса. ָ он всегда читает «а», ֳ после него тоже, поэтому там, где звучит «о», пишется וֹ: один холам
     /// без ו он слышит не во всех словах (צׇהֳרַיִם, כׇּלְשֶׁהוּ).
     /// Какой ָ читается «о», видно по чтению: מָחֳרָתַיִם мохората́йим.

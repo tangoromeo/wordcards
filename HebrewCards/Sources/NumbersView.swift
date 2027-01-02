@@ -8,6 +8,7 @@ struct NumbersView: View {
     @AppStorage("numberLevel") private var level = NumberLevel.ten
     @AppStorage("letterLevel") private var letters = LetterLevel.singles
     @AppStorage("itemLevel") private var itemLevel = ItemLevel.ten
+    @AppStorage("clockLevel") private var clockLevel = ClockLevel.quarters
     @State private var items: [Countable] = []
     @State private var speaker = Speaker()
 
@@ -23,10 +24,21 @@ struct NumbersView: View {
                 Section {
                     Picker("Сколько", selection: $itemLevel) { ForEach(ItemLevel.allCases, id: \.self) { Text($0.title).tag($0) } }
                     row(.items) { Text("3 · книга") }.disabled(items.count < Countable.needed)
+                    row(.ordinals) { Text("3-я · книга") }.disabled(items.filter(\.hasOrdinal).count < Countable.needed)
+                    row(.mixed) { Text("3 или 3-я") }.disabled(items.count < Countable.needed)
                 } header: { Text("С предметами") } footer: {
                     Text(items.count < Countable.needed
                         ? "Нужны хотя бы три существительных в карточках, у которых известны род и множественное."
                         : "Род числа зависит от предмета. Предметы из ваших карточек: \(items.count).")
+                }
+                Section {
+                    Picker("Минуты", selection: $clockLevel) { ForEach(ClockLevel.allCases, id: \.self) { Text($0.title).tag($0) } }
+                    row(.clock) { Text("7:30") }
+                    if speaker.isAvailable { row(.hearClock) { Image(systemName: "speaker.wave.1") } }
+                } header: { Text("Время") } footer: { Text("Часы в женском роде, минуты в мужском: слово «минут» в разговоре опускают.") }
+                Section("Даты") {
+                    row(.weekday) { Text("вторник") }
+                    row(.date) { Text("5 марта") }
                 }
                 Section("Буквы-цифры") {
                     Picker("Буквы", selection: $letters) { ForEach(LetterLevel.allCases, id: \.self) { Text($0.title).tag($0) } }
@@ -40,7 +52,8 @@ struct NumbersView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() } } }
             .navigationDestination(for: NumberExercise.self) { exercise in
-                NumberDrillView(exercise: exercise, level: level, letters: letters, items: items, itemLevel: itemLevel, speaker: speaker)
+                NumberDrillView(exercise: exercise, level: level, letters: letters, items: items, itemLevel: itemLevel, clockLevel: clockLevel,
+                                speaker: speaker)
             }
             .onAppear { items = (try? store.countables()) ?? [] }
         }
@@ -64,6 +77,12 @@ private extension NumberExercise {
         case .hear: "Число на слух"
         case .sums: "Примеры"
         case .items: "Число с предметом"
+        case .ordinals: "Который по счёту"
+        case .mixed: "Вперемешку"
+        case .clock: "Который час"
+        case .hearClock: "Время на слух"
+        case .weekday: "День недели"
+        case .date: "Дата"
         case .readLetters: "Буквы в число"
         case .writeLetters: "Число в буквы"
         }
@@ -75,6 +94,11 @@ private extension NumberExercise {
         case .hear: "Послушай и набери цифрами"
         case .sums: "Скажи пример с ответом на иврите"
         case .items: "Скажи на иврите, сколько"
+        case .ordinals: "Скажи на иврите, который"
+        case .mixed: "Скажи на иврите, сколько или который"
+        case .clock: "Скажи время на иврите"
+        case .hearClock: "Послушай и набери время, 7:30 это 730"
+        case .weekday, .date: "Скажи на иврите"
         case .readLetters: "Набери цифрами"
         case .writeLetters: "Вспомни, как пишется буквами"
         }
@@ -103,6 +127,15 @@ private extension ItemLevel {
     }
 }
 
+private extension ClockLevel {
+    var title: String {
+        switch self {
+        case .quarters: "Четверти"
+        case .fives: "По пять"
+        }
+    }
+}
+
 private extension LetterLevel {
     var title: String {
         switch self {
@@ -122,10 +155,11 @@ struct NumberDrillView: View {
     @State private var typed = ""
     @FocusState private var isTyping: Bool
 
-    init(exercise: NumberExercise, level: NumberLevel, letters: LetterLevel, items: [Countable], itemLevel: ItemLevel, speaker: Speaker) {
+    init(exercise: NumberExercise, level: NumberLevel, letters: LetterLevel, items: [Countable], itemLevel: ItemLevel, clockLevel: ClockLevel,
+         speaker: Speaker) {
         self.exercise = exercise
         self.speaker = speaker
-        var drill = NumberDrill(exercise, level: level, letters: letters, items: items, itemLevel: itemLevel)
+        var drill = NumberDrill(exercise, level: level, letters: letters, items: items, itemLevel: itemLevel, clockLevel: clockLevel)
         _task = State(initialValue: drill.next())
         _drill = State(initialValue: drill)
     }
@@ -175,7 +209,7 @@ struct NumberDrillView: View {
     private var typing: some View {
         VStack(spacing: 20) {
             Text(exercise.hint).font(.callout).foregroundStyle(Color.muted).multilineTextAlignment(.center)
-            if exercise == .hear {
+            if exercise.isHeard {
                 Button(action: say) {
                     Image(systemName: "speaker.wave.2")
                         .font(.system(size: 44))
@@ -187,20 +221,21 @@ struct NumberDrillView: View {
             } else {
                 question
             }
-            TextField("Число", text: $typed)
+            TextField(exercise.isClock ? "Время" : "Число", text: $typed)
                 .keyboardType(.numberPad)
                 .focused($isTyping)
                 .font(.system(.largeTitle, weight: .semibold))
                 .multilineTextAlignment(.center)
                 .padding(.vertical, 10)
                 .background(Color.panel, in: .rect(cornerRadius: 20))
+                .onChange(of: typed) { if exercise.isClock { typed = ClockInput.format(typed) } }
             button("Проверить") {
-                if Int(typed) != task.number { drill.miss(task) }
+                if typedNumber != task.number { drill.miss(task) }
                 isTyping = false
                 isRevealed = true
             }
-            .disabled(Int(typed) == nil)
-            .opacity(Int(typed) == nil ? 0.5 : 1)
+            .disabled(typedNumber == nil)
+            .opacity(typedNumber == nil ? 0.5 : 1)
         }
         .frame(maxHeight: .infinity)
     }
@@ -208,7 +243,7 @@ struct NumberDrillView: View {
     @ViewBuilder private var question: some View {
         if exercise == .readLetters {
             HebrewText(task.question, size: 96).lineLimit(1)
-        } else if exercise == .items {
+        } else if exercise.isAboutItems {
             // Перевод бывает длинным: «директор (женщина)».
             Text(task.question).font(.system(size: 44, weight: .semibold)).multilineTextAlignment(.center).minimumScaleFactor(0.5)
         } else {
@@ -250,7 +285,9 @@ struct NumberDrillView: View {
                         .padding(20)
                         .background(Color.panel, in: .rect(cornerRadius: 20))
                     }
-                    if exercise.isAboutLetters, let note = task.note { Text(note).foregroundStyle(Color.muted) }
+                    if exercise.isAboutLetters || exercise.isClock || exercise == .date, let note = task.note {
+                        Text(note).foregroundStyle(Color.muted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
@@ -259,8 +296,11 @@ struct NumberDrillView: View {
     }
 
     private var verdict: String {
-        Int(typed) == task.number ? "Верно: \(task.number)" : "Это \(task.number), а не \(Int(typed) ?? 0)"
+        func text(_ number: Int) -> String { exercise.isClock ? HebrewClock.text(number) : String(number) }
+        return typedNumber == task.number ? "Верно: \(text(task.number))" : "Это \(text(task.number)), а не \(text(typedNumber ?? 0))"
     }
+
+    private var typedNumber: Int? { exercise.isClock ? ClockInput.number(typed) : Int(typed) }
 
     // MARK: Действия
 
@@ -274,7 +314,7 @@ struct NumberDrillView: View {
     private func ask() {
         guard exercise.isTyped, !isRevealed else { return }
         isTyping = true
-        if exercise == .hear { say() }
+        if exercise.isHeard { say() }
     }
 
     private func say() { speaker.say(task.said.voice, reading: task.said.reading) }

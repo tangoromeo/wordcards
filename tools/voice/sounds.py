@@ -5,7 +5,7 @@
 
 Каждое слово произносится как есть и по записи IPA с ударением на каждом слоге. Если запись совпала с обычным чтением,
 звук совпадает точно: так видно, куда голос ставит ударение сам. Не туда, значит то же звучание с ударением из чтения.
-Вход:  data/out/dictionary.sqlite (слова с русским переводом и их формы), прилагательные из Phrase.swift,
+Вход:  data/out/dictionary.sqlite (слова с русским переводом, их формы, существительные ещё и с артиклем), прилагательные из Phrase.swift,
        words.tsv (слова, которых нет в справочнике: огласовки<TAB>чтение, третьей колонкой звучание, если сверить точно не удалось)
 Выход: sounds.tsv: слово для голоса<TAB>чтение<TAB>звучание. Запускать после пересборки справочника.
 """
@@ -109,8 +109,14 @@ class Voice:
         subprocess.run(["swiftc", "-O", str(KIT / "Hebrew.swift"), str(main), "-o", self.tool], check=True, capture_output=True)
 
     def spoken(self, pairs):
+        return self._texts("spoken", pairs)
+
+    def with_article(self, pairs):
+        return [tuple(x.split("|")) for x in self._texts("article", pairs)]
+
+    def _texts(self, mode, pairs):
         text = "".join(f"{a}|{b}\n" for a, b in pairs)
-        out = subprocess.run([self.tool, "spoken"], input=text, capture_output=True, text=True, check=True).stdout.splitlines()
+        out = subprocess.run([self.tool, mode], input=text, capture_output=True, text=True, check=True).stdout.splitlines()
         assert len(out) == len(pairs)
         return out
 
@@ -134,7 +140,7 @@ def split(text):
     return re.split(r"[\s־-]+", text.strip())
 
 
-def collect():
+def collect(voice):
     """→ пары (слово с огласовками, чтение) и {пара: звучание, заданное вручную}."""
     db = sqlite3.connect(ROOT / "data/out/dictionary.sqlite")
     pairs = db.execute("""select vocalized, reading from lemma where ru is not null and reading is not null and vocalized is not null
@@ -142,6 +148,9 @@ def collect():
         where l.ru is not null and f.role = 'shown' and f.vocalized is not null and f.reading is not null""").fetchall()
     phrases = unicodedata.normalize("NFC", (KIT / "Phrase.swift").read_text(encoding="utf-8"))
     pairs += re.findall(r'"([\u0590-\u05ff]+)",\s*"([а-яёh\u0301]+)"', phrases)
+    # «Который по счёту»: предмет с артиклем голос может прочесть не так, как без него.
+    pairs += voice.with_article(db.execute("""select vocalized, reading from lemma where pos = 'noun' and ru is not null
+        and gender is not null and reading is not null and vocalized is not null and vocalized not like '% %' and vocalized not like '%־%'""").fetchall())
     fixed = {}
     for line in (HERE / "words.tsv").read_text(encoding="utf-8").splitlines():
         word, reading, *sound = line.split("\t")
@@ -188,9 +197,10 @@ def check(voice, pairs, fixed):
 
 
 def main():
-    pairs, fixed = collect()
     with tempfile.TemporaryDirectory() as folder:
-        wrong, unclear = check(Voice(folder), pairs, fixed)
+        voice = Voice(folder)
+        pairs, fixed = collect(voice)
+        wrong, unclear = check(voice, pairs, fixed)
     rows = sorted("\t".join((word, unicodedata.normalize("NFC", reading), sound)) for (word, reading), sound in wrong.items())
     (HERE / "sounds.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print(f"слов {len(pairs)}, не туда {len(rows)}, не ясно {len(unclear)}:", *(f"{a} {b}" for a, b in unclear))

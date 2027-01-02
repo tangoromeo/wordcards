@@ -27,6 +27,22 @@ public struct Countable: Equatable, Sendable {
         }
     }
 
+    /// «3-я · книга»: nil, если русский род не ясен.
+    func ordinalQuestion(_ number: Int) -> String? { RussianOrdinal.ending(ru).map { "\(number)-\($0) · \(ru)" } }
+
+    public var hasOrdinal: Bool { ordinalQuestion(1) != nil }
+
+    /// Который по счёту: הַסֵּפֶר הַשְּׁלִישִׁי. Порядковое после предмета, артикль у обоих.
+    public func ordinal(_ number: Int) -> Said {
+        let (text, reading) = Hebrew.withArticle(one.hebrew, reading: one.reading)
+        return Said(text, reading, voice: Hebrew.spoken(text, reading: reading)) + HebrewNumber.ordinal(gender, number)
+    }
+
+    func ordinalNote(_ number: Int) -> String {
+        (gender == .masculine ? "Мужской род" : "Женский род")
+            + (number <= 10 ? ". Порядковое стоит после предмета, артикль у обоих слов" : ". После десятого берут обычное число, артикль у него тоже есть")
+    }
+
     /// Почему число такое.
     func note(_ number: Int) -> String {
         var out = gender == .masculine ? "Мужской род" : "Женский род"

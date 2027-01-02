@@ -1,10 +1,17 @@
-// Звук голоса для sounds.py. stdin: «текст» или «текст|звучание»; stdout: длина int32 и float32. С ключом spoken: «огласовки|чтение» → текст для голоса.
+// Звук голоса для sounds.py. stdin: «текст» или «текст|звучание»; stdout: длина int32 и float32. С ключом spoken: «огласовки|чтение» → текст для голоса. С ключом article: «огласовки|чтение» → то же с артиклем.
 import AVFoundation
 
 if CommandLine.arguments.last == "spoken" {
     while let line = readLine() {
         let parts = line.components(separatedBy: "|")
         print(Hebrew.spoken(parts[0], reading: parts[1]).precomposedStringWithCanonicalMapping)
+    }
+    exit(0)
+}
+if CommandLine.arguments.last == "article" {
+    while let line = readLine() {
+        let parts = line.components(separatedBy: "|"), said = Hebrew.withArticle(parts[0], reading: parts[1])
+        print("\(said.text)|\(said.reading)")
     }
     exit(0)
 }

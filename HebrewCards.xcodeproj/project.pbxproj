@@ -12,6 +12,7 @@
 		06A03D5809544DC021A76DB8 /* dictionary.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = 02D631C33419D7F8EEEAB95B /* dictionary.sqlite */; };
 		078E91A8C891FB2510DFB153 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 860EE3A0904CE493A151A0C4 /* Models.swift */; };
 		09D62112666502A3AB5B42C8 /* NumbersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA68D2885F3A07F7BFC57FFF /* NumbersView.swift */; };
+		0BA207C5898A04CB9E27CCAD /* OrdinalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16FDFC65A71E24786FC552B2 /* OrdinalTests.swift */; };
 		134FD8A2674CB454397DD22E /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6A797B33C717956D6C3F09C /* Keychain.swift */; };
 		19E57B041AFB7FDD5AC0DA2D /* WordWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02FB288D4F2043D017B75309 /* WordWidget.swift */; };
 		1A340BBB44B147D2A3495685 /* dictionary.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = 02D631C33419D7F8EEEAB95B /* dictionary.sqlite */; };
@@ -21,6 +22,7 @@
 		2646756BCC20D1B7F640CCF1 /* NumbersUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74F7DB23B24038610102FCE8 /* NumbersUITests.swift */; };
 		31DF52F6E948F5A9C40B1701 /* NumberTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D206CCBA748B24D8854DE37C /* NumberTests.swift */; };
 		33444122CCE4983A04B6166C /* PhraseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 524DC203914339FE3A67F4A9 /* PhraseView.swift */; };
+		351342C2567014FC94C307BD /* TimeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE07BA1042FFCD5394484ED /* TimeTests.swift */; };
 		363A3A4C2B7599DCF5826CA7 /* Importer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 914B493312A4F3AB80A3F1BC /* Importer.swift */; };
 		3813A0ECCB35961D0D57F81B /* RequestLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44C2DAFF80979BB5AE9EA5E1 /* RequestLog.swift */; };
 		388A85ACE4614A029F3413A5 /* Hebrew.swift in Sources */ = {isa = PBXBuildFile; fileRef = F58AB0ADE226C347FE04FF25 /* Hebrew.swift */; };
@@ -32,6 +34,7 @@
 		4356A79ACC6C11198C4C361C /* base-2026-12-23.store in Resources */ = {isa = PBXBuildFile; fileRef = 7C0012C6943DB4CFC959866D /* base-2026-12-23.store */; };
 		4472F194F6BB485125C8A89A /* Lesson.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E7337E6BB9465F835B74A3 /* Lesson.swift */; };
 		4A4CC8A617E14EDC9406DCF6 /* LessonPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E04FAB2A0176139A211FDF0 /* LessonPage.swift */; };
+		4B5FBE9BD6BE4295E49197F5 /* HebrewTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD2088595A26AF4973DE8BC0 /* HebrewTime.swift */; };
 		50DC475D8EC01EEE98BFF63F /* WordLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCBA28DF5576E31C455062FA /* WordLookup.swift */; };
 		50FD374D9F7D11B89DBFD6F7 /* CloudCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C42DBD5B9AF8D801B5052CB /* CloudCopy.swift */; };
 		53B828AAA3F108A873545F1F /* Cloud.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4CC9F8E4089246437039E3 /* Cloud.swift */; };
@@ -71,6 +74,7 @@
 		D10B4AD59C1573A477B5EF6E /* LessonRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86269A9CF1800486A0BFECE6 /* LessonRequest.swift */; };
 		D3E147DEFCBD6962A7472389 /* LessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C19BB3436B158960C16E541 /* LessonView.swift */; };
 		DC397FFDE861D8848F45350D /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9FF36A942092666A3F2A0CF /* SettingsView.swift */; };
+		E90E7DD4B9C5326512D3C020 /* RussianOrdinal.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6AD0E8979AE9E60839C573A /* RussianOrdinal.swift */; };
 		EBA59DA009B8F48388BB696F /* fsrs.json in Resources */ = {isa = PBXBuildFile; fileRef = 3E677ECF326D036BF8CD5601 /* fsrs.json */; };
 		ED9BACA8BD282EF8EB72AACF /* WidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99B69EEA3C9ADEFCDA8FFB67 /* WidgetTests.swift */; };
 		EFB8DA9B1F0420593B7AEB82 /* LessonReply.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAA2EE8D385A7E4216758666 /* LessonReply.swift */; };
@@ -166,10 +170,12 @@
 		0C7DDFD5E45F316313C55C84 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		0CB691078AC875F9235E5792 /* CaptureButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureButton.swift; sourceTree = "<group>"; };
 		1433B779B58E76A1F2AF5A31 /* QuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizView.swift; sourceTree = "<group>"; };
+		16FDFC65A71E24786FC552B2 /* OrdinalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrdinalTests.swift; sourceTree = "<group>"; };
 		1D95054004641734FC0B7788 /* Similar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Similar.swift; sourceTree = "<group>"; };
 		1EE7C620FFBE99F73BB3C280 /* ButtonsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ButtonsTests.swift; sourceTree = "<group>"; };
 		2253D1BEC41F856B9819C0AD /* Uploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Uploader.swift; sourceTree = "<group>"; };
 		2AB5437B066F6A483EB078F0 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
+		2BE07BA1042FFCD5394484ED /* TimeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeTests.swift; sourceTree = "<group>"; };
 		2C42DBD5B9AF8D801B5052CB /* CloudCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudCopy.swift; sourceTree = "<group>"; };
 		2E88D58CEBD74D64ADD14260 /* StudyDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyDay.swift; sourceTree = "<group>"; };
 		37FE9D4FF28944E4447E4599 /* Countable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Countable.swift; sourceTree = "<group>"; };
@@ -217,7 +223,9 @@
 		CF4A1F167362A44F2EE34358 /* LessonImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonImport.swift; sourceTree = "<group>"; };
 		D206CCBA748B24D8854DE37C /* NumberTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberTests.swift; sourceTree = "<group>"; };
 		D5E7337E6BB9465F835B74A3 /* Lesson.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lesson.swift; sourceTree = "<group>"; };
+		D6AD0E8979AE9E60839C573A /* RussianOrdinal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RussianOrdinal.swift; sourceTree = "<group>"; };
 		DBBD3120C3A94675EFD905BC /* HebrewCardsUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HebrewCardsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DD2088595A26AF4973DE8BC0 /* HebrewTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HebrewTime.swift; sourceTree = "<group>"; };
 		E2F26BC25B22D2575D959B0E /* VoiceSoundsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSoundsTests.swift; sourceTree = "<group>"; };
 		E3812432C18E1EAA4358D46A /* VoiceSounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSounds.swift; sourceTree = "<group>"; };
 		E3C4B75A0660AE44743620DF /* HebrewCardsWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HebrewCardsWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -288,6 +296,7 @@
 				89473F020A44A3061870D440 /* FSRS.swift */,
 				F58AB0ADE226C347FE04FF25 /* Hebrew.swift */,
 				BDB013A55AB40D80695B5200 /* HebrewNumber.swift */,
+				DD2088595A26AF4973DE8BC0 /* HebrewTime.swift */,
 				C6A797B33C717956D6C3F09C /* Keychain.swift */,
 				D5E7337E6BB9465F835B74A3 /* Lesson.swift */,
 				CF4A1F167362A44F2EE34358 /* LessonImport.swift */,
@@ -298,6 +307,7 @@
 				08D5635EC13C63C445702310 /* NumberDrill.swift */,
 				C37EB43340D44175E898E383 /* Phrase.swift */,
 				E52DFA59D88785443465CA7D /* Queue.swift */,
+				D6AD0E8979AE9E60839C573A /* RussianOrdinal.swift */,
 				E96C90C81C276144B5604E10 /* Safety.swift */,
 				1D95054004641734FC0B7788 /* Similar.swift */,
 				0C7DDFD5E45F316313C55C84 /* Store.swift */,
@@ -327,9 +337,11 @@
 				07B53CC42C9F54971C46F714 /* FSRSTests.swift */,
 				BC5A3D3CB15CCF5674D2EE93 /* LessonTests.swift */,
 				D206CCBA748B24D8854DE37C /* NumberTests.swift */,
+				16FDFC65A71E24786FC552B2 /* OrdinalTests.swift */,
 				610D786EFF2CCEBF9ABFE56F /* PhraseTests.swift */,
 				404573C09FDEC354B06EB777 /* SafetyTests.swift */,
 				ED1C49AD02EB9ECF9B38906D /* StoreTests.swift */,
+				2BE07BA1042FFCD5394484ED /* TimeTests.swift */,
 				E2F26BC25B22D2575D959B0E /* VoiceSoundsTests.swift */,
 				99B69EEA3C9ADEFCDA8FFB67 /* WidgetTests.swift */,
 			);
@@ -616,6 +628,7 @@
 				CF9B03AA092D9BB9307C32FB /* FSRS.swift in Sources */,
 				388A85ACE4614A029F3413A5 /* Hebrew.swift in Sources */,
 				BA8983ACBB9375C2B7B2D7DB /* HebrewNumber.swift in Sources */,
+				4B5FBE9BD6BE4295E49197F5 /* HebrewTime.swift in Sources */,
 				134FD8A2674CB454397DD22E /* Keychain.swift in Sources */,
 				4472F194F6BB485125C8A89A /* Lesson.swift in Sources */,
 				D0268F5BBE91ED1FE7B131E9 /* LessonImport.swift in Sources */,
@@ -626,6 +639,7 @@
 				39AEC5F861D48A950E31C754 /* NumberDrill.swift in Sources */,
 				AEBA4189998A317FCD2F3C09 /* Phrase.swift in Sources */,
 				BBAC1CB80FCC5252C2E69B48 /* Queue.swift in Sources */,
+				E90E7DD4B9C5326512D3C020 /* RussianOrdinal.swift in Sources */,
 				76252BDEFB31D2CB78F3A60C /* Safety.swift in Sources */,
 				F74D5ACA9BCEF7DE5DCA03ED /* Similar.swift in Sources */,
 				5D39E4C58AB8D396F730A71B /* Store.swift in Sources */,
@@ -688,9 +702,11 @@
 				6A6FB262CAF02B89CA416048 /* FSRSTests.swift in Sources */,
 				D041ACD42047151FCB9C9BEF /* LessonTests.swift in Sources */,
 				31DF52F6E948F5A9C40B1701 /* NumberTests.swift in Sources */,
+				0BA207C5898A04CB9E27CCAD /* OrdinalTests.swift in Sources */,
 				409245598DAFB3D0958F9135 /* PhraseTests.swift in Sources */,
 				C2F737577C739351241C65E3 /* SafetyTests.swift in Sources */,
 				FA6A4C47307D118CC7C8702F /* StoreTests.swift in Sources */,
+				351342C2567014FC94C307BD /* TimeTests.swift in Sources */,
 				AAAF747FB26AC14E96494F28 /* VoiceSoundsTests.swift in Sources */,
 				ED9BACA8BD282EF8EB72AACF /* WidgetTests.swift in Sources */,
 			);
