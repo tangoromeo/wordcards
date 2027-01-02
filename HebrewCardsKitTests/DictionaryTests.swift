@@ -141,6 +141,16 @@ struct DictionaryTests {
         #expect(own.translit == "по-своему")
     }
 
+    /// Было «банки́м»: чтение формы исправлено в справочнике и доходит до заведённых карточек.
+    @Test func oldFormReadingIsRefreshed() throws {
+        let store = try store()
+        let bank = try store.add(draft("בנק", "банк"))
+        try #require(bank.plural?.translit != nil)
+        for i in bank.forms.indices { bank.forms[i].translit = "банки́м" }
+        try store.refresh()
+        #expect(bank.plural?.translit?.precomposedStringWithCanonicalMapping == "ба́нким".precomposedStringWithCanonicalMapping)
+    }
+
     @Test func fullSpellingComesFromDictionary() throws {
         let store = try store()
         let word = try store.add(draft("שֻׁלְחָן", "стол"))

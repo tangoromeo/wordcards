@@ -5,6 +5,7 @@ import HebrewCardsKit
 final class Speaker {
     private let synthesizer = AVSpeechSynthesizer()
     private let voice = AVSpeechSynthesisVoice(language: "he-IL")
+    private static let sounds = VoiceSounds(url: Bundle.main.url(forResource: "sounds", withExtension: "tsv"))
 
     var isAvailable: Bool { voice != nil }
 
@@ -14,7 +15,7 @@ final class Speaker {
         try? AVAudioSession.sharedInstance().setCategory(.playback, options: .mixWithOthers)
         synthesizer.stopSpeaking(at: .immediate)
         let speech = NSMutableAttributedString()
-        for piece in Said.spoken(Hebrew.spoken(text, reading: reading)) {
+        for piece in Self.sounds.pieces(text, reading: reading) {
             let key = NSAttributedString.Key(AVSpeechSynthesisIPANotationAttribute)
             speech.append(NSAttributedString(string: piece.text, attributes: piece.sound.map { [key: $0] } ?? [:]))
         }

@@ -192,7 +192,8 @@ public final class Store {
                 if let vocalized = right.vocalized, form.vocalized == nil || form.vocalized == dictionary.oldVocalized(ref, form) {
                     form.vocalized = vocalized
                     form.translit = right.translit
-                } else if form.translit == nil, form.vocalized == right.vocalized {
+                } else if right.translit != nil, form.vocalized == right.vocalized {
+                    // Чтение формы пользователь не вводит, оно всегда из справочника.
                     form.translit = right.translit
                 }
                 return form

@@ -24,6 +24,8 @@ targets:
       # Собирается tools/dict-build, в git не лежит.
       - path: data/out/dictionary.sqlite
         buildPhase: resources
+      - path: tools/voice/sounds.tsv
+        buildPhase: resources
     info:
       path: HebrewCards/Resources/Info.plist
       properties:
@@ -102,6 +104,8 @@ targets:
       - path: HebrewCardsKitTests/Resources
         buildPhase: resources
       - path: data/out/dictionary.sqlite
+        buildPhase: resources
+      - path: tools/voice/sounds.tsv
         buildPhase: resources
       - path: data/out/textbook.json
         buildPhase: resources
