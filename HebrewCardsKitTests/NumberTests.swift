@@ -73,6 +73,14 @@ struct NumberTests {
         for number in 0...9999 { #expect(!HebrewNumber.feminine(number).hebrew.contains("[")) }
     }
 
+    /// Знак ɡ (U+0261) и «ts» без дуги голос глотает.
+    @Test func voiceKnowsSymbols() {
+        for number in LetterNumber.singles {
+            let voice = LetterNumber.names(number).voice
+            #expect(!voice.contains("ɡ") && !voice.contains("ts"))
+        }
+    }
+
     @Test func voicePieces() {
         let said = LetterNumber.names(31)
         #expect(!said.hebrew.contains("["))
