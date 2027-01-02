@@ -53,7 +53,7 @@ struct StudyView: View {
         .overlay(alignment: .top) { undoBanner }
         .animation(.default, value: session.undoable == nil)
         .sheet(isPresented: $showsDictionary, onDismiss: session.dictionaryClosed) { DictionaryView(importer: session.importer) }
-        .sheet(isPresented: $showsNumbers) { NumbersView() }
+        .sheet(isPresented: $showsNumbers) { NumbersView(store: session.store) }
         .sheet(isPresented: $showsSettings) { SettingsView(importer: session.importer) }
         .sheet(item: $lesson, onDismiss: session.dictionaryClosed) { open in
             NavigationStack {

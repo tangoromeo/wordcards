@@ -3,9 +3,12 @@ import SwiftUI
 
 /// Раздел «Числа»: отдельно от карточек и дневного предела.
 struct NumbersView: View {
+    let store: Store
     @Environment(\.dismiss) private var dismiss
     @AppStorage("numberLevel") private var level = NumberLevel.ten
     @AppStorage("letterLevel") private var letters = LetterLevel.singles
+    @AppStorage("itemLevel") private var itemLevel = ItemLevel.ten
+    @State private var items: [Countable] = []
     @State private var speaker = Speaker()
 
     var body: some View {
@@ -17,6 +20,14 @@ struct NumbersView: View {
                     if speaker.isAvailable { row(.hear) { Image(systemName: "speaker.wave.1") } }
                     row(.sums) { Text("7 + 5") }
                 } header: { Text("Счёт") } footer: { Text("Женский род: в нём считают, решают примеры и называют номера.") }
+                Section {
+                    Picker("Сколько", selection: $itemLevel) { ForEach(ItemLevel.allCases, id: \.self) { Text($0.title).tag($0) } }
+                    row(.items) { Text("3 · книга") }.disabled(items.count < Countable.needed)
+                } header: { Text("С предметами") } footer: {
+                    Text(items.count < Countable.needed
+                        ? "Нужны хотя бы три существительных в карточках, у которых известны род и множественное."
+                        : "Род числа зависит от предмета. Предметы из ваших карточек: \(items.count).")
+                }
                 Section("Буквы-цифры") {
                     Picker("Буквы", selection: $letters) { ForEach(LetterLevel.allCases, id: \.self) { Text($0.title).tag($0) } }
                     row(.readLetters) { HebrewText("כ״ג", size: 17, weight: .regular, relativeTo: .body) }
@@ -29,8 +40,9 @@ struct NumbersView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() } } }
             .navigationDestination(for: NumberExercise.self) { exercise in
-                NumberDrillView(exercise: exercise, level: level, letters: letters, speaker: speaker)
+                NumberDrillView(exercise: exercise, level: level, letters: letters, items: items, itemLevel: itemLevel, speaker: speaker)
             }
+            .onAppear { items = (try? store.countables()) ?? [] }
         }
     }
 
@@ -51,6 +63,7 @@ private extension NumberExercise {
         case .say: "Сказать число"
         case .hear: "Число на слух"
         case .sums: "Примеры"
+        case .items: "Число с предметом"
         case .readLetters: "Буквы в число"
         case .writeLetters: "Число в буквы"
         }
@@ -61,6 +74,7 @@ private extension NumberExercise {
         case .say: "Скажи на иврите"
         case .hear: "Послушай и набери цифрами"
         case .sums: "Скажи пример с ответом на иврите"
+        case .items: "Скажи на иврите, сколько"
         case .readLetters: "Набери цифрами"
         case .writeLetters: "Вспомни, как пишется буквами"
         }
@@ -75,6 +89,16 @@ private extension NumberLevel {
         case .tens: "20–99"
         case .hundreds: "Сотни"
         case .thousands: "Тысячи"
+        }
+    }
+}
+
+private extension ItemLevel {
+    var title: String {
+        switch self {
+        case .ten: "1–10"
+        case .teens: "11–19"
+        case .tens: "20–99"
         }
     }
 }
@@ -98,10 +122,10 @@ struct NumberDrillView: View {
     @State private var typed = ""
     @FocusState private var isTyping: Bool
 
-    init(exercise: NumberExercise, level: NumberLevel, letters: LetterLevel, speaker: Speaker) {
+    init(exercise: NumberExercise, level: NumberLevel, letters: LetterLevel, items: [Countable], itemLevel: ItemLevel, speaker: Speaker) {
         self.exercise = exercise
         self.speaker = speaker
-        var drill = NumberDrill(exercise, level: level, letters: letters)
+        var drill = NumberDrill(exercise, level: level, letters: letters, items: items, itemLevel: itemLevel)
         _task = State(initialValue: drill.next())
         _drill = State(initialValue: drill)
     }
@@ -184,6 +208,9 @@ struct NumberDrillView: View {
     @ViewBuilder private var question: some View {
         if exercise == .readLetters {
             HebrewText(task.question, size: 96).lineLimit(1)
+        } else if exercise == .items {
+            // Перевод бывает длинным: «директор (женщина)».
+            Text(task.question).font(.system(size: 44, weight: .semibold)).multilineTextAlignment(.center).minimumScaleFactor(0.5)
         } else {
             Text(task.question).font(.system(size: 72, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.3)
         }
@@ -212,6 +239,16 @@ struct NumberDrillView: View {
                             }
                             .accessibilityLabel("Послушать")
                         }
+                    }
+                    if let item = task.item {
+                        VStack(spacing: 8) {
+                            HebrewText(item.one.hebrew, size: 28, relativeTo: .title)
+                            Text(item.one.reading).foregroundStyle(Color.muted)
+                            Text(task.note ?? "").multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(20)
+                        .background(Color.panel, in: .rect(cornerRadius: 20))
                     }
                     if exercise.isAboutLetters, let note = task.note { Text(note).foregroundStyle(Color.muted) }
                 }

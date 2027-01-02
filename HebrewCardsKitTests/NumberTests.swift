@@ -2,6 +2,8 @@ import Foundation
 import Testing
 @testable import HebrewCardsKit
 
+private let book = Countable(ru: "книга", gender: .masculine, one: Said("סֵפֶר", "сэ́фэр"), many: Said("סְפָרִים", "сфари́м"))
+
 struct NumberTests {
     @Test(arguments: [
         (0, "אֶפֶס", "э́фэс"), (8, "שְׁמוֹנֶה", "шмо́нэ"), (12, "שְׁתֵּים עֶשְׂרֵה", "штэйм эсрэ́"), (20, "עֶשְׂרִים", "эсри́м"),
@@ -80,7 +82,7 @@ struct NumberTests {
     @Test(arguments: NumberExercise.allCases)
     func missedTaskComesBack(_ exercise: NumberExercise) {
         for _ in 0..<50 {
-            var drill = NumberDrill(exercise, level: .ten, letters: .singles)
+            var drill = NumberDrill(exercise, level: .ten, letters: .singles, items: Array(repeating: book, count: 3))
             let missed = drill.next()
             drill.miss(missed)
             let after = (0...NumberDrill.repeatAfter).map { _ in drill.next() }

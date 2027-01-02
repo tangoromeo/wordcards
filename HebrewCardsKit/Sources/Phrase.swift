@@ -147,7 +147,7 @@ extension Store {
     }
 
     /// У слов, введённых до появления справочника, чтение множественного не сохранено.
-    private func pluralReading(_ word: Word, _ plural: WordForm) -> String? {
+    func pluralReading(_ word: Word, _ plural: WordForm) -> String? {
         plural.translit ?? word.lemmaRef.flatMap { dictionary?.forms($0) }?.first {
             $0.tag == "plural" && ($0.plain == plural.plain || $0.vocalized != nil && $0.vocalized == plural.vocalized)
         }?.translit

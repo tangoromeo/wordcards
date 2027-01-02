@@ -8,6 +8,8 @@ public enum NumberExercise: String, CaseIterable, Sendable {
     case hear
     /// 7 + 5 → сказать пример целиком.
     case sums
+    /// 3 · книга → сказать с предметом.
+    case items
     /// כ״ג → набрать 23.
     case readLetters
     /// 23 → вспомнить כ״ג.
@@ -20,6 +22,8 @@ public enum NumberExercise: String, CaseIterable, Sendable {
 
 public enum NumberLevel: String, CaseIterable, Sendable { case ten, teens, tens, hundreds, thousands }
 
+public enum ItemLevel: String, CaseIterable, Sendable { case ten, teens, tens }
+
 public enum LetterLevel: String, CaseIterable, Sendable { case singles, tens, hundreds }
 
 public struct NumberTask: Equatable, Sendable {
@@ -29,8 +33,9 @@ public struct NumberTask: Equatable, Sendable {
     public let question: String
     /// Произносимый ответ. У букв это их названия.
     public let said: Said
-    /// Что показать в ответе: у примера равенство, у букв слагаемые.
+    /// Что показать в ответе: у примера равенство, у букв слагаемые, у предмета его род.
     public let note: String?
+    public var item: Countable?
 }
 
 /// Задания без конца. На карточки и срок повторения не влияет, между занятиями ничего не помнит.
@@ -38,16 +43,21 @@ public struct NumberDrill {
     private let exercise: NumberExercise
     private let level: NumberLevel
     private let letters: LetterLevel
+    private let items: [Countable]
+    private let itemLevel: ItemLevel
     private var recent: [String] = []
     /// Ошибки и через сколько заданий их повторить.
     private var missed: [(task: NumberTask, wait: Int)] = []
     static let repeatAfter = 3
     private static let recentCount = 5
 
-    public init(_ exercise: NumberExercise, level: NumberLevel, letters: LetterLevel) {
+    public init(_ exercise: NumberExercise, level: NumberLevel, letters: LetterLevel, items: [Countable] = [], itemLevel: ItemLevel = .ten) {
+        precondition(exercise != .items || items.count >= Countable.needed)
         self.exercise = exercise
         self.level = level
         self.letters = letters
+        self.items = items
+        self.itemLevel = itemLevel
     }
 
     public mutating func next() -> NumberTask {
@@ -78,6 +88,9 @@ public struct NumberDrill {
             return NumberTask(number: number, question: String(number), said: HebrewNumber.feminine(number), note: nil)
         case .sums:
             return sum(using: &generator)
+        case .items:
+            let number = itemNumber(using: &generator), item = items.randomElement(using: &generator)!
+            return NumberTask(number: number, question: "\(number) · \(item.ru)", said: item.counted(number), note: item.note(number), item: item)
         case .readLetters, .writeLetters:
             let number = letterNumber(using: &generator), parts = LetterNumber.parts(number)
             var note = parts.count > 1 ? parts.map(String.init).joined(separator: " + ") : nil
@@ -96,6 +109,16 @@ public struct NumberDrill {
         case .tens: return round ? 10 * Int.random(in: 2...9, using: &generator) : Int.random(in: 20...99, using: &generator)
         case .hundreds: return round ? 100 * Int.random(in: 1...9, using: &generator) : Int.random(in: 100...999, using: &generator)
         case .thousands: return round ? 100 * Int.random(in: 10...99, using: &generator) : Int.random(in: 1000...9999, using: &generator)
+        }
+    }
+
+    private func itemNumber(using generator: inout some RandomNumberGenerator) -> Int {
+        // 1 и 2 ведут себя не как остальные, их показывать чаще. Как и круглые.
+        let special = Int.random(in: 0..<3, using: &generator) == 0
+        switch itemLevel {
+        case .ten: return special ? Int.random(in: 1...2, using: &generator) : Int.random(in: 3...10, using: &generator)
+        case .teens: return Int.random(in: 11...19, using: &generator)
+        case .tens: return special ? 10 * Int.random(in: 2...9, using: &generator) : Int.random(in: 20...99, using: &generator)
         }
     }
 

@@ -24,7 +24,11 @@ public struct Said: Equatable, Sendable {
 /// Числа словами. Таблица своя: в справочнике у части чисел нет ударения, а части нет совсем.
 public enum HebrewNumber {
     /// Женский род: так считают, решают примеры и называют номера. От 0 до 9999.
-    public static func feminine(_ number: Int) -> Said {
+    public static func feminine(_ number: Int) -> Said { of(.feminine, number) }
+
+    /// Мужской род нужен только перед предметами, от 1 до 99.
+    static func of(_ gender: Gender, _ number: Int) -> Said {
+        let (units, teens) = gender == .masculine ? (Self.masculineUnits, Self.masculineTeens) : (Self.units, Self.teens)
         precondition((0...9999).contains(number))
         if number == 0 { return Said("אֶפֶס", "э́фэс") }
         var parts: [Said] = []
@@ -83,6 +87,12 @@ public enum HebrewNumber {
         Said("אַחַת", "аха́т"), Said("שְׁתֵּים", "штэйм", voice: "שְׁתֵּיְם"), Said("שְׁלוֹשׁ", "шлош"), Said("אַרְבַּע", "арба́"), Said("חֲמֵשׁ", "хамэ́ш"),
         Said("שֵׁשׁ", "шэш"), Said("שְׁבַע", "шва"), Said("שְׁמוֹנֶה", "шмонэ́"), Said("תְּשַׁע", "тша"),
     ].map { $0 + Said("עֶשְׂרֵה", "эсрэ́") }
+    private static let masculineUnits = [
+        Said("אֶחָד", "эха́д"), Said("שְׁנַיִם", "шна́йим"), Said("שְׁלוֹשָׁה", "шлоша́"), Said("אַרְבָּעָה", "арбаа́"), Said("חֲמִשָּׁה", "хамиша́"),
+        Said("שִׁשָּׁה", "шиша́"), Said("שִׁבְעָה", "шива́"), Said("שְׁמוֹנָה", "шмона́"), Said("תִּשְׁעָה", "тиша́"), Said("עֲשָׂרָה", "асара́"),
+    ]
+    private static let masculineTeens = ([Said("אַחַד", "аха́д"), Said("שְׁנֵים", "шнэйм", voice: "שְׁנֵיְם")] + masculineUnits[2...8])
+        .map { $0 + Said("עָשָׂר", "аса́р") }
     private static let tens = [
         Said("עֶשְׂרִים", "эсри́м"), Said("שְׁלוֹשִׁים", "шлоши́м"), Said("אַרְבָּעִים", "арбаи́м"), Said("חֲמִשִּׁים", "хамиши́м"),
         Said("שִׁשִּׁים", "шиши́м"), Said("שִׁבְעִים", "шиви́м"), Said("שְׁמוֹנִים", "шмони́м"), Said("תִּשְׁעִים", "тиши́м"),

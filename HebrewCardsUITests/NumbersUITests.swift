@@ -61,6 +61,60 @@ final class NumbersUITests: XCTestCase {
         }
     }
 
+    /// Слова, которые дают все виды ответа: обычное, исключение и длинный перевод.
+    func testItemsToTen() { checkItems("ten") }
+    func testItemsToNineteen() { checkItems("teens") }
+    func testItemsToNinetyNine() { checkItems("tens") }
+
+    private func checkItems(_ level: String) {
+        fill([("ספר", "סֵפֶר", "сэ́фэр", "книга", "masculine", "סְפָרִים", "сфари́м"),
+              ("שולחן", "שֻׁלְחָן", "шулха́н", "стол", "masculine", "שֻׁלְחָנוֹת", "шулхано́т"),
+              ("מנהלת", "מְנַהֶלֶת", "мэнаhэ́лэт", "директор (женщина)", "feminine", "מְנַהֲלוֹת", "мэнаhало́т")])
+        open(["-itemLevel", level])
+        tap("Число с предметом")
+        var hasException = false
+        // До исключения доходим обязательно: у него самое длинное объяснение.
+        for turn in 0..<20 where turn < 4 || !hasException {
+            // «Вспомни и нажми» есть и на карточке под листом, поэтому ищем по вопросу.
+            let question = app.buttons.matching(NSPredicate(format: "label CONTAINS ' · '")).firstMatch
+            XCTAssertTrue(question.waitForExistence(timeout: 5))
+            shoot("Вопрос \(level)")
+            question.tap()
+            let note = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'род'")).firstMatch
+            XCTAssertTrue(note.waitForExistence(timeout: 5))
+            shoot("Ответ \(level)")
+            // В строку входит не больше 45 знаков, строка 20 пунктов: если высоты меньше, текст обрезан.
+            XCTAssertGreaterThan(note.frame.height, CGFloat((note.label.count - 1) / 45 + 1) * 19, "обрезано: \(note.label)")
+            hasException = hasException || note.label.hasSuffix("«-от»")
+            let rating = turn.isMultiple(of: 3) ? "Не помню" : "Помню"
+            XCTAssertTrue(app.buttons[rating].isHittable)
+            tap(rating)
+        }
+        XCTAssertTrue(hasException)
+    }
+
+    func testNoItems() {
+        open()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Число с предметом'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertFalse(row.isEnabled)
+    }
+
+    private func fill(_ words: [(plain: String, one: String, reading: String, ru: String, gender: String, many: String, manyReading: String)]) {
+        let now = Date.now.timeIntervalSinceReferenceDate
+        let records: [[String: Any]] = words.map { word in
+            let plural = String(String.UnicodeScalarView(word.many.decomposedStringWithCanonicalMapping.unicodeScalars.filter { (0x05D0...0x05EA).contains($0.value) }))
+            return [
+                "id": UUID().uuidString, "kind": "noun", "plain": word.plain, "vocalized": word.one, "translit": word.reading, "ru": [word.ru],
+                "gender": word.gender, "forms": [["tag": "plural", "plain": plural, "vocalized": word.many, "translit": word.manyReading]],
+                "source": "course", "lessonDate": now, "verified": "user", "examples": [String](), "createdAt": now,
+                "cards": [["id": UUID().uuidString, "type": "recognize", "state": ["status": "new"], "logs": [Any]()] as [String: Any]],
+            ]
+        }
+        let archive: [String: Any] = ["version": 1, "date": now, "removed": [String](), "words": records, "lessons": [Any]()]
+        app.launchEnvironment["CARDS_TEST_ARCHIVE"] = String(decoding: try! JSONSerialization.data(withJSONObject: archive), as: UTF8.self)
+    }
+
     private func tap(_ title: String) {
         let button = app.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", title, title)).firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 10), "нет кнопки «\(title)»")
